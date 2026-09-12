@@ -53,6 +53,35 @@ public class ResponseDto {
     Integer child;
     Integer infrant;
 
+    /**
+     * Sum of the supplier's base fare across all passengers, before any coupon.
+     * Null when the supplier did not report a base fare — callers must not substitute a
+     * guess, since this feeds the customer-facing fare breakdown.
+     */
+    Double baseFareTotal;
+
+    /**
+     * Taxes and fees, derived as {@code price - baseFareTotal} so the breakdown always
+     * reconciles to the total actually charged. Null whenever {@link #baseFareTotal} is.
+     */
+    Double taxesTotal;
+
+    public Double getBaseFareTotal() {
+        return baseFareTotal;
+    }
+
+    public void setBaseFareTotal(Double baseFareTotal) {
+        this.baseFareTotal = baseFareTotal;
+    }
+
+    public Double getTaxesTotal() {
+        return taxesTotal;
+    }
+
+    public void setTaxesTotal(Double taxesTotal) {
+        this.taxesTotal = taxesTotal;
+    }
+
     public String getDiscPrice() {
         return discPrice;
     }

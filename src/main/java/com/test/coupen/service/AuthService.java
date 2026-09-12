@@ -42,9 +42,9 @@ public class AuthService {
     public String sendOtp(String email) throws BadRequestException {
         String normalised = email.toLowerCase().trim();
 
-        if (!userRepository.existsByEmail(normalised)) {
-            throw new BadRequestException("User does not exist. Please sign up first.");
-        }
+//        if (!userRepository.existsByEmail(normalised)) {
+//            throw new BadRequestException("User does not exist. Please sign up first.");
+//        }
 
         // Invalidate any existing unused OTPs for this email
         otpRepository.invalidateAllForEmail(normalised);
@@ -213,7 +213,7 @@ public class AuthService {
             getMailSender().createMimeMessage();
         org.springframework.mail.javamail.MimeMessageHelper helper =
             new org.springframework.mail.javamail.MimeMessageHelper(msg, false, "UTF-8");
-        helper.setFrom("info@bhumiholidays.in");
+        helper.setFrom("neeljain9933@gmail.com");
         helper.setTo(to);
         helper.setSubject(subject);
         helper.setText(html, true);

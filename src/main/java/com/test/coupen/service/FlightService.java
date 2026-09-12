@@ -20,7 +20,6 @@ import java.net.URL;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.*;
-import java.util.stream.Collectors;
 import java.util.zip.GZIPInputStream;
 
 @Service
@@ -47,6 +46,7 @@ public class FlightService {
             "G8","Go First",
             "6E","IndiGo",
             "SG","SpiceJet",
+            "S5","Star Air",
             "UK","Vistara"
     );
 
@@ -120,7 +120,11 @@ public class FlightService {
                 if (child > 0) responseDto.setChildPerPerson(Double.valueOf(root.priceBreakup.fare.pricingInfo.CHD.totalPrice));
                 if (infrant > 0) responseDto.setInfrantPerPerson(Double.valueOf(root.priceBreakup.fare.pricingInfo.CHD.totalPrice));
 
-                responseDto.setFlightName(codeMap.get(root.airlineCodes.get(0)));
+                // Fall back to the raw carrier code rather than emitting null: a null here
+                // propagates into the search filters and the customer-facing quote text.
+                String carrierCode = root.airlineCodes.isEmpty() ? null : root.airlineCodes.get(0);
+                responseDto.setFlightName(carrierCode == null
+                        ? "" : codeMap.getOrDefault(carrierCode, carrierCode));
 
                 if(root.sectorKeys.get(0).split("\\|").length == 1) responseDto.setDuration(LocalTime.MIN.plus(Duration.ofMinutes(root.totalDurationInMinutes)).toString()+" hrs (Non stop)");
                 else responseDto.setDuration(LocalTime.MIN.plus(Duration.ofMinutes(root.totalDurationInMinutes)).toString()+" hrs" + " (" + (root.sectorKeys.get(0).split("\\|").length - 1) +" stops)");
@@ -152,12 +156,71 @@ public class FlightService {
                 responseDto.setToTime(root.lastArrival.time);
                 responseDto.setSeatLeft(root.indicators.seatsLeft+"");
 
+                // The airports this itinerary actually uses. `from`/`to` above echo the
+                // searched codes, which differ whenever the supplier returns a nearby
+                // airport (a Goa GOX search also returns GOI, ~35 km away).
+                responseDto.setFromCode(originFromSectorKey(root.sectorKeys));
+                responseDto.setToCode(destinationFromSectorKey(root.sectorKeys));
+
+                // Base fare / tax split for the customer-facing booking summary.
+                // Mirrors exactly how totalCombinePrice above is assembled, so that
+                // baseFareTotal + taxesTotal always reconciles to price.
+                applyFareBreakup(responseDto, root, adult, child, infrant);
+
                 responseDtos.add(responseDto);
             }
             responseDtos.sort(Comparator.comparingDouble(a -> Double.parseDouble(a.price)));
             return coupen != null && !Objects.equals("null", coupen) && isDomestic ? modifyPrices(responseDtos, coupenByCoupenCode.get()) : responseDtos;
         }catch (Exception ex){
             throw ex;
+        }
+    }
+
+    /**
+     * Splits the total into base fare and taxes/fees using the supplier's own per-passenger-type
+     * base fare. Taxes are derived as {@code total - base} rather than read from the supplier's
+     * {@code totalTax} field, because that field excludes service charges, CUTE, RCF and YQ —
+     * summing them independently would not add up to the amount the customer is charged.
+     *
+     * <p>Leaves both fields null when the supplier omitted any needed base fare. Downstream must
+     * then present only the total; a fabricated split on a fare quote is not acceptable.</p>
+     */
+    private void applyFareBreakup(ResponseDto responseDto, Root root,
+                                  int adult, int child, int infrant) {
+        try {
+            PricingInfo pricingInfo = root.priceBreakup.fare.pricingInfo;
+
+            double baseTotal = 0d;
+            if (adult > 0) {
+                Integer base = pricingInfo.ADT == null ? null : pricingInfo.ADT.baseFare;
+                if (base == null) return;
+                baseTotal += base * adult;
+            }
+            // Child and infant per-person amounts are both sourced from CHD above; mirror that
+            // here so the split stays consistent with the total that was actually computed.
+            if (child > 0) {
+                Integer base = pricingInfo.CHD == null ? null : pricingInfo.CHD.baseFare;
+                if (base == null) return;
+                baseTotal += base * child;
+            }
+            if (infrant > 0) {
+                Integer base = pricingInfo.CHD == null ? null : pricingInfo.CHD.baseFare;
+                if (base == null) return;
+                baseTotal += base * infrant;
+            }
+
+            double total = Double.parseDouble(responseDto.getPrice());
+            if (baseTotal <= 0 || baseTotal > total) {
+                // Inconsistent supplier data — better to show only the total than a wrong split.
+                return;
+            }
+            responseDto.setBaseFareTotal(baseTotal);
+            responseDto.setTaxesTotal(total - baseTotal);
+
+        } catch (RuntimeException ex) {
+            // Never let an optional presentation detail break a working search.
+            responseDto.setBaseFareTotal(null);
+            responseDto.setTaxesTotal(null);
         }
     }
 
@@ -177,12 +240,35 @@ public class FlightService {
         NewCleartripResponse newResponse = newApiClient.fetchFlights(
                 fromCode, toCode, fromCity, toCity, date, adult, child, infrant);
 
-        newResponse.flights = newResponse.flights.entrySet().stream()
-                .filter(entry ->
-                        entry.getValue().departure.airport.code.equalsIgnoreCase(fromCode))
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-
+        // NOTE: do not filter newResponse.flights by departure airport. The adapter resolves
+        // each itinerary's segments out of this map by flight id, so removing the connecting
+        // legs (BOM->GOX, DEL->GOI, ...) left only the first leg behind. Arrival time, arrival
+        // date and total duration were then read off the layover instead of the destination.
+        // Segment selection is already scoped correctly by fare.subTravelOptionFare.flightFare.
         return flightResponseAdapter.adapt(newResponse);
+    }
+
+    /**
+     * Origin actually flown, read from the first segment of the sector key.
+     * Segment format: {@code AIRLINE-FLIGHTNO-ORIGIN-DEST-EPOCH}, e.g. "QP-1194-AMD-BOM-1788650400".
+     * Returns null when the key is absent or malformed — callers must not substitute a guess.
+     */
+    private String originFromSectorKey(List<String> sectorKeys) {
+        String[] parts = boundarySegment(sectorKeys, true);
+        return (parts != null && parts.length >= 4) ? parts[2] : null;
+    }
+
+    /** Destination actually flown, read from the last segment of the sector key. */
+    private String destinationFromSectorKey(List<String> sectorKeys) {
+        String[] parts = boundarySegment(sectorKeys, false);
+        return (parts != null && parts.length >= 4) ? parts[3] : null;
+    }
+
+    private String[] boundarySegment(List<String> sectorKeys, boolean first) {
+        if (sectorKeys == null || sectorKeys.isEmpty() || sectorKeys.get(0) == null) return null;
+        String[] segments = sectorKeys.get(0).split("\\|");
+        if (segments.length == 0) return null;
+        return (first ? segments[0] : segments[segments.length - 1]).split("-");
     }
 
     private boolean isDomesticFlight(String from, String to) {

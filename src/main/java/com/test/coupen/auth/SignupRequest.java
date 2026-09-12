@@ -27,10 +27,10 @@ public class SignupRequest {
     @Size(min = 10, max = 10, message = "PAN must be exactly 10 characters")
     private String pan;
 
-    @NotBlank(message = "GST number is required")
-    @Pattern(regexp = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$",
-             message = "Invalid GST format (15-character GSTIN)")
-    @Size(min = 15, max = 15, message = "GST must be exactly 15 characters")
+//    @NotBlank(message = "GST number is required")
+//    @Pattern(regexp = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$",
+//             message = "Invalid GST format (15-character GSTIN)")
+//    @Size(min = 15, max = 15, message = "GST must be exactly 15 characters")
     private String gst;
 
     @NotBlank(message = "Billing address is required")

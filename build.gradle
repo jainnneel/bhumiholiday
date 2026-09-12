@@ -7,6 +7,12 @@ plugins {
 group = 'com.test'
 version = '0.0.1-SNAPSHOT'
 
+// Spring AI 1.0.x is the line that supports Spring Boot 3.4.x.
+// (Spring AI 1.1.x requires Boot 3.5+ — do not bump without bumping Boot.)
+ext {
+	springAiVersion = '1.0.3'
+}
+
 java {
  	toolchain {
  		languageVersion = JavaLanguageVersion.of(17)
@@ -52,13 +58,27 @@ dependencies {
 
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
-	
+
+	// ── Spring AI: WhatsApp travel agent ──────────────────────────────────────
+	// Groq is consumed through the OpenAI-compatible starter (base-url override).
+	implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+	// Durable, multi-instance-safe conversation memory backed by the existing DataSource.
+	implementation 'org.springframework.ai:spring-ai-starter-model-chat-memory-repository-jdbc'
+	// ──────────────────────────────────────────────────────────────────────────
+
+
 	// Email and PDF Generation
 	implementation 'org.springframework.boot:spring-boot-starter-mail'
 	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
 	implementation 'org.xhtmlrenderer:flying-saucer-pdf-openpdf:9.1.22'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+dependencyManagement {
+	imports {
+		mavenBom "org.springframework.ai:spring-ai-bom:${springAiVersion}"
+	}
 }
 
 tasks.named('test') {

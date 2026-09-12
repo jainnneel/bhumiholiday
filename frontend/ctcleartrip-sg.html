@@ -98,7 +98,7 @@ let serverName = "api.goflyhigh.in";
 
             //https://www.cleartrip.com/flights/initiate-booking?from=AMD&to=DEL&depart_date=03/07/2022&return_date=&adults=1&childs=0&infants=0&class=Economy&out_fare_key=DC_dc2|ims_y|sms_y|fn_2142|supp_INDIGO|si-bc-v2-1436650a-25e0-4f2e-a319-4a174aa233e8|fk_retail_6E_2142_1656843000000_R0IP_true_&out_price=7056.0
             let rowId = 0;
-            fetch("https://"+serverName+"/find/" + from + "/" + to + "/" + date + "/" + e1 + "/" + e2 + "/" + e3 +"/null", requestOptions)
+            fetch("http://"+serverName+"/find/" + from + "/" + to + "/" + date + "/" + e1 + "/" + e2 + "/" + e3 +"/null", requestOptions)
                 .then(response => response.json())
                 .then(result => {
                     // console.log(result)
@@ -935,7 +935,7 @@ Price Per Person: ₹ ${detail.price-discount}`
 
         function applycodeOnItenaryId(){
             var id = document.getElementById('itenaryId').value;
-            fetch(`https://${serverName}/applycode/?id=${id}`)
+            fetch(`http://${serverName}/applycode/?id=${id}`)
                 .then(response => response.json())
                 .then(result => {
                     const jsonResponse = JSON.parse(JSON.stringify(result)); // Parse the JSON string into a JavaScript object
@@ -1055,8 +1055,8 @@ Price Per Person: ₹ ${detail.price-discount}`
 
     <script>
 
-        // let serverName = "localhost:8081";
-        let serverName = "api.goflyhigh.in";
+        let serverName = "localhost:8084";
+        // let serverName = "api.goflyhigh.in";
 
         
         const searchInput1 = document.getElementById('search1');
@@ -1073,7 +1073,7 @@ Price Per Person: ₹ ${detail.price-discount}`
             let results = [];
             let input = searchInput1.value;
             if (input.length) {
-                fetch(`https://${serverName}/search/`+input)
+                fetch(`http://${serverName}/search/`+input)
                 .then(response => response.json())
                 .then(result => {
                     result.forEach(citys => {
@@ -1113,7 +1113,7 @@ Price Per Person: ₹ ${detail.price-discount}`
             let results = [];
             let input = searchInput2.value;
             if (input.length) {
-                fetch(`https://${serverName}/search/`+input)
+                fetch(`http://${serverName}/search/`+input)
                 .then(response => response.json())
                 .then(result => {
                     console.log(result);

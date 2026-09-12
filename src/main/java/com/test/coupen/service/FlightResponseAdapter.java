@@ -74,11 +74,15 @@ public class FlightResponseAdapter {
         NewSubTravelOptionFare sto = fare.subTravelOptionFare.get(0);
         if (sto.flightFare == null || sto.flightFare.isEmpty()) return null;
 
-        // Resolve flight segment objects in the order they appear in flightFare
+        // Resolve flight segment objects in the order they appear in flightFare.
+        // Every segment must resolve: dropping one silently would shift lastArrival onto a
+        // layover, understating arrival time and total duration. A partly-resolved itinerary
+        // has an unknown arrival, so drop the whole fare rather than quote a wrong one.
         List<NewFlight> segments = new ArrayList<>();
         for (NewFlightFare ff : sto.flightFare) {
             NewFlight seg = flightsMap.get(ff.flightId);
-            if (seg != null) segments.add(seg);
+            if (seg == null) return null;
+            segments.add(seg);
         }
         if (segments.isEmpty()) return null;
 
@@ -144,17 +148,20 @@ public class FlightResponseAdapter {
         // ADT: use the top-level perAdultPricing.totalPrice — most reliable for adults
         double adtPrice = (fare.pricing != null && fare.pricing.perAdultPricing != null)
                 ? fare.pricing.perAdultPricing.totalPrice : 0.0;
-        pricingInfo.ADT = buildPassengerType(adtPrice);
+        Map<String, Double> paxBaseFares = computePerPersonBaseFares(sto);
+        pricingInfo.ADT = buildPassengerType(adtPrice, paxBaseFares.get("ADT"));
 
         // CHD / INF: parse from paxFare priceComponents (present when children/infants searched)
         // Falls back to 0.0 when not in the search (solo-adult search shows no CHD/INF data)
         Map<String, Double> paxPrices = computePerPersonPrices(sto);
-        pricingInfo.CHD = buildPassengerType(paxPrices.getOrDefault("CHD", 0.0));
+        pricingInfo.CHD = buildPassengerType(paxPrices.getOrDefault("CHD", 0.0),
+                paxBaseFares.get("CHD"));
 
         // INF falls back to CHD price when absent — mirrors legacy behaviour:
         //   responseDto.setInfrantPerPerson(Double.valueOf(root.priceBreakup.fare.pricingInfo.CHD.totalPrice))
         pricingInfo.INF = buildPassengerType(
-                paxPrices.getOrDefault("INF", paxPrices.getOrDefault("CHD", 0.0)));
+                paxPrices.getOrDefault("INF", paxPrices.getOrDefault("CHD", 0.0)),
+                paxBaseFares.containsKey("INF") ? paxBaseFares.get("INF") : paxBaseFares.get("CHD"));
 
         legacyFare.pricingInfo = pricingInfo;
         priceBreakup.fare = legacyFare;
@@ -198,10 +205,40 @@ public class FlightResponseAdapter {
      * We use Math.round (not truncation) to avoid penny discrepancies.
      * FlightService reads this back as Double.valueOf(totalPrice), so the upcast is safe.
      */
-    private PessangerType buildPassengerType(double price) {
+    private PessangerType buildPassengerType(double price, Double baseFare) {
         PessangerType p = new PessangerType();
         p.totalPrice = (int) Math.round(price);
+        // Left null when the supplier reported no base-fare component; FlightService then
+        // omits the breakdown entirely rather than inventing a split on a fare quote.
+        p.baseFare = (baseFare != null && baseFare > 0) ? (int) Math.round(baseFare) : null;
         return p;
+    }
+
+    /**
+     * Per-person base fare for each passenger type, taken from the supplier's own "BF"
+     * price component. Mirrors {@link #computePerPersonPrices} so base and total are derived
+     * from the same rows and therefore reconcile.
+     *
+     * <p>Passenger types with no BF component are omitted from the map (not defaulted to
+     * zero), so callers can tell "no base fare reported" apart from "base fare is zero".</p>
+     */
+    private Map<String, Double> computePerPersonBaseFares(NewSubTravelOptionFare sto) {
+        Map<String, Double> result = new HashMap<>();
+        if (sto.paxFare == null) return result;
+
+        for (NewPaxFare paxFare : sto.paxFare) {
+            if (paxFare.paxType == null || paxFare.priceComponents == null) continue;
+
+            double baseForAllPax = paxFare.priceComponents.stream()
+                    .filter(c -> "BF".equalsIgnoreCase(c.category))
+                    .mapToDouble(c -> c.amount)
+                    .sum();
+            if (baseForAllPax <= 0) continue;
+
+            result.put(paxFare.paxType,
+                    (paxFare.paxCount > 0) ? baseForAllPax / paxFare.paxCount : baseForAllPax);
+        }
+        return result;
     }
 
     // ── Schedule (departure / arrival) ────────────────────────────────────────────────
