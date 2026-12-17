@@ -303,7 +303,7 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
         </div>{/* end scrollable form */}
 
         {/* Actions — fixed outside scroll */}
-        <div className="flex gap-3 px-6 py-4 border-t border-gray-100 dark:border-gray-700">
+        <div className="flex gap-3 px-6 py-4 border-t border-gray-100 dark:border-gray-700" data-avoid-fab>
           <button
             onClick={handleDownload}
             disabled={isbusy}

@@ -28,31 +28,31 @@ export default function Footer() {
           {/* Quick links */}
           <div>
             <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Quick Links</h4>
-            <ul className="space-y-2 text-sm">
-              <li><Link to="/"        className="hover:text-white transition-colors">Home</Link></li>
-              <li><Link to="/search"  className="hover:text-white transition-colors">Search Flights</Link></li>
-              <li><Link to="/login"   className="hover:text-white transition-colors">Sign In</Link></li>
-              <li><Link to="/signup"  className="hover:text-white transition-colors">Get Free Coupon</Link></li>
-              <li><Link to="/contact" className="hover:text-white transition-colors">Contact Us</Link></li>
+            <ul className="text-sm">
+              <li><Link to="/"        className="inline-block py-1.5 hover:text-white transition-colors">Home</Link></li>
+              <li><Link to="/search"  className="inline-block py-1.5 hover:text-white transition-colors">Search Flights</Link></li>
+              <li><Link to="/login"   className="inline-block py-1.5 hover:text-white transition-colors">Sign In</Link></li>
+              <li><Link to="/signup"  className="inline-block py-1.5 hover:text-white transition-colors">Get Free Coupon</Link></li>
+              <li><Link to="/contact" className="inline-block py-1.5 hover:text-white transition-colors">Contact Us</Link></li>
             </ul>
           </div>
 
           {/* Services */}
           <div>
             <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Services</h4>
-            <ul className="space-y-2 text-sm">
-              <li className="text-gray-400">Domestic Flights</li>
+            <ul className="text-sm">
+              <li className="text-gray-400 py-1.5">Domestic Flights</li>
               <li>
                 <a href={waLink('Hi, I want to inquire about international flights')}
                    target="_blank" rel="noopener noreferrer"
-                   className="hover:text-white transition-colors flex items-center gap-1.5">
+                   className="py-1.5 hover:text-white transition-colors flex items-center gap-1.5">
                   International Flights <span className="text-[10px] text-brand-400 font-bold">(WhatsApp)</span>
                 </a>
               </li>
-              <li className="text-gray-400">Group Bookings</li>
-              <li className="text-gray-400">Exclusive Coupons</li>
+              <li className="text-gray-400 py-1.5">Group Bookings</li>
+              <li className="text-gray-400 py-1.5">Exclusive Coupons</li>
               <li>
-                <Link to="/contact#bank-details" className="hover:text-white transition-colors">Bank Details</Link>
+                <Link to="/contact#bank-details" className="inline-block py-1.5 hover:text-white transition-colors">Bank Details</Link>
               </li>
             </ul>
           </div>
@@ -60,20 +60,20 @@ export default function Footer() {
           {/* Contact */}
           <div>
             <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Contact Us</h4>
-            <ul className="space-y-3 text-sm">
+            <ul className="space-y-1 text-sm">
               <li className="flex items-center gap-2">
                 <i className="fas fa-phone-alt text-brand-400 w-4 flex-shrink-0" />
-                <a href={BRAND.phoneTel} className="hover:text-white transition-colors">{BRAND.phoneIntl}</a>
+                <a href={BRAND.phoneTel} className="inline-block py-1.5 hover:text-white transition-colors">{BRAND.phoneIntl}</a>
               </li>
               <li className="flex items-center gap-2">
                 <i className="fab fa-whatsapp text-green-400 w-4 flex-shrink-0" />
-                <a href={waLink(WA_MSG_GENERAL)} target="_blank" rel="noreferrer" className="hover:text-white transition-colors">
+                <a href={waLink(WA_MSG_GENERAL)} target="_blank" rel="noreferrer" className="inline-block py-1.5 hover:text-white transition-colors">
                   WhatsApp: {BRAND.phoneIntl}
                 </a>
               </li>
               <li className="flex items-center gap-2">
                 <i className="fas fa-envelope text-brand-400 w-4 flex-shrink-0" />
-                <a href={BRAND.emailHref} className="hover:text-white transition-colors">{BRAND.email}</a>
+                <a href={BRAND.emailHref} className="inline-block py-1.5 hover:text-white transition-colors">{BRAND.email}</a>
               </li>
               <li className="flex items-start gap-2">
                 <i className="fas fa-map-marker-alt text-brand-400 w-4 flex-shrink-0 mt-0.5" />

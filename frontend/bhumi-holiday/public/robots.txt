@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /coupon-success
+Disallow: /login
+
+Sitemap: https://www.bhumiholidays.in/sitemap.xml

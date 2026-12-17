@@ -7,10 +7,18 @@ const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ]
 
+/**
+ * Parses a strict "YYYY-MM-DD" string into a local Date, or returns null.
+ * The value can come straight from a URL (?date=abc), so anything that does not
+ * round-trip exactly (e.g. "2026-13-45", which Date would roll into 2027) is
+ * rejected — an Invalid Date here used to crash the whole app via Array(NaN).
+ */
 function toLocalDate(str) {
-  if (!str) return null
+  if (typeof str !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null
   const [y, m, d] = str.split('-').map(Number)
-  return new Date(y, m - 1, d)
+  const date = new Date(y, m - 1, d)
+  if (date.getFullYear() !== y || date.getMonth() !== m - 1 || date.getDate() !== d) return null
+  return date
 }
 
 function toDateString(date) {
@@ -80,8 +88,13 @@ export default function CustomDatePicker({
         setOpen(false)
       }
     }
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false) }
     document.addEventListener('mousedown', fn)
-    return () => document.removeEventListener('mousedown', fn)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', fn)
+      document.removeEventListener('keydown', onKey)
+    }
   }, [open])
 
   // Keep view in sync when value changes externally
@@ -114,7 +127,7 @@ export default function CustomDatePicker({
   }
 
   const cells = [
-    ...Array(firstWeekDay).fill(null),
+    ...Array(Number.isInteger(firstWeekDay) ? firstWeekDay : 0).fill(null),
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
   ]
 
@@ -131,6 +144,7 @@ export default function CustomDatePicker({
       {/* Month nav */}
       <div className="flex items-center justify-between mb-3">
         <button type="button"
+          aria-label="Previous month"
           onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))}
           className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
           <i className="fas fa-chevron-left text-xs" />
@@ -139,6 +153,7 @@ export default function CustomDatePicker({
           {MONTH_NAMES[view.getMonth()]} {view.getFullYear()}
         </span>
         <button type="button"
+          aria-label="Next month"
           onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))}
           className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
           <i className="fas fa-chevron-right text-xs" />
@@ -196,6 +211,9 @@ export default function CustomDatePicker({
       <button
         ref={triggerRef}
         type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={selected ? `Travel date, ${formatDisplay(selected)}` : placeholder}
         onClick={() => setOpen((o) => !o)}
         className={`${triggerCls} flex items-center text-left ${selected ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}`}
       >

@@ -4,7 +4,7 @@
  * Expands to show quick-action chips on click (mobile-first).
  */
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { waLink, WA_MSG_DOMESTIC, WA_MSG_INTERNATIONAL, BRAND } from '../utils/constants'
 
@@ -29,11 +29,58 @@ const ACTIONS = [
   },
 ]
 
+/** Elements the bubble must never cover: form submit buttons and anything marked data-avoid-fab. */
+const AVOID_SELECTOR = '[data-avoid-fab], form button[type="submit"]'
+const OVERLAP_MARGIN = 8 // px of breathing room around the bubble
+
+function rectsOverlap(a, b, margin) {
+  return a.left - margin < b.right && a.right + margin > b.left &&
+         a.top  - margin < b.bottom && a.bottom + margin > b.top
+}
+
 export default function FloatingWhatsApp() {
   const [open, setOpen] = useState(false)
+  const [covering, setCovering] = useState(false)
+  const bubbleRef = useRef(null)
+
+  // Fade the bubble out while it would sit on top of a primary action button —
+  // on phones it covered the right edge of "Search Flights" on /search. Checked
+  // on scroll, resize and DOM changes (modals mounting), throttled to one frame.
+  useEffect(() => {
+    let frame = 0
+    const check = () => {
+      frame = 0
+      const bubble = bubbleRef.current?.getBoundingClientRect()
+      if (!bubble) return
+      const hit = [...document.querySelectorAll(AVOID_SELECTOR)].some((el) => {
+        const r = el.getBoundingClientRect()
+        return r.width > 0 && r.height > 0 && rectsOverlap(bubble, r, OVERLAP_MARGIN)
+      })
+      setCovering(hit)
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(check) }
+
+    schedule()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    const observer = new MutationObserver(schedule)
+    observer.observe(document.body, { childList: true, subtree: true })
+    return () => {
+      if (frame) cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      observer.disconnect()
+    }
+  }, [])
+
+  const hidden = covering && !open
 
   return (
-    <div className="fixed bottom-5 right-4 sm:right-6 z-[300] flex flex-col items-end gap-3">
+    <div
+      className={`fixed bottom-5 right-4 sm:right-6 z-[300] flex flex-col items-end gap-3 transition-opacity duration-200
+        ${hidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+      aria-hidden={hidden || undefined}
+    >
 
       {/* Action chips */}
       <AnimatePresence>
@@ -67,6 +114,8 @@ export default function FloatingWhatsApp() {
 
       {/* Main bubble */}
       <motion.button
+        ref={bubbleRef}
+        tabIndex={hidden ? -1 : 0}
         onClick={() => setOpen(!open)}
         whileHover={{ scale: 1.08 }}
         whileTap={{   scale: 0.94 }}
@@ -75,7 +124,8 @@ export default function FloatingWhatsApp() {
           bg-[#25d366] hover:bg-[#1ebe5d] text-white transition-colors
           ring-4 ring-white/25
         `}
-        aria-label="Chat on WhatsApp"
+        aria-label={open ? 'Close WhatsApp options' : 'Chat on WhatsApp'}
+        aria-expanded={open}
       >
         <AnimatePresence mode="wait">
           {open ? (

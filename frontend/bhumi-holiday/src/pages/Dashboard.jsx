@@ -7,6 +7,7 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import CouponCard from '../components/CouponCard'
 import { ticketAPI } from '../services/api'
+import usePageMeta from '../utils/usePageMeta'
 
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 24 },
@@ -54,6 +55,12 @@ function TicketRow({ ticket, onDownload, downloading }) {
 }
 
 export default function Dashboard({ darkMode, setDarkMode }) {
+  usePageMeta({
+    title: 'My Dashboard',
+    path: '/dashboard',
+    description: 'Your Bhumi Holiday coupon and tickets.',
+    noindex: true,
+  })
   const { user, coupon, couponApplied } = useAuth()
   const navigate = useNavigate()
 

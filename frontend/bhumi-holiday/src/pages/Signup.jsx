@@ -6,6 +6,7 @@ import { useAuth } from '../store/AuthContext'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import BrandLogo from '../components/Logo'
+import usePageMeta from '../utils/usePageMeta'
 
 // ── Regex validators ───────────────────────────────────────────────────────────
 const PAN_RE = /^[A-Z]{5}[0-9]{4}[A-Z]$/
@@ -30,6 +31,11 @@ function FieldErr({ msg }) {
 }
 
 export default function Signup({ darkMode, setDarkMode }) {
+  usePageMeta({
+    title: 'Get Your Free Coupon',
+    path: '/signup',
+    description: 'Create a free Bhumi Holiday account in under 30 seconds and get a personal coupon worth up to 5% off domestic flights.',
+  })
   const { sendOtp, verifyOtp, signup } = useAuth()
   const navigate = useNavigate()
 

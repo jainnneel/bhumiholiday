@@ -6,10 +6,17 @@ import { useAuth } from '../store/AuthContext'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import BrandLogo from '../components/Logo'
+import usePageMeta from '../utils/usePageMeta'
 
 const STEP = { EMAIL: 'email', OTP: 'otp' }
 
 export default function Login({ darkMode, setDarkMode }) {
+  usePageMeta({
+    title: 'Sign In',
+    path: '/login',
+    description: 'Sign in to Bhumi Holiday with a one-time code sent to your email.',
+    noindex: true,
+  })
   const { sendOtp, verifyOtp, login } = useAuth()
   const navigate = useNavigate()
 

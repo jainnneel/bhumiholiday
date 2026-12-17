@@ -8,6 +8,71 @@
  */
 const up = (value) => (value == null ? '' : String(value).toUpperCase())
 
+// ── Search input helpers ─────────────────────────────────────────────────────
+
+/**
+ * "YYYY-MM-DD" for a date in the visitor's local time zone.
+ * Never use toISOString() for this: it is UTC, so between midnight and 05:30 IST
+ * it still returns yesterday and the date picker allowed a past travel date.
+ */
+export function localIsoDate(date = new Date()) {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+/** Local "YYYY-MM-DD" n days from today. */
+export function isoDateInDays(days) {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return localIsoDate(d)
+}
+
+/** True only for a real calendar date written exactly as "YYYY-MM-DD". */
+export function isValidIsoDate(str) {
+  if (typeof str !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return false
+  const [y, m, d] = str.split('-').map(Number)
+  const date = new Date(y, m - 1, d)
+  return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d
+}
+
+/** "DD Mon YYYY" for a valid "YYYY-MM-DD", otherwise the input unchanged. */
+export function formatIsoDate(str) {
+  if (!isValidIsoDate(str)) return str || ''
+  const [y, m, d] = str.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+/** IATA code from an airport label such as "Mumbai, IN - Chatrapati Shivaji Airport (BOM)". */
+export function airportCode(label) {
+  const match = typeof label === 'string' ? label.match(/\(([A-Z0-9]{3})\)\s*$/i) : null
+  return match ? match[1].toUpperCase() : ''
+}
+
+/** Clamp a passenger count read from a URL or input; NaN falls back to `fallback`. */
+export function clampCount(value, min, max, fallback) {
+  const n = parseInt(value, 10)
+  if (Number.isNaN(n)) return fallback
+  return Math.min(max, Math.max(min, n))
+}
+
+/**
+ * Checks a search before it is sent. Returns a message for the visitor, or null
+ * when the search is valid. Mirrors the backend's checks so the visitor gets a
+ * clear message instead of a server error.
+ */
+export function validateSearch({ from, to, date }) {
+  if (!from || !to) return 'Please choose both departure and destination airports from the list.'
+  const fromCode = airportCode(from)
+  const toCode   = airportCode(to)
+  if (!fromCode || !toCode) return 'Please choose both airports from the suggestions list.'
+  if (fromCode === toCode) return 'Departure and destination airports must be different.'
+  if (!isValidIsoDate(date)) return 'Please choose a valid travel date.'
+  if (date < localIsoDate()) return 'Travel date cannot be in the past.'
+  return null
+}
+
 /** Carrier code carried in the sector key, e.g. "S5" from "S5-424-AMD-DIU-...". */
 export function getCarrierCode(sectorKeys) {
   if (!sectorKeys || sectorKeys.length === 0) return ''
@@ -103,10 +168,16 @@ export function normaliseFlights(apiResults, from, to, adults, children) {
     to,
     fromc:           actual.from,
     toc:             actual.to,
+    // Searched codes, so a card can flag a nearby airport (BOM search → NMI).
+    searchedFromCode: airportCode(from),
+    searchedToCode:   airportCode(to),
     date:            obj.date,
     formattedDate:   formatDisplayDate(obj.fromDate),
     time:            obj.fTime,
-    duration:        obj.duration || calculateDuration(obj.fromTime, obj.toTime),
+    // Older API builds label a single stop "(1 stops)"; fix the grammar here too.
+    duration:        obj.duration
+                       ? String(obj.duration).replace(/\(1 stops\)/, '(1 stop)')
+                       : calculateDuration(obj.fromTime, obj.toTime),
     adult:           adults,
     child:           children,
     infrants:        0,

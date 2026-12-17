@@ -122,7 +122,8 @@ public class AuthService {
         user.setGst(request.getGst() != null ? request.getGst().toUpperCase().trim() : "");
         user.setAddress(request.getAddress() != null ? request.getAddress().trim() : "");
 
-        // ── 2. Generate unique FLAT 4% coupon for this user ────────────────────
+        // ── 2. Generate unique FLAT 5% coupon for this user ────────────────────
+        // The site's coupon copy (LandingPage, ContactPage FAQ) quotes these three values.
         String couponCode = generateUniqueCouponCode(normalised);
 
         CoupenRequestDto dto = new CoupenRequestDto();

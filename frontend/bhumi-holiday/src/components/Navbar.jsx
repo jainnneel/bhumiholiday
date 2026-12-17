@@ -70,7 +70,9 @@ export default function Navbar({ darkMode, setDarkMode }) {
             {/* Dark mode toggle */}
             <button
               onClick={() => setDarkMode(!darkMode)}
-              className={`p-2 rounded-lg transition-colors
+              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-pressed={!!darkMode}
+              className={`p-2 min-w-[40px] min-h-[40px] rounded-lg transition-colors
                 ${isLight
                   ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800'
                   : 'text-white/80 hover:text-white hover:bg-white/10'
@@ -181,7 +183,9 @@ export default function Navbar({ darkMode, setDarkMode }) {
             {/* Mobile hamburger */}
             <button
               onClick={() => setMenuOpen(!menuOpen)}
-              className={`md:hidden p-2 rounded-lg transition-colors
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              className={`md:hidden p-2 min-w-[40px] min-h-[40px] rounded-lg transition-colors
                 ${isLight
                   ? 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800'
                   : 'text-white hover:bg-white/10'

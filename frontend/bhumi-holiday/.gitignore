@@ -1,0 +1,5 @@
+# Installed packages: recreate with `npm ci` from package-lock.json
+node_modules/
+
+# Vite build output: Vercel builds its own on deploy
+dist/

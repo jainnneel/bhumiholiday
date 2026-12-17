@@ -9,10 +9,11 @@ import CouponCard from '../components/CouponCard'
 import FlightSearchWidget from '../components/FlightSearchWidget'
 import SkeletonCard from '../components/SkeletonCard'
 import { flightAPI } from '../services/api'
-import { normaliseFlights, applyFlightFilters } from '../utils/flightUtils'
+import { normaliseFlights, applyFlightFilters, validateSearch, clampCount, formatIsoDate } from '../utils/flightUtils'
 import { buildWhatsAppMessage, openWhatsApp } from '../utils/whatsappMessage'
 import { waLink, WA_MSG_INTERNATIONAL } from '../utils/constants'
 import TicketModal from '../components/TicketModal'
+import usePageMeta from '../utils/usePageMeta'
 
 // ── Booking / WhatsApp modal ─────────────────────────────────────────────────
 function BookingModal({ flight, couponCode, user, onClose }) {
@@ -38,8 +39,16 @@ function BookingModal({ flight, couponCode, user, onClose }) {
     return `Infant ${idx - adults - children + 1}`
   }
 
+  // Close on Escape, like the backdrop click.
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
+
   const validate = () => {
     if (!email.trim() || !mobile.trim()) { setError('Please fill email and mobile'); return false }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setError('Enter a valid email address'); return false }
     if (mobile.replace(/\D/g, '').length < 10) { setError('Enter a valid 10-digit mobile number'); return false }
     for (let i = 0; i < total; i++) {
       if (!passengers[i]?.first.trim() || !passengers[i]?.last.trim()) {
@@ -82,6 +91,9 @@ function BookingModal({ flight, couponCode, user, onClose }) {
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="inquiry-title"
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -90,12 +102,13 @@ function BookingModal({ flight, couponCode, user, onClose }) {
         <div className="p-6">
           <div className="flex items-start justify-between mb-4">
             <div>
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <h2 id="inquiry-title" className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
                 <i className="fab fa-whatsapp text-[#25d366] text-xl" />Send Flight Inquiry
               </h2>
               <p className="text-xs text-gray-400 mt-0.5">{flight.flightName} · {flight.fromc} → {flight.toc} · {flight.date}</p>
             </div>
-            <button onClick={onClose} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+            <button onClick={onClose} aria-label="Close inquiry form"
+              className="w-9 h-9 -mr-2 -mt-1 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
               <i className="fas fa-times text-lg" />
             </button>
           </div>
@@ -144,15 +157,16 @@ function BookingModal({ flight, couponCode, user, onClose }) {
             </p>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-gray-400 mb-1">Email</label>
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@email.com"
+                <label htmlFor="inquiry-email" className="block text-xs text-gray-400 mb-1">Email</label>
+                <input id="inquiry-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@email.com" autoComplete="email"
                   className="input-premium text-sm py-2 dark:bg-gray-600 dark:border-gray-500 dark:text-white" />
               </div>
               <div>
-                <label className="block text-xs text-gray-400 mb-1">Mobile</label>
-                <input type="tel" value={mobile} onChange={(e) => setMobile(e.target.value)}
-                  placeholder="+91 89803 45600"
+                <label htmlFor="inquiry-mobile" className="block text-xs text-gray-400 mb-1">Mobile</label>
+                {/* Placeholder used to be our own WhatsApp number, which read as pre-filled. */}
+                <input id="inquiry-mobile" type="tel" value={mobile} onChange={(e) => setMobile(e.target.value)}
+                  placeholder="10-digit mobile number" autoComplete="tel"
                   className="input-premium text-sm py-2 dark:bg-gray-600 dark:border-gray-500 dark:text-white" />
               </div>
             </div>
@@ -160,7 +174,7 @@ function BookingModal({ flight, couponCode, user, onClose }) {
 
           {error && <p className="text-red-500 text-sm mb-3 flex items-center gap-1.5"><i className="fas fa-exclamation-circle" />{error}</p>}
 
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex gap-2 flex-wrap" data-avoid-fab>
             <button onClick={onClose} className="btn-secondary flex-1 py-3 text-sm min-w-[80px]">Cancel</button>
             <button onClick={handleCopy} className="btn-secondary flex-shrink-0 py-3 px-4 text-sm">
               <i className="far fa-copy text-sm" />Copy
@@ -237,6 +251,17 @@ function FlightCard({ flight, onInquiry, onTicket, isBestDeal = false, isLoggedI
           </div>
         </div>
 
+        {/* The supplier also returns nearby airports (a BOM search includes NMI). */}
+        {((flight.searchedToCode && flight.toc && flight.toc !== flight.searchedToCode) ||
+          (flight.searchedFromCode && flight.fromc && flight.fromc !== flight.searchedFromCode)) && (
+          <p className="-mt-2 mb-3 text-xs font-medium text-amber-600 dark:text-amber-400">
+            <i className="fas fa-map-marker-alt mr-1" />
+            {flight.toc !== flight.searchedToCode
+              ? `Arrives at ${flight.toc}, not ${flight.searchedToCode}`
+              : `Departs from ${flight.fromc}, not ${flight.searchedFromCode}`}
+          </p>
+        )}
+
         {/* Price + Actions row */}
         <div className="flex items-start justify-between gap-3">
           {/* Price */}
@@ -271,7 +296,8 @@ function FlightCard({ flight, onInquiry, onTicket, isBestDeal = false, isLoggedI
             )}
             {flight.seatLeft && parseInt(flight.seatLeft) > 0 && parseInt(flight.seatLeft) <= 9 && (
               <p className="text-xs text-amber-500 font-medium text-center">
-                <i className="fas fa-exclamation-triangle mr-1" />{flight.seatLeft} seats left
+                <i className="fas fa-exclamation-triangle mr-1" />
+                {flight.seatLeft} {parseInt(flight.seatLeft) === 1 ? 'seat' : 'seats'} left
               </p>
             )}
           </div>
@@ -283,6 +309,11 @@ function FlightCard({ flight, onInquiry, onTicket, isBestDeal = false, isLoggedI
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function FlightSearch({ darkMode, setDarkMode }) {
+  usePageMeta({
+    title: 'Search Domestic Flights',
+    path: '/search',
+    description: 'Compare live domestic flight fares across major Indian airlines, filter by stops, airline and price, and send a booking inquiry on WhatsApp.',
+  })
   const { coupon, couponApplied, setCouponApplied, user } = useAuth()
   const navigate            = useNavigate()
   const [searchParams]      = useSearchParams()
@@ -291,6 +322,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
   const [allFlights,  setAllFlights]  = useState([])
   const [filtered,    setFiltered]    = useState([])
   const [searched,    setSearched]    = useState(false)
+  const [searchError, setSearchError] = useState(null) // message when the last search failed
   const [lastSearch,  setLastSearch]  = useState(null) // {from, to, date, adults, children, coupon}
   const [modalFlight,  setModalFlight]  = useState(null)
   const [ticketFlight, setTicketFlight] = useState(null)
@@ -311,11 +343,11 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
     const from     = searchParams.get('from')
     const to       = searchParams.get('to')
     const date     = searchParams.get('date')
-    const adults   = parseInt(searchParams.get('adults')   || '1')
-    const children = parseInt(searchParams.get('children') || '0')
+    const adults   = clampCount(searchParams.get('adults'),   1, 9, 1)
+    const children = clampCount(searchParams.get('children'), 0, 9, 0)
     const couponParam = searchParams.get('coupon') || ''
 
-    if (from && to && date) {
+    if (from || to || date) {
       const cp = couponParam || (couponApplied && coupon ? (coupon.coupenCode || coupon.code) : null)
       doSearch({ from, to, date, adults, children, coupon: cp })
     }
@@ -344,12 +376,19 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
 
   const doSearch = useCallback(async (params) => {
     const { from, to, date, adults, children, coupon: cp } = params
-    if (!from || !to || !date) return
+    // Params can come from a shared or hand-edited URL, so check them here too,
+    // not only in the search form.
+    const problem = validateSearch({ from, to, date })
+    if (problem) {
+      toast.error(problem, { id: 'search-validation' })
+      return
+    }
 
     setLoading(true)
     setAllFlights([])
     setFiltered([])
     setSearched(true)
+    setSearchError(null)
     setLastSearch(params)
     // Reset filters
     setFilterAirline(''); setFilterSearch(''); setFilterStops('All'); setFilterMin(''); setFilterMax('')
@@ -373,8 +412,24 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
       setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
     } catch (err) {
       setLoading(false)
-      const msg = err?.response?.data?.message || err?.message || 'Failed to fetch flights'
-      if (msg === 'Coupon code is not valid.') {
+      const status = err?.response?.status
+      const data   = err?.response?.data
+      // Spring's default error body ({ timestamp, status, error: "Bad Request", path })
+      // has no visitor-safe text. The search validation handler returns { error: "<reason>" }.
+      // 5xx, timeouts and network errors get a plain message — never axios's
+      // "Request failed with status code 500".
+      const isSpringDefault = !!(data && data.timestamp && data.path)
+      const reason = status >= 400 && status < 500
+        ? (data?.message || (isSpringDefault ? null : data?.error))
+        : null
+      // The API rejects an unknown coupon with a bare 400 and no message.
+      const couponRejected = reason === 'Coupon code is not valid.'
+        || (status === 400 && isSpringDefault && !!cp)
+      const msg = couponRejected
+        ? 'Your coupon code is not valid.'
+        : reason || "We couldn't load flights right now. Please try again in a moment."
+      setSearchError(msg)
+      if (couponRejected) {
         toast.error('Your coupon code is invalid. Please log in to access your exclusive coupon.', { duration: 5000 })
         if (!user) {
           setTimeout(() => navigate('/login'), 2500)
@@ -395,8 +450,8 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
     from:     searchParams.get('from')     || '',
     to:       searchParams.get('to')       || '',
     date:     searchParams.get('date')     || '',
-    adults:   parseInt(searchParams.get('adults')   || '1'),
-    children: parseInt(searchParams.get('children') || '0'),
+    adults:   clampCount(searchParams.get('adults'),   1, 9, 1),
+    children: clampCount(searchParams.get('children'), 0, 9, 0),
   }
 
   return (
@@ -457,7 +512,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
             <div className="flex items-center gap-2.5 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl px-3.5 py-2.5 mb-4">
               <i className="fas fa-gift text-amber-500 flex-shrink-0 text-sm" />
               <p className="text-xs sm:text-sm text-amber-700 dark:text-amber-300 flex-1 min-w-0">
-                <strong>Get an extra Up to 5% off</strong><span className="hidden sm:inline"> — sign up free to unlock your exclusive coupon</span>
+                <strong>Get up to 5% off</strong><span className="hidden sm:inline"> — sign up free to unlock your exclusive coupon</span>
               </p>
               <Link to="/signup"
                 className="flex-shrink-0 text-xs font-bold text-white bg-amber-500 hover:bg-amber-600 px-3 py-1.5 rounded-lg transition-all whitespace-nowrap">
@@ -573,7 +628,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
                 </h2>
                 {lastSearch?.from && (
                   <p className="text-xs text-gray-400 mt-0.5">
-                    {lastSearch.from.split('(')[0]?.trim()} → {lastSearch.to.split('(')[0]?.trim()} · {lastSearch.date}
+                    {lastSearch.from.split('(')[0]?.trim()} → {lastSearch.to.split('(')[0]?.trim()} · {formatIsoDate(lastSearch.date)}
                   </p>
                 )}
               </div>
@@ -633,9 +688,11 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
             <div className="w-20 h-20 bg-gray-100 dark:bg-gray-700 rounded-3xl flex items-center justify-center mx-auto mb-4">
               <i className="fas fa-plane-slash text-gray-400 text-3xl" />
             </div>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">No Flights Found</h3>
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+              {searchError ? 'Search Failed' : 'No Flights Found'}
+            </h3>
             <p className="text-gray-500 dark:text-gray-400 max-w-xs mx-auto text-sm">
-              No flights available for this route and date. Try a different date or route.
+              {searchError || 'No flights available for this route and date. Try a different date or route.'}
             </p>
           </motion.div>
         )}

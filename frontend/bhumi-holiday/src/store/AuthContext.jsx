@@ -86,7 +86,7 @@ export function AuthProvider({ children }) {
   // ── signup ───────────────────────────────────────────────────────────────────
   /**
    * Calls POST /auth/signup.
-   * The backend creates the user AND generates a FLAT 4% coupon in one shot.
+   * The backend creates the user AND generates a FLAT 5% coupon in one shot.
    * Response shape: AuthResponse { success, userId, firstName, ..., coupon }
    */
   const signup = useCallback(async (profile) => {

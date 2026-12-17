@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { useAuth } from '../store/AuthContext'
 import Navbar from '../components/Navbar'
+import usePageMeta from '../utils/usePageMeta'
 
 function Particle({ style }) {
   return <div className="absolute rounded-full animate-float opacity-70" style={style} />
@@ -53,6 +54,12 @@ function Confetti() {
 }
 
 export default function CouponSuccess({ darkMode, setDarkMode }) {
+  usePageMeta({
+    title: 'Your Coupon Is Ready',
+    path: '/coupon-success',
+    description: 'Your personal Bhumi Holiday coupon is ready to use.',
+    noindex: true,
+  })
   const { coupon, user } = useAuth()
   const navigate = useNavigate()
   const [copied, setCopied] = useState(false)

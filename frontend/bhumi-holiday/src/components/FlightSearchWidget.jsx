@@ -16,8 +16,10 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
+import toast from 'react-hot-toast'
 import { useAuth } from '../store/AuthContext'
 import { flightAPI } from '../services/api'
+import { localIsoDate, isoDateInDays, isValidIsoDate, validateSearch } from '../utils/flightUtils'
 import CustomDatePicker from './CustomDatePicker'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -186,15 +188,16 @@ export default function FlightSearchWidget({
   const { user, coupon, couponApplied, setCouponApplied } = useAuth()
   const navigate = useNavigate()
 
-  const tomorrow = (() => {
-    const d = new Date(); d.setDate(d.getDate() + 1)
-    return d.toISOString().split('T')[0]
-  })()
-  const today = new Date().toISOString().split('T')[0]
+  // Local dates, not toISOString() (UTC): see localIsoDate.
+  const tomorrow = isoDateInDays(1)
+  const today    = localIsoDate()
 
   const [from,       setFrom]       = useState(initial.from     || 'Ahmedabad, IN - Sardar Vallabh Bhai Patel (AMD)')
   const [to,         setTo]         = useState(initial.to       || 'Mumbai, IN - Chatrapati Shivaji Airport (BOM)')
-  const [date,       setDate]       = useState(initial.date     || tomorrow)
+  // A malformed or past ?date= falls back to tomorrow rather than pre-filling it.
+  const [date,       setDate]       = useState(
+    isValidIsoDate(initial.date) && initial.date >= today ? initial.date : tomorrow
+  )
   const [adults,     setAdults]     = useState(initial.adults   || 1)
   const [children,   setChildren]   = useState(initial.children || 0)
   const [couponCode, setCouponCode] = useState('')
@@ -230,7 +233,11 @@ export default function FlightSearchWidget({
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!from.trim() || !to.trim() || !date) return
+    const problem = validateSearch({ from: from.trim(), to: to.trim(), date })
+    if (problem) {
+      toast.error(problem, { id: 'search-validation' })
+      return
+    }
     const effectiveCoupon = couponApplied && couponCode.trim() ? couponCode.trim() : null
     if (navigates) {
       const q = new URLSearchParams({
@@ -254,7 +261,7 @@ export default function FlightSearchWidget({
         <div className="flex-1 min-w-[120px]">
           <AirportInput id="from-c" icon="fa-plane-departure" value={from} onChange={setFrom} placeholder="From" compact />
         </div>
-        <button type="button" onClick={handleSwap}
+        <button type="button" onClick={handleSwap} aria-label="Swap departure and destination"
           className="w-8 h-10 flex items-center justify-center text-brand-400 hover:text-brand-600 transition-colors flex-shrink-0">
           <i className="fas fa-exchange-alt text-sm" />
         </button>
@@ -271,10 +278,10 @@ export default function FlightSearchWidget({
           />
         </div>
         <div className="flex items-center gap-1 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl px-2 h-10 flex-shrink-0">
-          <button type="button" onClick={() => setAdults(Math.max(1, adults - 1))}
+          <button type="button" onClick={() => setAdults(Math.max(1, adults - 1))} aria-label="Decrease adults"
             className="w-6 h-6 rounded-lg text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all font-bold text-base flex items-center justify-center">−</button>
           <span className="w-6 text-center text-sm font-bold text-gray-900 dark:text-white tabular-nums">{adults}</span>
-          <button type="button" onClick={() => setAdults(Math.min(9, adults + 1))}
+          <button type="button" onClick={() => setAdults(Math.min(9, adults + 1))} aria-label="Increase adults"
             className="w-6 h-6 rounded-lg text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all font-bold text-base flex items-center justify-center">+</button>
           <span className="text-[10px] text-gray-400 ml-1 whitespace-nowrap">pax</span>
         </div>
@@ -299,7 +306,7 @@ export default function FlightSearchWidget({
         <div className="hidden md:grid md:grid-cols-[1fr_40px_1fr] md:items-end md:gap-2">
           <AirportInput id="from-f-d" label="From" icon="fa-plane-departure" value={from} onChange={setFrom} placeholder="City or airport" />
           <div className="flex items-center justify-center mb-0.5">
-            <button type="button" onClick={handleSwap}
+            <button type="button" onClick={handleSwap} aria-label="Swap departure and destination"
               className="w-10 h-10 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600
                          rounded-full shadow-sm flex items-center justify-center text-brand-500
                          hover:bg-brand-50 dark:hover:bg-brand-900/20 hover:border-brand-300
@@ -319,6 +326,7 @@ export default function FlightSearchWidget({
             <button
               type="button"
               onClick={handleSwap}
+              aria-label="Swap departure and destination"
               className="w-9 h-9 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600
                          rounded-full shadow-sm flex items-center justify-center text-brand-500
                          hover:bg-brand-50 hover:border-brand-300 hover:shadow-md
@@ -453,6 +461,7 @@ export default function FlightSearchWidget({
                 setCouponCode(contextCode)
                 if (contextCode) setCouponApplied(true)
               }}
+              aria-label="Cancel coupon entry"
               className="flex-shrink-0 w-10 h-10 flex items-center justify-center
                          text-gray-400 hover:text-gray-600 hover:bg-gray-100
                          dark:hover:bg-gray-700 rounded-xl transition-all"

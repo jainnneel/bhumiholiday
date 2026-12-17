@@ -7,6 +7,7 @@ import com.test.coupen.CoupenUpdateRequestDto;
 import com.test.coupen.entity.CoupenEntity;
 import com.test.coupen.entity.DiscountType;
 import com.test.coupen.service.CoupenService;
+import com.test.coupen.service.FlightSearchValidator;
 import com.test.coupen.service.FlightService;
 import com.test.coupen.service.ResponseDto;
 import jakarta.validation.Valid;
@@ -98,6 +99,8 @@ public class CoupenController {
                                             @PathVariable("intfrants") int intfrant,
                                             @PathVariable(value = "coupon", required = false) String coupen
     ) throws IOException {
+        // Rejects bad input with a 400 and a readable reason instead of a supplier-side 500.
+        FlightSearchValidator.validate(from, to, date, adult, child, intfrant);
         return flightService.getData("","", from,to,date,adult,child,intfrant,coupen);
     }
 

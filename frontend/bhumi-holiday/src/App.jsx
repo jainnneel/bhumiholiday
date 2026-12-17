@@ -9,6 +9,7 @@ import Dashboard      from './pages/Dashboard'
 import FlightSearch   from './pages/FlightSearch'
 import CouponSuccess  from './pages/CouponSuccess'
 import ContactPage      from './pages/ContactPage'
+import NotFound         from './pages/NotFound'
 import LoadingScreen    from './components/LoadingScreen'
 import FloatingWhatsApp from './components/FloatingWhatsApp'
 
@@ -79,7 +80,9 @@ export default function App() {
           <ContactPage darkMode={darkMode} setDarkMode={setDarkMode} />
         } />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={
+          <NotFound darkMode={darkMode} setDarkMode={setDarkMode} />
+        } />
       </Routes>
     </div>
   )

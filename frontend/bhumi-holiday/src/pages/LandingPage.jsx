@@ -6,6 +6,7 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import FlightSearchWidget from '../components/FlightSearchWidget'
 import BrandLogo from '../components/Logo'
+import usePageMeta from '../utils/usePageMeta'
 
 // ─── Animation helpers ────────────────────────────────────────────────────────
 const fadeUp = (delay = 0) => ({
@@ -23,10 +24,22 @@ const fadeIn = (delay = 0) => ({
 })
 
 // ─── Static data ──────────────────────────────────────────────────────────────
+// Carriers flying today. Vistara (UK) merged into Air India in Nov 2024 and
+// AirAsia India (I5) into Air India Express in Oct 2024, so neither is listed.
+const AIRLINES = [
+  { name: 'IndiGo',           code: '6E', color: '#1E3A7B' },
+  { name: 'Air India',        code: 'AI', color: '#E6243B' },
+  { name: 'Air India Express',code: 'IX', color: '#C0392B' },
+  { name: 'SpiceJet',         code: 'SG', color: '#E84B0C' },
+  { name: 'Akasa Air',        code: 'QP', color: '#F97316' },
+  { name: 'Star Air',         code: 'S5', color: '#0B3D91' },
+]
+const AIRLINES_COUNT = AIRLINES.length
+
 const STATS = [
   { value: '50K+',  label: 'Searches done',   icon: 'fa-search'  },
-  { value: '7',     label: 'Airlines covered', icon: 'fa-plane'   },
-  { value: '5%',    label: 'Flat savings',     icon: 'fa-tag'     },
+  { value: String(AIRLINES_COUNT), label: 'Airlines covered', icon: 'fa-plane' },
+  { value: '5%',    label: 'Off with coupon',  icon: 'fa-tag'     },
   { value: '< 30s', label: 'To sign up',       icon: 'fa-bolt'    },
 ]
 
@@ -34,7 +47,7 @@ const FEATURES = [
   {
     icon:  'fa-tag',
     title: 'Exclusive Coupons',
-    desc:  'Get a personalised Up to 5% discount coupon the moment you sign up — auto-applied on every search.',
+    desc:  'Get a personal coupon worth up to 5% off the moment you sign up — auto-applied on every search.',
     color: 'amber',
     grad:  'from-amber-50 to-orange-50 dark:from-amber-900/10 dark:to-orange-900/10',
     ic:    'text-amber-600 bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400',
@@ -66,7 +79,7 @@ const FEATURES = [
   {
     icon:  'fa-plane',
     title: 'All Major Airlines',
-    desc:  'IndiGo, Air India, SpiceJet, Vistara, Akasa Air and more — in one unified search.',
+    desc:  'IndiGo, Air India, Air India Express, SpiceJet, Akasa Air and more — in one unified search.',
     color: 'sky',
     grad:  'from-sky-50 to-blue-50 dark:from-sky-900/10 dark:to-blue-900/10',
     ic:    'text-sky-600 bg-sky-100 dark:bg-sky-900/30 dark:text-sky-400',
@@ -83,19 +96,9 @@ const FEATURES = [
 
 const HOW_IT_WORKS = [
   { step: '01', icon: 'fa-user-plus',         title: 'Create Account',    desc: 'Sign up with email + OTP in under 30 seconds. No password required.' },
-  { step: '02', icon: 'fa-gift',              title: 'Receive Coupon',    desc: 'A personal Up to 5% discount code is generated and emailed instantly.' },
+  { step: '02', icon: 'fa-gift',              title: 'Receive Coupon',    desc: 'A personal discount code worth up to 5% is generated and emailed instantly.' },
   { step: '03', icon: 'fa-search',            title: 'Search Flights',    desc: 'Find domestic fares with your coupon auto-applied for instant savings.' },
   { step: '04', icon: 'fa-brands fa-whatsapp', title: 'Book via WhatsApp', desc: 'Send a full flight inquiry to our team in one tap. Done.' },
-]
-
-const AIRLINES = [
-  { name: 'IndiGo',           code: '6E', color: '#1E3A7B' },
-  { name: 'Air India',        code: 'AI', color: '#E6243B' },
-  { name: 'SpiceJet',         code: 'SG', color: '#E84B0C' },
-  { name: 'Vistara',          code: 'UK', color: '#4B2D83' },
-  { name: 'Akasa Air',        code: 'QP', color: '#F97316' },
-  { name: 'Air Asia',         code: 'I5', color: '#E60000' },
-  { name: 'Air India Express',code: 'IX', color: '#C0392B' },
 ]
 
 // ─── Blurred coupon teaser for guests ────────────────────────────────────────
@@ -111,7 +114,7 @@ function CouponTeaser() {
             <div className="bg-white/10 rounded-2xl px-8 py-3 border border-white/20 inline-block">
               <span className="text-2xl font-black tracking-[0.25em] font-mono text-white">BH••••••</span>
             </div>
-            <p className="text-white/40 text-xs mt-3">Min. ₹1,000 · Max. ₹5,000 savings</p>
+            <p className="text-white/40 text-xs mt-3">Min. fare ₹2,500 · Max. ₹5,000 savings</p>
           </div>
         </div>
       </div>
@@ -125,7 +128,7 @@ function CouponTeaser() {
           </div>
           <p className="text-base font-bold text-gray-900 dark:text-white mb-1">Unlock Your Free Coupon</p>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 leading-relaxed">
-            Sign up free to get a personalised<br />Up to 5% discount on every flight
+            Sign up free to get a personal coupon<br />worth up to 5% off domestic flights
           </p>
           <Link to="/signup"
             className="inline-flex items-center gap-2 bg-gradient-to-r from-brand-600 to-brand-500
@@ -144,6 +147,10 @@ function CouponTeaser() {
 // Main page
 // ─────────────────────────────────────────────────────────────────────────────
 export default function LandingPage({ darkMode, setDarkMode }) {
+  usePageMeta({
+    path: '/',
+    description: 'Search live domestic flight fares across IndiGo, Air India, SpiceJet, Akasa Air and more. Sign up free for a personal coupon worth up to 5% off, and book on WhatsApp with Bhumi Holiday, Ahmedabad.',
+  })
   const { user } = useAuth()
   const navigate  = useNavigate()
 
@@ -199,26 +206,12 @@ export default function LandingPage({ darkMode, setDarkMode }) {
               Trust to Satisfaction
             </motion.div>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1,  y:  0 }}
-              transition={{ delay: 0.08, duration: 0.55 }}
-              className="text-[2.4rem] leading-[1.1] sm:text-5xl lg:text-6xl font-black text-white tracking-tight mb-3 sm:mb-4"
-            >
-              {/*Fly Smarter with{' '}*/}
-              {/*<span className="text-yellow-300 drop-shadow-[0_2px_12px_rgba(253,224,71,0.35)]">*/}
-              {/*  Exclusive Deals*/}
-              {/*</span>*/}
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1,  y:  0 }}
-              transition={{ delay: 0.18, duration: 0.5 }}
-              className="text-white/70 text-sm sm:text-lg max-w-lg mx-auto leading-relaxed mb-4 sm:mb-5"
-            >
-              {/*Live domestic fares + personal discount coupons — search free, no sign-up needed.*/}
-            </motion.p>
+            {/* The visible headline was removed to keep the search above the fold.
+                The page still needs an h1 for search engines and screen readers, so
+                it is visually hidden; the empty h1/p it replaces left a blank gap. */}
+            <h1 className="sr-only">
+              Bhumi Holiday – search domestic flights and save up to 5% with your free coupon
+            </h1>
 
             {/* Trust badges — single row on mobile, horizontal on sm+ */}
             <motion.div
@@ -256,7 +249,7 @@ export default function LandingPage({ darkMode, setDarkMode }) {
               >
                 <i className="fas fa-gift text-amber-300 text-sm flex-shrink-0" />
                 <p className="text-xs sm:text-sm text-white/85 flex-1 min-w-0">
-                  <strong className="text-white">FREE Up to 5% coupon</strong>
+                  <strong className="text-white">FREE coupon, up to 5% off</strong>
                   <span className="hidden sm:inline"> — sign up in 30 seconds</span>
                 </p>
                 <Link to="/signup"
@@ -361,7 +354,7 @@ export default function LandingPage({ darkMode, setDarkMode }) {
 
               <ul className="space-y-4 mb-10">
                 {[
-                  { text: 'Up to 5% flat discount on all domestic flights', icon: 'fa-plane-departure' },
+                  { text: 'Up to 5% off domestic fares of ₹2,500+ (max ₹5,000)', icon: 'fa-plane-departure' },
                   { text: 'Auto-applied — no manual entry needed',    icon: 'fa-magic' },
                   { text: 'Remove or re-apply at any time',           icon: 'fa-redo' },
                   { text: 'Coupon emailed immediately after signup',  icon: 'fa-envelope' },

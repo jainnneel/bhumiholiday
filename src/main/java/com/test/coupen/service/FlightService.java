@@ -133,7 +133,11 @@ public class FlightService {
                         ? "" : codeMap.getOrDefault(carrierCode, carrierCode));
 
                 if(root.sectorKeys.get(0).split("\\|").length == 1) responseDto.setDuration(LocalTime.MIN.plus(Duration.ofMinutes(root.totalDurationInMinutes)).toString()+" hrs (Non stop)");
-                else responseDto.setDuration(LocalTime.MIN.plus(Duration.ofMinutes(root.totalDurationInMinutes)).toString()+" hrs" + " (" + (root.sectorKeys.get(0).split("\\|").length - 1) +" stops)");
+                else {
+                    int stopCount = root.sectorKeys.get(0).split("\\|").length - 1;
+                    responseDto.setDuration(LocalTime.MIN.plus(Duration.ofMinutes(root.totalDurationInMinutes)).toString()
+                            + " hrs (" + stopCount + (stopCount == 1 ? " stop)" : " stops)"));
+                }
 
                 responseDto.setStops(root.sectorKeys.get(0).split("\\|").length - 1);
                 responseDto.setSectorKeys(root.sectorKeys);

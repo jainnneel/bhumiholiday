@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { BRAND, waLink, WA_MSG_GENERAL, WA_MSG_INTERNATIONAL } from '../utils/constants'
+import usePageMeta from '../utils/usePageMeta'
 
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 24 },
@@ -30,7 +31,7 @@ const BANKS = [
     upi:     'BHUMIHOLIDAYS@ICICI',
   },
   {
-    bank:    'INDUSLND BANK',
+    bank:    'INDUSIND BANK',
     logo:    null,
     color:   'from-blue-600 to-indigo-700',
     bg:      'bg-blue-50 dark:bg-blue-900/20',
@@ -49,7 +50,8 @@ const BANKS = [
 const FAQS = [
   { q: 'How quickly will I get a response?', a: 'WhatsApp queries are answered within minutes during business hours. Email replies within 2–4 hours.' },
   { q: 'Can I book for a group of 10+ passengers?', a: 'Yes! We specialise in group bookings. WhatsApp us with the route and dates for a custom quote.' },
-  { q: 'What is the Free 4% Coupon?', a: 'Sign up for a free account and we instantly generate a 4% flat discount coupon — valid on all domestic fares above ₹1,000.' },
+  // Keep in step with the signup coupon AuthService creates: 5%, fare ≥ ₹2,500 per adult, savings capped at ₹5,000.
+  { q: 'What is the free signup coupon?', a: 'Sign up for a free account and we instantly generate your personal coupon for up to 5% off — valid on domestic fares of ₹2,500 or more per person, with savings capped at ₹5,000.' },
   { q: 'Do you cover international flights?', a: 'Currently we focus on domestic Indian routes. For international bookings, please WhatsApp us directly and our team will assist you.' },
   { q: 'How do I get an invoice for my booking?', a: 'After booking via WhatsApp, our team emails a GST-compliant invoice within one business day.' },
 ]
@@ -74,6 +76,7 @@ function CopyField({ label, value }) {
       <button
         onClick={copy}
         title={`Copy ${label}`}
+        aria-label={`Copy ${label}`}
         className={`flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-all text-sm
           ${copied
             ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
@@ -114,7 +117,9 @@ function BankCard({ bank }) {
       <div className="px-5 pb-4">
         <p className="text-[11px] text-gray-400 dark:text-gray-500 flex items-center gap-1.5">
           <i className="fas fa-info-circle text-brand-400" />
-          NEFT · RTGS · IMPS accepted. Use account number for UPI transfers.
+          {bank.upi
+            ? 'NEFT · RTGS · IMPS accepted. For UPI, pay to the UPI ID above.'
+            : 'NEFT · RTGS · IMPS accepted. For UPI, choose "pay to bank account" and use the account number and IFSC.'}
         </p>
       </div>
     </div>
@@ -123,6 +128,11 @@ function BankCard({ bank }) {
 
 // ── Main Page ──────────────────────────────────────────────────────────────────
 export default function ContactPage({ darkMode, setDarkMode }) {
+  usePageMeta({
+    title: 'Contact Us',
+    path: '/contact',
+    description: 'Contact Bhumi Holiday in Ahmedabad by WhatsApp, phone or email. Business hours, official bank details for payments, and answers to common questions.',
+  })
   const [form, setForm]       = useState({ name: '', email: '', phone: '', subject: '', message: '' })
   const [errors, setErrors]   = useState({})
   const [sent, setSent]       = useState(false)
@@ -213,7 +223,8 @@ export default function ContactPage({ darkMode, setDarkMode }) {
               color: 'from-brand-500 to-brand-700',
               bg: 'bg-brand-50 dark:bg-brand-900/20', border: 'border-brand-200 dark:border-brand-800',
               title: 'Call Us',
-              desc: '+91 ' + BRAND.phone + ' · Mon–Sat 9AM–8PM',
+              // Hours live in the Business Hours table below; a second copy here drifted out of sync.
+              desc: '+91 ' + BRAND.phone + ' · Open 7 days, see hours below',
               cta: 'Call Now →',
               href: BRAND.phoneTel,
             },
@@ -492,6 +503,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                 className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden"
               >
                 <button onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                  aria-expanded={openFaq === i}
                   className="w-full flex items-center justify-between px-5 py-4 text-left">
                   <span className="font-semibold text-gray-900 dark:text-white text-sm pr-4">{faq.q}</span>
                   <i className={`fas fa-chevron-down text-brand-500 text-xs flex-shrink-0 transition-transform duration-200 ${openFaq === i ? 'rotate-180' : ''}`} />
