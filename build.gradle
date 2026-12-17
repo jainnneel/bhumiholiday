@@ -71,6 +71,11 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-mail'
 	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
 	implementation 'org.xhtmlrenderer:flying-saucer-pdf-openpdf:9.1.22'
+	// Gift-voucher balance checker: Excel upload/export and headless-browser provider.
+	implementation 'org.apache.poi:poi-ooxml:5.3.0'
+	implementation 'com.microsoft.playwright:playwright:1.49.0'
+	// Alternative ChromeDriver-based provider (woohoo.browser.driver=selenium).
+	implementation 'org.seleniumhq.selenium:selenium-java:4.27.0'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

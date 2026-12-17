@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Passport Scanner</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    /* ── Design tokens ─────────────────────────────────── */
+    :root {
+      --primary:      #2563EB;
+      --primary-dark: #1D4ED8;
+      --indigo:       #6366F1;
+      --success:      #10B981;
+      --success-bg:   #ECFDF5;
+      --warning:      #F59E0B;
+      --warning-bg:   #FFFBEB;
+      --danger:       #EF4444;
+      --danger-bg:    #FEF2F2;
+      --bg:           #F1F5F9;
+      --surface:      #FFFFFF;
+      --border:       #E2E8F0;
+      --text:         #1E293B;
+      --muted:        #64748B;
+      --shadow:       0 1px 3px rgba(0,0,0,.10), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-lg:    0 8px 24px rgba(0,0,0,.12);
+      --radius:       14px;
+      --radius-sm:    8px;
+    }
+
+    /* ── Reset & base ──────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ── Header ────────────────────────────────────────── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+      box-shadow: var(--shadow);
+    }
+    .header-inner {
+      max-width: 960px; margin: 0 auto;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .header-inner h1 { font-size: 20px; font-weight: 650; }
+    .header-inner .fa { color: var(--primary); font-size: 22px; }
+    .header-inner p { font-size: 13px; color: var(--muted); margin-left: auto; }
+
+    main { max-width: 960px; margin: 0 auto; padding: 24px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 15px; font-weight: 650; margin-bottom: 4px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card .sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+
+    /* ── Drop zone ─────────────────────────────────────── */
+    #dropzone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    #dropzone:hover, #dropzone.dragging {
+      border-color: var(--primary);
+      background: #F8FAFF;
+    }
+    #dropzone .fa { font-size: 34px; color: var(--primary); margin-bottom: 10px; }
+    #dropzone .hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+    .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    button {
+      font: inherit; font-weight: 600; font-size: 14px;
+      border: 1px solid transparent; border-radius: var(--radius-sm);
+      padding: 10px 18px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: background .15s, border-color .15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* ── Progress ──────────────────────────────────────── */
+    #progress { display: none; }
+    #progress.show { display: block; }
+    .bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .bar span {
+      display: block; height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--indigo));
+      transition: width .25s;
+    }
+    .stage { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+
+    /* ── Preview ───────────────────────────────────────── */
+    #preview { display: none; margin-top: 16px; }
+    #preview.show { display: block; }
+    #preview img {
+      max-width: 100%; max-height: 260px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border);
+    }
+
+    /* ── Status banner ─────────────────────────────────── */
+    .banner {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 14px 16px; border-radius: var(--radius-sm);
+      font-size: 14px; margin-bottom: 20px;
+      border: 1px solid transparent;
+    }
+    .banner .fa { margin-top: 2px; }
+    .banner strong { display: block; margin-bottom: 2px; }
+    .banner.ok   { background: var(--success-bg); border-color: #A7F3D0; color: #065F46; }
+    .banner.warn { background: var(--warning-bg); border-color: #FDE68A; color: #92400E; }
+    .banner.err  { background: var(--danger-bg);  border-color: #FECACA; color: #991B1B; }
+
+    /* ── Results table ─────────────────────────────────── */
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      text-align: left; padding: 11px 8px;
+      border-bottom: 1px solid var(--border); font-size: 14px;
+      vertical-align: middle;
+    }
+    th {
+      font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+      color: var(--muted); font-weight: 600;
+    }
+    td.label { color: var(--muted); width: 34%; }
+    td.value { font-weight: 600; }
+    td.value.empty { font-weight: 400; color: #94A3B8; font-style: italic; }
+    td.badge-cell { width: 130px; text-align: right; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600; padding: 3px 9px;
+      border-radius: 999px; white-space: nowrap;
+    }
+    .badge.verified { background: var(--success-bg); color: #047857; }
+    .badge.failed   { background: var(--danger-bg);  color: #B91C1C; }
+    .badge.mrz      { background: #EEF2FF; color: #4338CA; }
+    .badge.ocr      { background: var(--warning-bg); color: #B45309; }
+
+    input.editable {
+      font: inherit; font-weight: 600; font-size: 14px; color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 6px 9px; width: 100%; max-width: 280px;
+      background: #FCFCFD;
+    }
+    input.editable:focus { outline: none; border-color: var(--primary); background: #fff; }
+
+    /* ── Warnings ──────────────────────────────────────── */
+    .warnings { margin-top: 20px; }
+    .warnings ul { list-style: none; }
+    .warnings li {
+      font-size: 13px; color: #92400E; background: var(--warning-bg);
+      border-left: 3px solid var(--warning);
+      padding: 9px 12px; border-radius: 0 6px 6px 0; margin-bottom: 7px;
+    }
+
+    /* ── MRZ readout ───────────────────────────────────── */
+    .mrz-block {
+      margin-top: 20px; padding: 14px;
+      background: #0F172A; border-radius: var(--radius-sm);
+      overflow-x: auto;
+    }
+    .mrz-block code {
+      font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      font-size: 12.5px; color: #93C5FD; white-space: pre; letter-spacing: .5px;
+    }
+    .mrz-block .cap {
+      font-size: 11px; text-transform: uppercase; letter-spacing: .05em;
+      color: #64748B; margin-bottom: 7px; font-weight: 600;
+    }
+
+    .copy-note {
+      font-size: 12.5px; color: var(--muted); margin-top: 10px;
+    }
+    /* The UA rule for [hidden] is display:none, which .actions{display:flex} overrides. */
+    [hidden] { display: none !important; }
+
+    .privacy {
+      font-size: 12.5px; color: var(--muted);
+      display: flex; gap: 8px; align-items: flex-start;
+      padding: 0 4px;
+    }
+    .privacy .fa { color: var(--success); margin-top: 2px; }
+
+    #results { display: none; }
+    #results.show { display: block; }
+
+    @media (max-width: 640px) {
+      main { padding: 16px; }
+      .card { padding: 18px; }
+      td.badge-cell { width: auto; }
+      .header-inner p { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <i class="fa fa-id-card-o"></i>
+    <h1>Passport Scanner</h1>
+    <p>ICAO 9303 machine-readable zone</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── Upload ──────────────────────────────────────── -->
+  <div class="card">
+    <h2><i class="fa fa-upload"></i> Upload passport</h2>
+    <p class="sub">
+      Photograph or scan the data page — the one with the photo. Both lines of characters along
+      the bottom edge must be fully visible and in focus.
+    </p>
+
+    <div id="dropzone">
+      <i class="fa fa-file-image-o"></i>
+      <div><strong>Drop the file here</strong> or click to browse</div>
+      <div class="hint">JPG, PNG, WebP or PDF &middot; up to 15&nbsp;MB</div>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/*,application/pdf" hidden>
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+
+    <div class="actions">
+      <button class="btn-primary" id="browseBtn"><i class="fa fa-folder-open-o"></i> Choose file</button>
+      <button class="btn-ghost" id="cameraBtn"><i class="fa fa-camera"></i> Use camera</button>
+      <button class="btn-ghost" id="resetBtn" disabled><i class="fa fa-refresh"></i> Start over</button>
+    </div>
+
+    <div id="preview"><img id="previewImg" alt="Selected passport page"></div>
+
+    <div id="progress" style="margin-top:18px;">
+      <div class="stage" id="stageText">Preparing…</div>
+      <div class="bar"><span id="barFill"></span></div>
+    </div>
+  </div>
+
+  <!-- ── Results ─────────────────────────────────────── -->
+  <div class="card" id="results">
+    <div id="banner"></div>
+
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Value</th><th style="text-align:right;">Source</th></tr>
+      </thead>
+      <tbody id="fieldRows"></tbody>
+    </table>
+
+    <div class="warnings" id="warnings"></div>
+
+    <div class="mrz-block" id="mrzBlock">
+      <div class="cap">Machine-readable zone</div>
+      <code id="mrzText"></code>
+    </div>
+
+    <div class="actions" id="copyActions">
+      <button class="btn-primary" id="copyClientBtn">
+        <i class="fa fa-comments-o"></i> Copy message for client
+      </button>
+      <button class="btn-ghost" id="copyBtn"><i class="fa fa-clipboard"></i> Copy as JSON</button>
+    </div>
+    <p class="copy-note" id="copyNote">
+      Send the message to the traveller and get their confirmation before booking. Anything you
+      corrected above is included as you edited it.
+    </p>
+  </div>
+
+  <p class="privacy">
+    <i class="fa fa-lock"></i>
+    <span>
+      Text recognition runs entirely in this browser. The passport image is never uploaded —
+      only the recognised characters are sent for validation, and nothing is stored.
+    </span>
+  </p>
+
+</main>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════════
+   Passport scanner
+
+   Recognition happens here, in the browser, so the passport image never leaves
+   the device. The server receives only text, and re-derives the ICAO check
+   digits from it — which is what makes a client-side read trustworthy despite
+   the text itself being untrusted input.
+
+   The read is two passes over the page. The first is an ordinary full-page
+   recognition, which supplies the printed fields. The second crops the
+   machine-readable zone, upscales and binarises it, and recognises it against
+   the 37-character MRZ alphabet only. Splitting them matters: the settings
+   that make the MRZ legible ruin the rest of the page, and vice versa.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+const API_BASE = 'http://localhost:8081';
+// const API_BASE = 'https://api.bhumiholidays.in';
+
+const MAX_FILE_BYTES  = 15 * 1024 * 1024;
+const MAX_PDF_PAGES   = 3;      // A passport scan is a data page, sometimes with the back page.
+const RENDER_WIDTH    = 2200;   // Target width before recognition; MRZ glyphs are small.
+// Orientations tried when looking for the zone, in order of likelihood. Scanning apps emit
+// sideways and upside-down pages routinely, and neither is detectable from the text itself —
+// a page read the wrong way up returns noise, not an error.
+const ROTATIONS       = [0, 180, 90, 270];
+const MRZ_ALPHABET    = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<';
+const MAX_FRAGMENTS   = 3;      // Text lines that may be joined to rebuild one zone line.
+const MAX_ZONE_CANDIDATES = 3;  // Regions re-read close up per page, before giving up on it.
+
+// The fixed TD3 layout of line two, as far as the expiry check digit: document number, its
+// check digit, nationality, date of birth and its check digit, sex, date of expiry and its
+// check digit. Matching the layout rather than counting digits is what stops an address or a
+// file number being mistaken for the zone, and what keeps a fragment from passing as the
+// whole line — a fragment has the right characters in the wrong columns.
+const LINE_TWO_LAYOUT = /^[A-Z0-9<]{9}[0-9][A-Z<]{3}[0-9]{6}[0-9][MFX<][0-9]{6}[0-9]/;
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+/* ── Field presentation ───────────────────────────────────────────────────
+   Three tiers, and the distinction is not cosmetic.
+
+   `check` names the ICAO check digit that proves a field. Only the document
+   number, the two dates and the file number have one.
+
+   Everything else in the zone is unverified. The composite digit covers
+   positions 0-9, 13-19 and 21-42 of line two — which leaves nationality
+   (10-12) and sex (20) outside it, and the whole of line one with no
+   arithmetic behind it at all. Those fields are read, not proven.
+
+   `printed` fields exist only on the page. They and the names are editable,
+   because they are the ones a misread quietly corrupts.                     */
+const FIELDS = [
+  // Editable despite verifying: a check digit cannot tell a letter from the digit ten below
+  // it, so a B read as a 1 reconciles and is still wrong.
+  { key: 'passportNumber', label: 'Passport Number', check: 'documentNumber', editable: true },
+  { key: 'type',           label: 'Type',            unverified: true },
+  { key: 'countryCode',    label: 'Country Code',    unverified: true },
+  { key: 'nationality',    label: 'Nationality',     unverified: true },
+  { key: 'surname',        label: 'Surname',         unverified: true, editable: true },
+  { key: 'givenNames',     label: 'Given Name(s)',   unverified: true, editable: true },
+  { key: 'sex',            label: 'Sex',             unverified: true },
+  { key: 'dateOfBirth',    label: 'Date of Birth',   check: 'dateOfBirth', date: true },
+  { key: 'placeOfBirth',   label: 'Place of Birth',  printed: true, editable: true },
+  { key: 'placeOfIssue',   label: 'Place of Issue',  printed: true, editable: true },
+  { key: 'dateOfIssue',    label: 'Date of Issue',   printed: true, editable: true, date: true },
+  { key: 'dateOfExpiry',   label: 'Date of Expiry',  check: 'dateOfExpiry', date: true },
+];
+
+const el = (id) => document.getElementById(id);
+let currentDetails = null;
+
+/* ═══════════════════════════ Image preparation ═══════════════════════════ */
+
+/** Renders the chosen file to one canvas per page. */
+async function toCanvases(file) {
+  if (file.type === 'application/pdf') {
+    return renderPdf(file);
+  }
+  return [await renderImage(file)];
+}
+
+function renderImage(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      // Upscaling a small photograph does not add detail, but downscaling a large
+      // one loses the MRZ, so only ever scale up towards the target width.
+      const scale = Math.max(1, RENDER_WIDTH / img.naturalWidth);
+      const canvas = document.createElement('canvas');
+      canvas.width  = Math.round(img.naturalWidth  * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(img.src);
+      resolve(canvas);
+    };
+    img.onerror = () => reject(new Error('That image could not be opened.'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function renderPdf(file) {
+  const data = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data }).promise;
+  const pageCount = Math.min(pdf.numPages, MAX_PDF_PAGES);
+  const canvases = [];
+
+  for (let n = 1; n <= pageCount; n++) {
+    const page = await pdf.getPage(n);
+    const base = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({ scale: Math.max(1, RENDER_WIDTH / base.width) });
+
+    const canvas = document.createElement('canvas');
+    canvas.width  = Math.round(viewport.width);
+    canvas.height = Math.round(viewport.height);
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+    canvases.push(canvas);
+  }
+  return canvases;
+}
+
+/**
+ * Otsu's method: picks the threshold that best separates ink from paper.
+ *
+ * A fixed threshold fails across the range of lighting a phone photograph
+ * produces — the same value that works on a flatbed scan turns a dim photo
+ * entirely black. Deriving it from the histogram adapts per image.
+ */
+function binarise(canvas) {
+  const ctx = canvas.getContext('2d');
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const data = image.data;
+  const pixels = canvas.width * canvas.height;
+
+  const grey = new Uint8Array(pixels);
+  const histogram = new Uint32Array(256);
+  for (let i = 0, p = 0; p < pixels; i += 4, p++) {
+    const g = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) | 0;
+    grey[p] = g;
+    histogram[g]++;
+  }
+
+  let total = 0;
+  for (let t = 0; t < 256; t++) total += t * histogram[t];
+
+  let sumBackground = 0, weightBackground = 0, best = 0, threshold = 128;
+  for (let t = 0; t < 256; t++) {
+    weightBackground += histogram[t];
+    if (weightBackground === 0) continue;
+    const weightForeground = pixels - weightBackground;
+    if (weightForeground === 0) break;
+
+    sumBackground += t * histogram[t];
+    const meanBackground = sumBackground / weightBackground;
+    const meanForeground = (total - sumBackground) / weightForeground;
+    const variance = weightBackground * weightForeground *
+                     (meanBackground - meanForeground) ** 2;
+    if (variance > best) { best = variance; threshold = t; }
+  }
+
+  for (let i = 0, p = 0; p < pixels; i += 4, p++) {
+    const v = grey[p] > threshold ? 255 : 0;
+    data[i] = data[i + 1] = data[i + 2] = v;
+    data[i + 3] = 255;
+  }
+  ctx.putImageData(image, 0, 0);
+}
+
+/* ═══════════════════════════ Recognition ═════════════════════════════════ */
+
+/**
+ * Reads a passport out of one or more rendered pages.
+ *
+ * The zone is located before anything else is read, because finding it settles
+ * two questions that cannot be assumed: which page the passport is on, and
+ * which way up it is. Phone scanning apps routinely emit a sideways page, and
+ * an upside-down one recognises as noise rather than as anything detectably
+ * wrong. Orientation is therefore not guessed — each rotation is tried, and the
+ * one that yields a line matching the TD3 layout is the right one.
+ *
+ * The printed page is then read at that same orientation.
+ */
+async function recognise(canvases, report) {
+  report('Loading the recognition engine…', 0.05);
+  const worker = await Tesseract.createWorker('eng', 1);
+
+  try {
+    await usePageSettings(worker);
+    const zone = await locateZone(worker, canvases, report);
+    const rotation = zone ? zone.rotation : 0;
+
+    // ── Read whatever is left, the right way up, for the printed fields.
+    report('Reading the printed page…', 0.85);
+    const pageTexts = [];
+    for (let page = 0; page < canvases.length; page++) {
+      if (zone && page === zone.page) {
+        pageTexts.push(zone.text); // Already read, at the correct orientation.
+        continue;
+      }
+      const { data } = await worker.recognize(rotate(canvases[page], rotation));
+      pageTexts.push(data.text);
+    }
+
+    return { rawText: pageTexts.join('\n'), mrzLines: zone ? zone.lines : null };
+  } finally {
+    await worker.terminate();
+  }
+}
+
+/** Page as printed — the settings used both to find the zone and to read the page. */
+function usePageSettings(worker) {
+  return worker.setParameters({
+    tessedit_char_whitelist: '',
+    tessedit_pageseg_mode: Tesseract.PSM.AUTO,
+  });
+}
+
+/**
+ * Searches every page, at every orientation, for the machine-readable zone.
+ *
+ * Deliberately reads the page with ordinary settings rather than restricting it to
+ * the MRZ alphabet. Constraining a whole page to 37 characters forces every glyph
+ * on it into that set and disturbs the layout analysis — on a real scan it dropped
+ * the first two characters of line two, leaving a line that was misaligned rather
+ * than merely wrong. The restricted alphabet earns its place on the cropped zone,
+ * not on the page.
+ *
+ * Ordered so the overwhelmingly common case — page one, the right way up — costs a
+ * single pass, whose text is then reused as that page's printed-field read.
+ */
+async function locateZone(worker, canvases, report) {
+  let attempt = 0;
+  const attempts = canvases.length * ROTATIONS.length;
+
+  for (let page = 0; page < canvases.length; page++) {
+    for (const rotation of ROTATIONS) {
+      attempt++;
+      report(rotation === 0
+               ? 'Looking for the machine-readable zone…'
+               : `Trying a ${rotation}° rotation…`,
+             0.1 + 0.6 * (attempt / attempts));
+
+      const canvas = rotate(canvases[page], rotation);
+      const { data } = await worker.recognize(canvas);
+
+      // Each candidate is re-read close up and checked. Locating and validating are
+      // separate jobs: a candidate only says where to crop, and a wrong guess costs
+      // one pass and is discarded — so the locator can afford to be generous where
+      // the check cannot.
+      for (const band of findZoneBands(data.lines)) {
+        const lines = await readZoneClosely(worker, canvas, band);
+        await usePageSettings(worker);
+        if (lines) return { page, rotation, canvas, text: data.text, lines };
+      }
+
+      // Nothing croppable, but the page read may still hold the zone in full.
+      const lines = pickMrzLines(data.text);
+      if (lines) return { page, rotation, canvas, text: data.text, lines };
+    }
+  }
+  return null;
+}
+
+/**
+ * Locates the zone by recognising line two's layout, and returns the band of
+ * the image holding both lines.
+ *
+ * Measured from the matched line's own bounding box rather than taken as a
+ * fixed fraction of the page. A passport photographed on a desk sits in a
+ * margin, so the zone is nowhere near the bottom of the image — the crop has to
+ * follow the text, not the page.
+ */
+function findZoneBands(lines) {
+  if (!lines || !lines.length) return [];
+
+  const stripped = lines.map(line =>
+    (line.text || '').toUpperCase().replace(/[^A-Z0-9<]/g, ''));
+  const bands = [];
+
+  const add = (group) => {
+    const band = bandAround(group);
+    const height = band.bottom - band.top;
+    const duplicate = bands.some(b => Math.abs(b.top - band.top) < height * 0.5);
+    if (!duplicate) bands.push(band);
+  };
+
+  // Strongest signal: a run of lines that joins into the exact TD3 layout. A gap in the
+  // print makes recognition break one zone line into several, so short runs are joined.
+  for (let end = 0; end < lines.length; end++) {
+    let joined = '';
+    for (let start = end; start > Math.max(-1, end - MAX_FRAGMENTS); start--) {
+      joined = stripped[start] + joined;
+      if (joined.length > 48) break;
+      if (joined.length >= 40 && LINE_TWO_LAYOUT.test(joined)) {
+        add(lines.slice(start, end + 1));
+        break;
+      }
+    }
+  }
+
+  // Weaker signal, for a zone the page pass read too poorly to match the layout — glare
+  // and a low-contrast print can cost line two its first characters, leaving something
+  // unmistakably MRZ-shaped that nonetheless parses as nothing. Long and digit-dense is
+  // enough to justify a closer look, and the close look is what has to be convinced.
+  lines.forEach((line, i) => {
+    const digits = (stripped[i].match(/\d/g) || []).length;
+    if (stripped[i].length >= 30 && digits >= 10) add([line]);
+  });
+
+  return bands.slice(0, MAX_ZONE_CANDIDATES);
+}
+
+/** The region holding both zone lines, measured from the fragments of line two. */
+function bandAround(group) {
+  const top = Math.min(...group.map(line => line.bbox.y0));
+  const bottom = Math.max(...group.map(line => line.bbox.y1));
+  const left = Math.min(...group.map(line => line.bbox.x0));
+  const right = Math.max(...group.map(line => line.bbox.x1));
+  const height = Math.max(bottom - top, 1);
+
+  // Line one sits directly above, and recognition may not have returned it as a line of its
+  // own — so the band is opened upward geometrically rather than from a matched line. Just
+  // far enough for one more line: reaching higher drags the printed fields in with it, and
+  // a block of mixed type sizes is segmented worse than the zone alone.
+  return {
+    top: top - height * 1.4,
+    bottom: bottom + height * 0.3,
+    left: left - height * 0.5,
+    right: right + height * 0.5,
+  };
+}
+
+/** Crops the located band, enlarges it and re-reads it against the MRZ alphabet. */
+async function readZoneClosely(worker, canvas, band) {
+  const left = Math.max(0, Math.floor(band.left));
+  const top = Math.max(0, Math.floor(band.top));
+  const width = Math.min(canvas.width, Math.ceil(band.right)) - left;
+  const height = Math.min(canvas.height, Math.ceil(band.bottom)) - top;
+  if (width <= 0 || height <= 0) return null;
+
+  const scale = Math.max(1, 1800 / width);
+  const strip = document.createElement('canvas');
+  strip.width = Math.round(width * scale);
+  strip.height = Math.round(height * scale);
+
+  const ctx = strip.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(canvas, left, top, width, height, 0, 0, strip.width, strip.height);
+  binarise(strip);
+
+  // Here the restricted alphabet pays off: the crop holds nothing but the zone, so
+  // every glyph in it genuinely is one of the 37.
+  await worker.setParameters({
+    tessedit_char_whitelist: MRZ_ALPHABET,
+    tessedit_pageseg_mode: Tesseract.PSM.SINGLE_BLOCK,
+  });
+  const { data } = await worker.recognize(strip);
+
+  return pickMrzLines(data.text);
+}
+
+/** Rotates a canvas clockwise by 0, 90, 180 or 270 degrees. */
+function rotate(source, degrees) {
+  if (!degrees) return source;
+
+  const quarterTurn = degrees === 90 || degrees === 270;
+  const out = document.createElement('canvas');
+  out.width = quarterTurn ? source.height : source.width;
+  out.height = quarterTurn ? source.width : source.height;
+
+  const ctx = out.getContext('2d');
+  ctx.translate(out.width / 2, out.height / 2);
+  ctx.rotate(degrees * Math.PI / 180);
+  ctx.drawImage(source, -source.width / 2, -source.height / 2);
+  return out;
+}
+
+/**
+ * Pulls the two zone lines out of a recognition pass.
+ *
+ * Anchored on line two, and deliberately asymmetric. Line two carries every
+ * check digit, so it has to arrive at full length and digit-dense. Line one
+ * ends in a long run of filler that recognition often drops or renders as
+ * letters, so it is accepted well short of 44 — it holds no check digits, and
+ * requiring it to be intact would discard a line two that read perfectly.
+ *
+ * Returns null rather than a guess when no anchor is found; the server then
+ * locates the zone in the full-page text instead.
+ */
+function pickMrzLines(text) {
+  const lines = text.split(/\r?\n/)
+    .map(line => line.toUpperCase().replace(/[^A-Z0-9<]/g, ''))
+    .filter(Boolean);
+
+  for (let end = lines.length - 1; end >= 1; end--) {
+    let lineTwo = null, startsAt = end, joined = '';
+
+    // Recognition does not reliably return the zone as two lines — a gap in the print splits
+    // one 44-character line in two — so short runs of adjacent lines are joined before testing.
+    for (let start = end; start > Math.max(-1, end - MAX_FRAGMENTS); start--) {
+      joined = lines[start] + joined;
+      if (joined.length > 48) break;
+      if (joined.length < 40 || !LINE_TWO_LAYOUT.test(joined)) continue;
+
+      lineTwo = joined;
+      startsAt = start;
+      // A shorter assembly is a fragment of this one; taking it would shift every field
+      // past the break, so an exact-length match ends the search.
+      if (joined.length === 44) break;
+    }
+    if (!lineTwo) continue;
+
+    let above = '', fallback = null;
+    for (let i = startsAt - 1; i > Math.max(-1, startsAt - 1 - MAX_FRAGMENTS); i--) {
+      above = lines[i] + above;
+      if (above.length > 48) break;
+      if (above.length < 10 || !above.includes('<')) continue;
+      // The document code anchors line one; without it, joining upwards just keeps
+      // absorbing whatever printed text sits above the zone.
+      if (above[0] === 'P') return [above, lineTwo];
+      // Recognition drops the leading P often enough that insisting on it would throw
+      // away a line two that read perfectly. The server realigns line one from line
+      // two's nationality code, so a shifted line one is recoverable; a missing one
+      // is not.
+      if (!fallback) fallback = above;
+    }
+    if (fallback) return [fallback, lineTwo];
+  }
+  return null;
+}
+
+/* ═══════════════════════════ Backend ═════════════════════════════════════ */
+
+async function parse({ rawText, mrzLines }) {
+  const response = await fetch(`${API_BASE}/api/passport/parse`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      rawText,
+      mrzLine1: mrzLines ? mrzLines[0] : null,
+      mrzLine2: mrzLines ? mrzLines[1] : null,
+    }),
+  });
+
+  // A zone that was read but failed validation comes back as 422 with a body
+  // worth showing, so the payload is read before the status is judged.
+  const body = await response.json().catch(() => null);
+  if (!body) {
+    throw new Error(`The server could not process the scan (HTTP ${response.status}).`);
+  }
+  return body;
+}
+
+/* ═══════════════════════════ Rendering ═══════════════════════════════════ */
+
+function render(result) {
+  currentDetails = result.details;
+  renderBanner(result);
+
+  el('fieldRows').innerHTML = '';
+  el('mrzBlock').style.display = result.mrz ? 'block' : 'none';
+
+  if (result.details) {
+    FIELDS.forEach(field => el('fieldRows').appendChild(renderRow(field, result)));
+  }
+  if (result.mrz) {
+    el('mrzText').textContent = `${result.mrz.line1}\n${result.mrz.line2}`;
+  }
+
+  renderWarnings(result.warnings || []);
+  showCopyActions(Boolean(result.details));
+  el('results').classList.add('show');
+  el('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderBanner(result) {
+  const banner = el('banner');
+  const map = {
+    VERIFIED: ['ok', 'fa-check-circle', 'Verified',
+      'Every check digit in the machine-readable zone reconciles. The fields below marked '
+      + 'Verified were read correctly.'],
+    PARTIAL: ['warn', 'fa-exclamation-triangle', 'Read with errors',
+      'The zone was found, but something did not reconcile — a check digit failed, or the '
+      + 'printed page disagrees with it. Check the notes below against the document before '
+      + 'using these details.'],
+    FAILED: ['err', 'fa-times-circle', 'Could not read the passport',
+      'No machine-readable zone was found. Retake the photograph so the two lines of characters '
+      + 'along the bottom edge are flat, sharp and fully in frame.'],
+  };
+  const [cls, icon, title, detail] = map[result.status] || map.FAILED;
+  banner.className = `banner ${cls}`;
+  banner.innerHTML =
+    `<i class="fa ${icon}"></i><div><strong>${title}</strong>${escapeHtml(detail)}</div>`;
+}
+
+function renderRow(field, result) {
+  const row = document.createElement('tr');
+  const value = result.details[field.key];
+
+  const label = document.createElement('td');
+  label.className = 'label';
+  label.textContent = field.label;
+
+  const cell = document.createElement('td');
+  cell.className = 'value';
+
+  if (field.editable) {
+    // No check digit covers these, so they are offered for correction rather
+    // than presented as fact.
+    const input = document.createElement('input');
+    input.className = 'editable';
+    input.type = field.date ? 'date' : 'text';
+    input.value = value || '';
+    input.placeholder = field.date ? '' : 'Not detected — please type it in';
+    input.addEventListener('input', () => { currentDetails[field.key] = input.value || null; });
+    cell.appendChild(input);
+  } else if (value === null || value === undefined || value === '') {
+    cell.classList.add('empty');
+    cell.textContent = 'Not detected';
+  } else {
+    cell.textContent = field.date ? formatDate(value) : value;
+  }
+
+  const badge = document.createElement('td');
+  badge.className = 'badge-cell';
+  badge.appendChild(renderBadge(field, result.fieldChecks || {}));
+
+  row.append(label, cell, badge);
+  return row;
+}
+
+function renderBadge(field, checks) {
+  const badge = document.createElement('span');
+
+  if (field.printed) {
+    badge.className = 'badge ocr';
+    badge.innerHTML = '<i class="fa fa-pencil"></i> Printed';
+    badge.title = 'Read from the printed page. No check digit covers this field — confirm it.';
+  } else if (field.check && checks[field.check] === true) {
+    badge.className = 'badge verified';
+    badge.innerHTML = '<i class="fa fa-check"></i> Verified';
+    badge.title = 'The ICAO check digit for this field reconciles. It cannot detect a letter '
+                + 'read as the digit ten below it (B as 1, for example), so compare the value '
+                + 'against the page.';
+  } else if (field.check && checks[field.check] === false) {
+    badge.className = 'badge failed';
+    badge.innerHTML = '<i class="fa fa-times"></i> Failed';
+    badge.title = 'The ICAO check digit does not reconcile — this value was misread.';
+  } else {
+    badge.className = 'badge mrz';
+    badge.innerHTML = '<i class="fa fa-barcode"></i> Unverified';
+    badge.title = 'Read from the machine-readable zone, but no ICAO check digit covers this '
+                + 'field — the composite digit does not extend to it. Check it against the page.';
+  }
+  return badge;
+}
+
+function renderWarnings(warnings) {
+  const box = el('warnings');
+  if (!warnings.length) { box.innerHTML = ''; return; }
+  box.innerHTML = '<ul>' +
+    warnings.map(w => `<li>${escapeHtml(w)}</li>`).join('') + '</ul>';
+}
+
+/** ISO on the wire, day-first on screen — the order printed on the document. */
+function formatDate(iso) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : (iso || '');
+}
+
+function escapeHtml(text) {
+  const node = document.createElement('div');
+  node.textContent = text;
+  return node.innerHTML;
+}
+
+/* ═══════════════════════════ Flow ════════════════════════════════════════ */
+
+async function handleFile(file) {
+  if (!file) return;
+
+  if (file.size > MAX_FILE_BYTES) {
+    return showError(`That file is ${(file.size / 1048576).toFixed(1)} MB. `
+      + 'Please use one under 15 MB.');
+  }
+  if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
+    return showError('Please choose a JPG, PNG, WebP or PDF file.');
+  }
+
+  setBusy(true);
+  el('results').classList.remove('show');
+
+  try {
+    const canvases = await toCanvases(file);
+    if (!canvases.length) throw new Error('That file contained no readable pages.');
+    showPreview(canvases[0]);
+
+    const ocr = await recognise(canvases, report);
+    report('Validating the check digits…', 0.9);
+
+    render(await parse(ocr));
+    report('Done', 1);
+  } catch (error) {
+    console.error(error);
+    showError(error.message || 'Something went wrong while reading the passport.');
+  } finally {
+    setBusy(false);
+    el('resetBtn').disabled = false;
+  }
+}
+
+function showPreview(canvas) {
+  el('previewImg').src = canvas.toDataURL('image/jpeg', 0.7);
+  el('preview').classList.add('show');
+}
+
+function showError(message) {
+  el('banner').className = 'banner err';
+  el('banner').innerHTML =
+    `<i class="fa fa-times-circle"></i><div><strong>Could not read the passport</strong>${escapeHtml(message)}</div>`;
+  el('fieldRows').innerHTML = '';
+  el('warnings').innerHTML = '';
+  el('mrzBlock').style.display = 'none';
+  showCopyActions(false);
+  el('results').classList.add('show');
+}
+
+/** Nothing was extracted, so there is nothing to send a traveller for confirmation. */
+function showCopyActions(visible) {
+  el('copyActions').hidden = !visible;
+  el('copyNote').hidden = !visible;
+}
+
+function report(stage, fraction) {
+  el('stageText').textContent = stage;
+  el('barFill').style.width = `${Math.round(fraction * 100)}%`;
+}
+
+function setBusy(busy) {
+  el('progress').classList.toggle('show', busy);
+  ['browseBtn', 'cameraBtn'].forEach(id => { el(id).disabled = busy; });
+  if (busy) report('Preparing…', 0.02);
+}
+
+function reset() {
+  currentDetails = null;
+  el('fileInput').value = '';
+  el('cameraInput').value = '';
+  el('preview').classList.remove('show');
+  el('results').classList.remove('show');
+  el('progress').classList.remove('show');
+  el('resetBtn').disabled = true;
+}
+
+/* ═══════════════════════════ Wiring ══════════════════════════════════════ */
+
+el('browseBtn').addEventListener('click', () => el('fileInput').click());
+el('cameraBtn').addEventListener('click', () => el('cameraInput').click());
+el('dropzone').addEventListener('click', () => el('fileInput').click());
+el('resetBtn').addEventListener('click', reset);
+
+el('fileInput').addEventListener('change', e => handleFile(e.target.files[0]));
+el('cameraInput').addEventListener('change', e => handleFile(e.target.files[0]));
+
+['dragenter', 'dragover'].forEach(type =>
+  el('dropzone').addEventListener(type, e => {
+    e.preventDefault();
+    el('dropzone').classList.add('dragging');
+  }));
+
+['dragleave', 'drop'].forEach(type =>
+  el('dropzone').addEventListener(type, e => {
+    e.preventDefault();
+    el('dropzone').classList.remove('dragging');
+  }));
+
+el('dropzone').addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
+
+/**
+ * Builds the confirmation message sent to the traveller.
+ *
+ * Reads the same FIELDS table the results are rendered from, so the message is
+ * always in the order and wording shown on screen, and picks up anything the
+ * agent corrected in the editable fields.
+ *
+ * Nothing is silently dropped. A field that could not be read goes out as a
+ * blank to be filled in rather than being omitted — a detail missing from the
+ * message is a detail nobody checks.
+ */
+function buildClientMessage() {
+  const lines = ['Here are the details extracted from the passport image:', ''];
+
+  FIELDS.forEach(field => {
+    const raw = currentDetails[field.key];
+    const value = raw ? (field.date ? formatDate(raw) : raw) : '—';
+    lines.push(`${field.label}: ${value}`);
+  });
+
+  lines.push('',
+    'Please check every line against your passport and confirm it is correct '
+    + 'before we proceed with the booking. The name and date of birth must match '
+    + 'the passport exactly — airlines charge a correction fee once tickets are issued.');
+
+  if (currentDetails.expired === true) {
+    lines.push('',
+      `Please note this passport shows as expired on ${formatDate(currentDetails.dateOfExpiry)}. `
+      + 'We will need a valid passport before we can book.');
+  }
+  return lines.join('\n');
+}
+
+/**
+ * Copies text and confirms it on the button.
+ *
+ * The Clipboard API needs a secure context and permission, and quietly rejects
+ * without either. The fallback keeps the page usable when it does — this is the
+ * one action the whole page exists to perform.
+ */
+async function copyToClipboard(button, text) {
+  const original = button.innerHTML;
+  let copied = true;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (error) {
+    copied = legacyCopy(text);
+  }
+  button.innerHTML = copied
+    ? '<i class="fa fa-check"></i> Copied'
+    : '<i class="fa fa-exclamation-triangle"></i> Press Ctrl+C';
+  setTimeout(() => { button.innerHTML = original; }, 1800);
+}
+
+function legacyCopy(text) {
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.style.position = 'fixed';
+  field.style.opacity = '0';
+  document.body.appendChild(field);
+  field.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+  document.body.removeChild(field);
+  return ok;
+}
+
+el('copyClientBtn').addEventListener('click', () => {
+  if (currentDetails) copyToClipboard(el('copyClientBtn'), buildClientMessage());
+});
+
+el('copyBtn').addEventListener('click', () => {
+  if (currentDetails) copyToClipboard(el('copyBtn'), JSON.stringify(currentDetails, null, 2));
+});
+</script>
+
+</body>
+</html>

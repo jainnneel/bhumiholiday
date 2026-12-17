@@ -7,13 +7,19 @@ Natural-language flight search and booking-detail collection over WhatsApp, buil
 One environment variable, no rebuild:
 
 ```bash
-LLM_PROVIDER=groq    # default — llama-3.3-70b-versatile
+LLM_PROVIDER=hosted  # default — self-hosted model behind a Cloudflare tunnel
+LLM_PROVIDER=groq    # llama-3.3-70b-versatile
 LLM_PROVIDER=gemini  # gemini-3-flash-preview
+LLM_PROVIDER=local   # Ollama on this machine
 ```
 
 Each value activates `application-llm-<provider>.properties`, which sets the endpoint, model,
 credential variable and provider-specific quirks. Override the model without touching the
-profile via `GROQ_MODEL` / `GEMINI_MODEL`.
+profile via `GROQ_MODEL` / `GEMINI_MODEL` / `HOSTED_LLM_MODEL`.
+
+The `hosted` profile reads `HOSTED_LLM_BASE_URL` (the `https://….trycloudflare.com` URL printed by
+`cloudflared tunnel --url http://localhost:8080`), `HOSTED_LLM_MODEL` and optional
+`HOSTED_LLM_API_KEY`. A quick tunnel gets a new URL on every restart — update the variable.
 
 | | Groq | Gemini |
 |---|---|---|
@@ -211,7 +217,8 @@ Same pattern for bus, train, booking, cancellation, weather and package tools.
 
 | Property | Source | Notes |
 |---|---|---|
-| `LLM_PROVIDER` | env | `groq` (default) or `gemini` |
+| `LLM_PROVIDER` | env | `hosted` (default), `groq`, `gemini` or `local` |
+| `HOSTED_LLM_BASE_URL` / `HOSTED_LLM_MODEL` | env | tunnel URL and model name for `hosted` |
 | `GROQ_API_KEY` / `GEMINI_API_KEY` | env | required for the selected provider |
 | `WHATSAPP_PHONE_NUMBER_ID` | env | Cloud API sender id |
 | `WHATSAPP_ACCESS_TOKEN` | env | permanent system-user token |

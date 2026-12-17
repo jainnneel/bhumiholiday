@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.HashMap;
 
 /**
  * WhatsApp Cloud API webhook.
@@ -71,6 +72,9 @@ public class WhatsAppWebhook {
 //        if ("subscribe".equals(mode) && constantTimeEquals(properties.getVerifyToken(), verifyToken)) {
 //            return ResponseEntity.ok(challenge);
 //        }
+
+        HashMap<Object, Object> objectObjectHashMap = new HashMap<>();
+//        objectObjectHashMap
 
         log.warn("Webhook verification rejected — token mismatch.");
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Invalid Verify Token");

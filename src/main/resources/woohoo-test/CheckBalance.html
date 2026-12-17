@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Local Check Balance (reCAPTCHA test keys)</title>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<style>
+body { font-family: Arial, sans-serif; max-width: 520px; margin: 40px auto; }
+label { display: block; margin-top: 14px; font-size: 14px; }
+input { width: 100%; padding: 9px; margin-top: 4px; }
+button { margin: 16px 8px 16px 0; padding: 10px 16px; }
+#hint { color: #9a6200; font-size: 13px; } #result { font-weight: bold; margin-top: 12px; } .err { color: #b03a2e; }
+</style>
+</head>
+<body>
+<h2>Check your card balance</h2>
+<p style="font-size:12px;color:#7f8c8d">Local test page. reCAPTCHA uses Google's public test keys: it always passes, for testing only.</p>
+<label for="card">Gift Card Number</label><input id="card" type="text">
+<label for="pin">Pin Number</label><input id="pin" type="password">
+<div class="g-recaptcha" data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI" data-callback="onSolved" style="margin-top:14px"></div>
+<button type="button" id="clear">CLEAR</button><button type="button" id="check">Check Balance</button>
+<div id="hint"></div><div id="result"></div>
+<script>
+let pending = false;
+async function submit() {
+  pending = false; document.getElementById('hint').textContent = '';
+  const res = await fetch('/balance', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cardNumber: card.value, pin: pin.value, captchaResponse: grecaptcha.getResponse(), captchaType: 'V2' }) });
+  const data = await res.json(), out = document.getElementById('result');
+  if (res.ok) { out.className = ''; out.textContent = 'Available Balance: ₹' + Number(data.balance).toFixed(2); }
+  else { out.className = 'err'; out.textContent = data.message || 'Error'; }
+  grecaptcha.reset();
+}
+function onSolved() { if (pending) submit(); }
+document.getElementById('check').onclick = () => {
+  if (grecaptcha.getResponse()) { submit(); }
+  else { pending = true; document.getElementById('hint').textContent = 'Tick "I\'m not a robot" to continue.'; }
+};
+document.getElementById('clear').onclick = () => { card.value = ''; pin.value = ''; result.textContent = ''; };
+</script>
+</body>
+</html>

@@ -28,14 +28,14 @@ public class FlightService {
     @Autowired
     CoupenService coupenService;
 
-    // ── New API integration ────────────────────────────────────────────────────
-    /** Calls the new Cleartrip endpoint. */
+    // ── Supplier integration ───────────────────────────────────────────────────
+    /** Calls the Flipkart Travel search endpoint. */
     @Autowired
-    NewApiClient newApiClient;
+    FlipkartFlightApiClient flipkartFlightApiClient;
 
-    /** Converts the new API response into the legacy Root1/Root model. */
+    /** Normalises the Flipkart response into the legacy Root1/Root model. */
     @Autowired
-    FlightResponseAdapter flightResponseAdapter;
+    FlipkartResponseAdapter flipkartResponseAdapter;
     // ──────────────────────────────────────────────────────────────────────────
 
     static Map<String,String> codeMap = Map.of(
@@ -79,14 +79,16 @@ public class FlightService {
             date = String.join("-",str1);
             date = date.replaceAll("-","\\/");
 
-            // ── NEW API INTEGRATION ───────────────────────────────────────────────────
-            // Calls NewApiClient (new endpoint) → FlightResponseAdapter (maps to Root1).
+            // ── SUPPLIER INTEGRATION ──────────────────────────────────────────────────
+            // Calls FlipkartFlightApiClient → FlipkartResponseAdapter (normalises to Root1).
             // Everything below this line — the Root→ResponseDto mapping, sorting, and
-            // all price/discount logic — is completely unchanged.
+            // all price/discount logic — is unchanged, and the adapter emits the same
+            // sector-key and date spellings the quote pages already parse.
             //
-            // To roll back to the old API temporarily: comment the next line,
-            // uncomment the OLD API BLOCK below, and redeploy.
-            Root1 rt = fetchRootsFromNewApi(fromc, toCode, from, to, date, adult, child, infrant);
+            // The previous supplier (cleartrip.com/flight/search/v2, read through
+            // NewApiClient + FlightResponseAdapter) now answers HTTP 403 at the edge.
+            // Those classes are left in place as rollback reference only.
+            Root1 rt = fetchRootsFromFlipkartApi(fromc, toCode, date, adult, child, infrant);
             // ─────────────────────────────────────────────────────────────────────────
 
             /* ── OLD API BLOCK (preserved for rollback reference) ──────────────────────
@@ -118,7 +120,11 @@ public class FlightService {
 
                 if (adult > 0) responseDto.setAdultPerPerson(Double.valueOf(root.priceBreakup.fare.pricingInfo.ADT.totalPrice));
                 if (child > 0) responseDto.setChildPerPerson(Double.valueOf(root.priceBreakup.fare.pricingInfo.CHD.totalPrice));
-                if (infrant > 0) responseDto.setInfrantPerPerson(Double.valueOf(root.priceBreakup.fare.pricingInfo.CHD.totalPrice));
+                // Infants are priced from INF, not CHD. The supplier quotes an infant fare of
+                // its own (e.g. ₹4,557 against a ₹9,915 child fare on the same itinerary), and
+                // reading CHD here billed a child's fare when children were also searched and
+                // nothing at all when they were not.
+                if (infrant > 0) responseDto.setInfrantPerPerson(Double.valueOf(root.priceBreakup.fare.pricingInfo.INF.totalPrice));
 
                 // Fall back to the raw carrier code rather than emitting null: a null here
                 // propagates into the search filters and the customer-facing quote text.
@@ -196,15 +202,15 @@ public class FlightService {
                 if (base == null) return;
                 baseTotal += base * adult;
             }
-            // Child and infant per-person amounts are both sourced from CHD above; mirror that
-            // here so the split stays consistent with the total that was actually computed.
+            // Each passenger type's base fare is read from the same node its per-person total
+            // was read from above, so the split stays consistent with the total charged.
             if (child > 0) {
                 Integer base = pricingInfo.CHD == null ? null : pricingInfo.CHD.baseFare;
                 if (base == null) return;
                 baseTotal += base * child;
             }
             if (infrant > 0) {
-                Integer base = pricingInfo.CHD == null ? null : pricingInfo.CHD.baseFare;
+                Integer base = pricingInfo.INF == null ? null : pricingInfo.INF.baseFare;
                 if (base == null) return;
                 baseTotal += base * infrant;
             }
@@ -225,27 +231,25 @@ public class FlightService {
     }
 
     /**
-     * Calls the new Cleartrip API and adapts its response into the legacy Root1 model.
-     * This is the only integration point for the new API — all downstream logic is unchanged.
+     * Calls the Flipkart Travel search API and normalises its response into the legacy Root1
+     * model. This is the only integration point for the supplier — all downstream logic is
+     * unchanged.
+     *
+     * <p>City names are no longer sent: this endpoint keys purely off the IATA codes, so the
+     * {@code "AMD - Ahmedabad, IN"} style operands the previous supplier required are gone.</p>
      *
      * @param fromCode IATA origin code extracted from the request (e.g. "AMD")
-     * @param toCode   IATA destination code (e.g. "BOM")
-     * @param fromCity City name of origin, spaces removed (e.g. "Ahmedabad")
-     * @param toCity   City name of destination (e.g. "Mumbai")
+     * @param toCode   IATA destination code (e.g. "DEL")
      * @param date     Formatted date "DD/MM/YYYY" — already processed by getData()
      */
-    private Root1 fetchRootsFromNewApi(String fromCode, String toCode,
-                                       String fromCity, String toCity,
-                                       String date, int adult, int child, int infrant) throws IOException {
-        NewCleartripResponse newResponse = newApiClient.fetchFlights(
-                fromCode, toCode, fromCity, toCity, date, adult, child, infrant);
+    private Root1 fetchRootsFromFlipkartApi(String fromCode, String toCode, String date,
+                                            int adult, int child, int infrant) throws IOException {
+        FlipkartSearchResponse response = flipkartFlightApiClient.search(
+                fromCode, toCode, date, adult, child, infrant);
 
-        // NOTE: do not filter newResponse.flights by departure airport. The adapter resolves
-        // each itinerary's segments out of this map by flight id, so removing the connecting
-        // legs (BOM->GOX, DEL->GOI, ...) left only the first leg behind. Arrival time, arrival
-        // date and total duration were then read off the layover instead of the destination.
-        // Segment selection is already scoped correctly by fare.subTravelOptionFare.flightFare.
-        return flightResponseAdapter.adapt(newResponse);
+        // Pax counts are passed on so the adapter can tell a fare that failed to price a
+        // requested passenger type (drop it) from a type that was simply not searched.
+        return flipkartResponseAdapter.adapt(response, adult, child, infrant);
     }
 
     /**

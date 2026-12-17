@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gift Voucher Balance Checker</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #1a252f; min-height: 100vh; padding: 28px 16px; }
+.wrap { max-width: 1000px; margin: 0 auto; }
+h1 { font-size: 24px; margin-bottom: 4px; }
+.sub { color: #7f8c8d; font-size: 13px; margin-bottom: 20px; }
+.card { background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 4px 18px rgba(0,0,0,.07); margin-bottom: 18px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+input[type=file] { flex: 1; min-width: 220px; padding: 9px; border: 1.5px dashed #b6c2cf; border-radius: 8px; background: #fafcff; }
+button, .btn { padding: 10px 18px; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; background: #3498db; color: #fff; text-decoration: none; display: inline-block; }
+button:disabled { background: #b6c2cf; cursor: not-allowed; }
+.btn.alt { background: #eef3f8; color: #2c3e50; }
+.hint { font-size: 12px; color: #7f8c8d; margin-top: 10px; line-height: 1.5; }
+.err { background: #fdecea; color: #b03a2e; padding: 10px 14px; border-radius: 8px; margin-top: 12px; font-size: 14px; display: none; }
+.warn { background: #fff4e0; color: #9a6200; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.stat { background: #f6f9fc; border-radius: 10px; padding: 12px 14px; }
+.stat b { display: block; font-size: 22px; margin-top: 2px; }
+.stat span { font-size: 12px; color: #7f8c8d; }
+.bar { height: 10px; background: #e3eaf1; border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
+.bar div { height: 100%; width: 0; background: #27ae60; transition: width .3s; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid #edf1f5; }
+th { background: #f6f9fc; font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.s { font-weight: 600; font-size: 12px; }
+.SUCCESS { color: #1e8449; } .FAILED, .INVALID_CARD { color: #b03a2e; } .DUPLICATE, .NOT_PROCESSED { color: #9a6200; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Gift Voucher Balance Checker</h1>
+  <p class="sub">Upload an Excel file with GV Number (column A) and GV PIN (column B). PINs are never shown or stored in results.</p>
+
+  <div class="card">
+    <div class="row">
+      <input type="file" id="file" accept=".xlsx">
+      <button id="go">Check Balance</button>
+      <a class="btn alt" id="tpl" href="#">Download sample template</a>
+    </div>
+    <p class="hint">.xlsx only. Format both columns as <b>Text</b> so leading zeros survive. Duplicates in one upload are checked once.</p>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card hidden" id="panel">
+    <div class="bar"><div id="bar"></div></div>
+    <div class="stats">
+      <div class="stat"><span>Total vouchers</span><b id="total">0</b></div>
+      <div class="stat"><span>Processed</span><b id="processed">0</b></div>
+      <div class="stat"><span>Successful</span><b id="ok">0</b></div>
+      <div class="stat"><span>Failed</span><b id="bad">0</b></div>
+      <div class="stat"><span>Skipped</span><b id="skip">0</b></div>
+      <div class="stat"><span>Total available balance</span><b id="sum">0.00</b></div>
+    </div>
+    <div class="err warn" id="stop"></div>
+    <div class="row" style="margin:12px 0"><a class="btn alt hidden" id="export" href="#">Export results to Excel</a></div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Sr. No.</th><th>GV Number</th><th class="num">Balance</th><th>Status</th><th>Error Message</th><th>Checked At</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+// Same-origin by default; override when the page is served separately from the API.
+const API_BASE = window.GV_API_BASE || 'http://localhost:8081';
+const BASE = API_BASE + '/api/gift-vouchers/balance';
+const $ = id => document.getElementById(id);
+let timer = null;
+
+$('tpl').href = BASE + '/template';
+
+function showErr(msg) { const e = $('err'); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+$('go').onclick = async () => {
+  showErr('');
+  const f = $('file').files[0];
+  if (!f) return showErr('Choose an .xlsx file first.');
+  if (!f.name.toLowerCase().endsWith('.xlsx')) return showErr('Only .xlsx files are supported.');
+  if (f.size > 1_000_000) return showErr('File is too large (max 1 MB).');
+  $('go').disabled = true;
+  clearInterval(timer);
+  try {
+    const fd = new FormData(); fd.append('file', f);
+    const res = await fetch(BASE + '/jobs', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Upload failed');
+    $('panel').classList.remove('hidden');
+    $('export').classList.add('hidden');
+    $('export').href = BASE + '/jobs/' + data.jobId + '/export';
+    poll(data.jobId);
+    timer = setInterval(() => poll(data.jobId), 1500);
+  } catch (e) { showErr(e.message); $('go').disabled = false; }
+};
+
+async function poll(id) {
+  try {
+    const v = await (await fetch(BASE + '/jobs/' + id)).json();
+    $('total').textContent = v.total;
+    $('processed').textContent = v.processed;
+    $('ok').textContent = v.succeeded;
+    $('bad').textContent = v.failed;
+    $('skip').textContent = v.skipped;
+    $('sum').textContent = Number(v.totalBalance).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+    $('bar').style.width = (v.total ? v.processed / v.total * 100 : 0) + '%';
+    const stop = $('stop'); stop.textContent = v.stopReason ? 'Processing stopped: ' + v.stopReason : ''; stop.style.display = v.stopReason ? 'block' : 'none';
+    $('rows').innerHTML = v.results.map(r => `<tr>
+      <td>${r.rowNumber}</td><td>${esc(r.maskedNumber)}</td>
+      <td class="num">${r.balance == null ? '—' : Number(r.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+      <td class="s ${r.status}">${r.status}</td><td>${esc(r.errorMessage)}</td>
+      <td>${r.checkedAt ? new Date(r.checkedAt).toLocaleString() : ''}</td></tr>`).join('');
+    if (v.state !== 'RUNNING') {
+      clearInterval(timer); $('go').disabled = false; $('export').classList.remove('hidden');
+    }
+  } catch (e) { clearInterval(timer); showErr('Lost contact with the server.'); $('go').disabled = false; }
+}
+</script>
+</body>
+</html>

@@ -35,3 +35,7 @@ out/
 
 ### VS Code ###
 .vscode/
+
+# Woohoo balance checker: persistent Chromium profile holds a logged-in session — never commit
+.woohoo-profile/
+.woohoo-profile-selenium/
