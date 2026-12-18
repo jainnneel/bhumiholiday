@@ -39,3 +39,6 @@ out/
 # Woohoo balance checker: persistent Chromium profile holds a logged-in session — never commit
 .woohoo-profile/
 .woohoo-profile-selenium/
+
+### Local secrets (imported by application.properties) — never commit ###
+secrets.local.properties
