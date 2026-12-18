@@ -199,7 +199,15 @@ public class AuthService {
             // Reuse EmailService's JavaMailSender via reflection-free helper
             sendSimpleHtml(email, subject, html);
         } catch (Exception ex) {
-            System.err.println("[AUTH] Failed to send OTP email: " + ex.getMessage());
+            // Spring reports every SMTP login problem as just "Authentication failed"; Gmail's own
+            // reply is in the root cause, e.g. "535-5.7.8 Username and Password not accepted"
+            // (wrong or revoked app password) or "no password specified" (MAIL_PASSWORD not set).
+            Throwable root = ex;
+            while (root.getCause() != null && root.getCause() != root) {
+                root = root.getCause();
+            }
+            System.err.println("[AUTH] Failed to send OTP email: " + ex.getMessage()
+                    + (root != ex ? " | cause: " + root.getMessage() : ""));
         }
     }
 
