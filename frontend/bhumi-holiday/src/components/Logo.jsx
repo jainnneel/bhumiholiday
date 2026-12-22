@@ -1,5 +1,5 @@
 /**
- * BrandLogo — premium logo component for Bhumi Holiday.
+ * BrandLogo — premium logo component for Bhumi Holidays.
  *
  * Uses /logo.jpeg from the public folder (transparent background).
  * Falls back to a clean "BH" SVG monogram if the image fails.
@@ -8,7 +8,7 @@
  *   transparent  {boolean} — true when over a dark hero (affects wordmark colour)
  *   size         {'sm'|'md'|'lg'}
  *   className    {string}
- *   showText     {boolean} — show "Bhumi Holiday" wordmark beside logo
+ *   showText     {boolean} — show "Bhumi Holidays" wordmark beside logo
  */
 
 import { useState } from 'react'
@@ -58,7 +58,9 @@ export default function BrandLogo({
       ) : (
         <img
           src={PUBLIC_LOGO}
-          alt="Bhumi Holiday"
+          alt="Bhumi Holidays"
+          width="1298"
+          height="1399"
           onError={() => setImgError(true)}
           className={`
             ${s.img} flex-shrink-0 object-contain
@@ -72,7 +74,7 @@ export default function BrandLogo({
       {showText && (
         <div className="min-w-0 leading-none">
           <span className={`font-extrabold tracking-tight block truncate ${s.text} ${wordmarkCol}`}>
-            Bhumi Holiday
+            Bhumi Holidays
           </span>
         </div>
       )}

@@ -2,20 +2,16 @@ import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import usePageMeta from '../utils/usePageMeta'
+import { PAGES } from '../utils/pageMeta'
 
 /**
  * Shown for unknown URLs. These used to redirect silently to the homepage,
  * which hid broken links and let search engines index junk URLs as the
- * homepage. Vercel's SPA rewrite still answers 200, so the page also sets
- * robots "noindex".
+ * homepage. The build also writes this page to dist/404.html, which Vercel
+ * serves with a real 404 status.
  */
 export default function NotFound({ darkMode, setDarkMode }) {
-  usePageMeta({
-    title: 'Page Not Found',
-    path: '/404',
-    description: 'This page does not exist on Bhumi Holiday.',
-    noindex: true,
-  })
+  usePageMeta(PAGES.notFound)
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-950">

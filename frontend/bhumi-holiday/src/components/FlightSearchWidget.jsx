@@ -20,6 +20,7 @@ import toast from 'react-hot-toast'
 import { useAuth } from '../store/AuthContext'
 import { flightAPI } from '../services/api'
 import { localIsoDate, isoDateInDays, isValidIsoDate, validateSearch } from '../utils/flightUtils'
+import useHydrated from '../utils/useHydrated'
 import CustomDatePicker from './CustomDatePicker'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -188,16 +189,19 @@ export default function FlightSearchWidget({
   const { user, coupon, couponApplied, setCouponApplied } = useAuth()
   const navigate = useNavigate()
 
-  // Local dates, not toISOString() (UTC): see localIsoDate.
-  const tomorrow = isoDateInDays(1)
-  const today    = localIsoDate()
+  // Local dates, not toISOString() (UTC): see localIsoDate. Empty in the static HTML,
+  // which would otherwise show the day after the last deploy.
+  const hydrated = useHydrated()
+  const tomorrow = hydrated ? isoDateInDays(1) : ''
+  const today    = hydrated ? localIsoDate() : ''
 
   const [from,       setFrom]       = useState(initial.from     || 'Ahmedabad, IN - Sardar Vallabh Bhai Patel (AMD)')
   const [to,         setTo]         = useState(initial.to       || 'Mumbai, IN - Chatrapati Shivaji Airport (BOM)')
   // A malformed or past ?date= falls back to tomorrow rather than pre-filling it.
-  const [date,       setDate]       = useState(
-    isValidIsoDate(initial.date) && initial.date >= today ? initial.date : tomorrow
+  const [pickedDate, setDate]       = useState(
+    isValidIsoDate(initial.date) && initial.date >= localIsoDate() ? initial.date : null
   )
+  const date = pickedDate ?? tomorrow
   const [adults,     setAdults]     = useState(initial.adults   || 1)
   const [children,   setChildren]   = useState(initial.children || 0)
   const [couponCode, setCouponCode] = useState('')

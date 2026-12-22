@@ -7,6 +7,8 @@ import Footer from '../components/Footer'
 import FlightSearchWidget from '../components/FlightSearchWidget'
 import BrandLogo from '../components/Logo'
 import usePageMeta from '../utils/usePageMeta'
+import { PAGES } from '../utils/pageMeta'
+import { FLIGHT_ROUTES, ORIGIN, routePath } from '../utils/flightRoutes'
 
 // ─── Animation helpers ────────────────────────────────────────────────────────
 const fadeUp = (delay = 0) => ({
@@ -37,7 +39,7 @@ const AIRLINES = [
 const AIRLINES_COUNT = AIRLINES.length
 
 const STATS = [
-  { value: '50K+',  label: 'Searches done',   icon: 'fa-search'  },
+  { value: '7 days', label: 'A week on WhatsApp', icon: 'fa-headset' },
   { value: String(AIRLINES_COUNT), label: 'Airlines covered', icon: 'fa-plane' },
   { value: '5%',    label: 'Off with coupon',  icon: 'fa-tag'     },
   { value: '< 30s', label: 'To sign up',       icon: 'fa-bolt'    },
@@ -147,10 +149,7 @@ function CouponTeaser() {
 // Main page
 // ─────────────────────────────────────────────────────────────────────────────
 export default function LandingPage({ darkMode, setDarkMode }) {
-  usePageMeta({
-    path: '/',
-    description: 'Search live domestic flight fares across IndiGo, Air India, SpiceJet, Akasa Air and more. Sign up free for a personal coupon worth up to 5% off, and book on WhatsApp with Bhumi Holiday, Ahmedabad.',
-  })
+  usePageMeta(PAGES.home)
   const { user } = useAuth()
   const navigate  = useNavigate()
 
@@ -210,7 +209,7 @@ export default function LandingPage({ darkMode, setDarkMode }) {
                 The page still needs an h1 for search engines and screen readers, so
                 it is visually hidden; the empty h1/p it replaces left a blank gap. */}
             <h1 className="sr-only">
-              Bhumi Holiday – search domestic flights and save up to 5% with your free coupon
+              Domestic flight booking in Ahmedabad – compare fares and save up to 5% with Bhumi Holidays
             </h1>
 
             {/* Trust badges — single row on mobile, horizontal on sm+ */}
@@ -323,6 +322,38 @@ export default function LandingPage({ darkMode, setDarkMode }) {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          POPULAR ROUTES
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="py-16 bg-white dark:bg-gray-950">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-2">
+              Popular flights from {ORIGIN.city}
+            </h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Non-stop flight times. Open a route for departures, airport tips and live fares.
+            </p>
+          </div>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {FLIGHT_ROUTES.map((route) => (
+              <li key={route.slug}>
+                <Link to={routePath(route)}
+                  className="flex items-center gap-3 h-full px-4 py-3.5 rounded-2xl border border-gray-100 dark:border-gray-700
+                             bg-gray-50 dark:bg-gray-800/60 hover:border-brand-300 dark:hover:border-brand-600
+                             hover:bg-brand-50/50 dark:hover:bg-brand-900/10 transition-colors">
+                  <i className="fas fa-plane text-brand-500 text-sm" />
+                  <span>
+                    <span className="block text-sm font-bold text-gray-900 dark:text-white">{ORIGIN.city} to {route.city}</span>
+                    <span className="block text-xs text-gray-500 dark:text-gray-400 mt-0.5">{route.flightTime}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -517,7 +548,7 @@ export default function LandingPage({ darkMode, setDarkMode }) {
             </h2>
 
             <p className="text-white/65 text-xl mb-10 leading-relaxed">
-              Join thousands of smart travellers booking smarter with Bhumi Holidays.
+              Create a free account, get your coupon and book your next flight with Bhumi Holidays.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">

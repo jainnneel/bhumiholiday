@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -70,7 +71,7 @@ public class TicketController {
     public ResponseEntity<List<TicketSummaryDto>> getUserTickets(@RequestParam String email) {
         List<TicketEntity> tickets = ticketRepository.findByEmailOrderByTicketGeneratedAtDesc(email);
         List<TicketSummaryDto> summaries = tickets.stream()
-                .map(t -> new TicketSummaryDto(t.getId(), t.getPnr(), t.getFlightName(), t.getRoute(), t.getTicketGeneratedAt()))
+                .map(TicketSummaryDto::from)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(summaries);
     }
@@ -95,7 +96,8 @@ public class TicketController {
         ticket.setPnr(pnr);
         ticket.setEmail(request.getEmail());
         ticket.setPdfBlob(pdfBytes);
-        ticket.setTicketGeneratedAt(LocalDateTime.now());
+        // Stored as UTC whatever the server's time zone; TicketSummaryDto adds the offset for the browser.
+        ticket.setTicketGeneratedAt(LocalDateTime.now(ZoneOffset.UTC));
         ticketRepository.save(ticket);
     }
 

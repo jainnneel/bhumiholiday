@@ -1,15 +1,22 @@
 import { Link } from 'react-router-dom'
 import BrandLogo from './Logo'
-import { BRAND, waLink, WA_MSG_GENERAL } from '../utils/constants'
+import { BRAND, FULL_ADDRESS, waLink, WA_MSG_GENERAL } from '../utils/constants'
+import { FLIGHT_ROUTES, ORIGIN, routePath } from '../utils/flightRoutes'
+import useHydrated from '../utils/useHydrated'
+
+const linkCls = 'inline-block py-1.5 hover:text-white transition-colors'
 
 export default function Footer() {
+  // The year is left out of the static HTML: it would be wrong from 1 January until the next deploy.
+  const hydrated = useHydrated()
+
   return (
     <footer className="bg-gray-900 dark:bg-gray-950 text-gray-400 pt-12 pb-6">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 mb-8">
 
           {/* Brand */}
-          <div className="md:col-span-1">
+          <div>
             <div className="mb-4">
               <BrandLogo size="md" transparent className="opacity-90 hover:opacity-100 transition-opacity" />
             </div>
@@ -57,6 +64,18 @@ export default function Footer() {
             </ul>
           </div>
 
+          {/* Popular routes */}
+          <div>
+            <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Popular Routes</h4>
+            <ul className="text-sm">
+              {FLIGHT_ROUTES.map((route) => (
+                <li key={route.slug}>
+                  <Link to={routePath(route)} className={linkCls}>{ORIGIN.city} to {route.city}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           {/* Contact */}
           <div>
             <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Contact Us</h4>
@@ -77,17 +96,25 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-2">
                 <i className="fas fa-map-marker-alt text-brand-400 w-4 flex-shrink-0 mt-0.5" />
-                <span>Ahmedabad, Gujarat, India</span>
+                <span>{FULL_ADDRESS}</span>
               </li>
+              {BRAND.reviewsUrl && (
+                <li className="flex items-center gap-2">
+                  <i className="fas fa-star text-amber-400 w-4 flex-shrink-0" />
+                  <a href={BRAND.reviewsUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>Read our Google reviews</a>
+                </li>
+              )}
             </ul>
           </div>
         </div>
 
         <div className="border-t border-gray-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-sm text-gray-500">
-            © {new Date().getFullYear()} Bhumi Holiday – All rights reserved.
+            © {hydrated ? `${new Date().getFullYear()} ` : ''}{BRAND.name} – All rights reserved.
           </p>
-          <div className="flex items-center gap-4 text-sm text-gray-500">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-gray-500">
+            <Link to="/privacy" className="py-1.5 hover:text-white transition-colors">Privacy Policy</Link>
+            <Link to="/terms"   className="py-1.5 hover:text-white transition-colors">Terms of Use</Link>
             <span>Made with <span className="text-red-400">♥</span> in India</span>
             <div className="flex gap-3">
               <i className="fas fa-shield-alt text-brand-400" title="Secure" />

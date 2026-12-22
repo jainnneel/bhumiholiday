@@ -14,7 +14,7 @@ export default function Login({ darkMode, setDarkMode }) {
   usePageMeta({
     title: 'Sign In',
     path: '/login',
-    description: 'Sign in to Bhumi Holiday with a one-time code sent to your email.',
+    description: 'Sign in to Bhumi Holidays with a one-time code sent to your email.',
     noindex: true,
   })
   const { sendOtp, verifyOtp, login } = useAuth()
@@ -131,7 +131,7 @@ export default function Login({ darkMode, setDarkMode }) {
               <BrandLogo size="lg" showText={false} />
             </div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Welcome back</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Sign in to Bhumi Holiday</p>
+            <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Sign in to Bhumi Holidays</p>
           </motion.div>
 
           {/* Card */}

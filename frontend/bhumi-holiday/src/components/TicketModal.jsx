@@ -27,8 +27,13 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
   const infants  = parseInt(flight.infrants) || 0
   const totalPassengers = Math.max(1, adults + children + infants)
 
+  // The ticket (here and in the PDF) charges price − discount. The search card's fare
+  // (dicPerPerson) already has the coupon taken off, so the price must start from the fare
+  // before the coupon (perPerson), or the discount is taken off twice.
+  const grossPerPerson = Math.round(parseFloat(flight.perPerson) || parseFloat(flight.dicPerPerson) || 0)
+  const netPerPerson   = Math.round(parseFloat(flight.dicPerPerson) || grossPerPerson)
   const discountPerPerson = flight.hasPersonDiscount
-    ? Math.max(0, parseFloat(flight.perPerson) - parseFloat(flight.dicPerPerson))
+    ? Math.max(0, grossPerPerson - netPerPerson)
     : 0
 
   const [passengerNames,         setPassengerNames]         = useState(() => {
@@ -38,7 +43,7 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
   })
   const [email,                  setEmail]                  = useState(userEmail || '')
   const [pnr,                    setPnr]                    = useState('')
-  const [pricePerPerson,         setPricePerPerson]         = useState(String(Math.round(parseFloat(flight.dicPerPerson) || 0)))
+  const [pricePerPerson,         setPricePerPerson]         = useState(String(grossPerPerson))
   const [includeCompanyDetails,  setIncludeCompanyDetails]  = useState(true)
   const [showPricingInformation, setShowPricingInformation] = useState(true)
   const [discountAmount,         setDiscountAmount]         = useState(discountPerPerson.toFixed(2))

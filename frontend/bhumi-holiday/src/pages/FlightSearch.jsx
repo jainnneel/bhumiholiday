@@ -14,6 +14,7 @@ import { buildWhatsAppMessage, openWhatsApp } from '../utils/whatsappMessage'
 import { waLink, WA_MSG_INTERNATIONAL } from '../utils/constants'
 import TicketModal from '../components/TicketModal'
 import usePageMeta from '../utils/usePageMeta'
+import { PAGES } from '../utils/pageMeta'
 
 // ── Booking / WhatsApp modal ─────────────────────────────────────────────────
 function BookingModal({ flight, couponCode, user, onClose }) {
@@ -309,11 +310,7 @@ function FlightCard({ flight, onInquiry, onTicket, isBestDeal = false, isLoggedI
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function FlightSearch({ darkMode, setDarkMode }) {
-  usePageMeta({
-    title: 'Search Domestic Flights',
-    path: '/search',
-    description: 'Compare live domestic flight fares across major Indian airlines, filter by stops, airline and price, and send a booking inquiry on WhatsApp.',
-  })
+  usePageMeta(PAGES.search)
   const { coupon, couponApplied, setCouponApplied, user } = useAuth()
   const navigate            = useNavigate()
   const [searchParams]      = useSearchParams()
@@ -458,7 +455,9 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
       <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
 
-      {/* ── Sticky search bar (appears after scroll) ── */}
+      {/* ── Sticky search bar (appears after scroll) ──
+          z-40 keeps it under the navbar (z-50), whose account and mobile menus drop down over it,
+          and above the result cards (z-10/z-20). */}
       <AnimatePresence>
         {stickySearch && searched && (
           <motion.div
@@ -466,7 +465,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -60 }}
             ref={stickyRef}
-            className="fixed top-16 left-0 right-0 z-[100] bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 shadow-lg"
+            className="fixed top-16 left-0 right-0 z-40 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 shadow-lg"
           >
             <div className="max-w-7xl mx-auto">
               <FlightSearchWidget

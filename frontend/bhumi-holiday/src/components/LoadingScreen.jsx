@@ -9,7 +9,7 @@ export default function LoadingScreen() {
             <i className="fas fa-plane text-white text-xl animate-bounce-slow" />
           </div>
         </div>
-        <h2 className="text-xl font-semibold tracking-wide">Bhumi Holiday</h2>
+        <h2 className="text-xl font-semibold tracking-wide">Bhumi Holidays</h2>
         <p className="text-white/60 text-sm mt-1">Loading...</p>
       </div>
     </div>

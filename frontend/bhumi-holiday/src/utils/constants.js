@@ -3,7 +3,7 @@
  */
 
 export const BRAND = {
-  name:        'Bhumi Holiday',
+  name:        'Bhumi Holidays',
   phone:       '8980345600',          // display format
   phoneIntl:   '+91 89803 45600',     // display with country code
   phoneTel:    'tel:+918980345600',   // href for click-to-call
@@ -11,8 +11,32 @@ export const BRAND = {
   waBase:      'https://wa.me/918980345600',
   email:       'info@bhumiholidays.in',
   emailHref:   'mailto:info@bhumiholidays.in',
-  address:     'Ahmedabad, Gujarat, India',
+  city:        'Ahmedabad',
+  state:       'Gujarat',
+  // Shown in the footer, on the contact page and in the data Google reads.
+  // Keep it the same as the address on the Google Business Profile.
+  street:      '11, 2nd Floor, Dolly Complex, Near Vipul Dudhiya Sweets, Stadium Circle, Commerce Six Road, Hindu Colony, Navrangpura',
+  pinCode:     '380009',
+  // Adds a "Read our Google reviews" link to the footer. Empty on purpose: on 23 December 2026
+  // Google showed the listing as "Permanently closed". Once it is marked open again, use
+  // https://www.google.com/maps?cid=13628239701206894708
+  reviewsUrl:  '',
 }
+
+/** Full postal address on one line, with whatever parts are filled in. */
+export const FULL_ADDRESS = [
+  BRAND.street,
+  [BRAND.city, BRAND.pinCode].filter(Boolean).join(' '),
+  BRAND.state,
+  'India',
+].filter(Boolean).join(', ')
+
+/** Shown on the contact page and sent to Google as opening hours (24-hour times). */
+export const BUSINESS_HOURS = [
+  { label: 'Monday – Friday', text: '9:00 AM – 8:00 PM',  days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '20:00' },
+  { label: 'Saturday',        text: '9:00 AM – 6:00 PM',  days: ['Saturday'], opens: '09:00', closes: '18:00' },
+  { label: 'Sunday',          text: '10:00 AM – 4:00 PM', days: ['Sunday'],   opens: '10:00', closes: '16:00' },
+]
 
 /** Build a wa.me link with a pre-filled message */
 export function waLink(message = '') {
@@ -21,10 +45,10 @@ export function waLink(message = '') {
 }
 
 /** Default domestic inquiry text */
-export const WA_MSG_DOMESTIC = 'Hi Bhumi Holiday, I need help with a domestic flight booking.'
+export const WA_MSG_DOMESTIC = 'Hi Bhumi Holidays, I need help with a domestic flight booking.'
 
 /** Default international inquiry text */
-export const WA_MSG_INTERNATIONAL = 'Hi Bhumi Holiday, I want to inquire about *international flights*. Please share available options.'
+export const WA_MSG_INTERNATIONAL = 'Hi Bhumi Holidays, I want to inquire about *international flights*. Please share available options.'
 
 /** Default general inquiry */
-export const WA_MSG_GENERAL = 'Hi Bhumi Holiday, I have a query regarding my travel.'
+export const WA_MSG_GENERAL = 'Hi Bhumi Holidays, I have a query regarding my travel.'

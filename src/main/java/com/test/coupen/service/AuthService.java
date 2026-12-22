@@ -183,9 +183,9 @@ public class AuthService {
             return;
         }
         try {
-            String subject = "Your Bhumi Holiday OTP";
+            String subject = "Your Bhumi Holidays OTP";
             String html = "<html><body style='font-family:Arial,sans-serif;'>"
-                + "<h2 style='color:#1a4feb;'>Bhumi Holiday — Verification Code</h2>"
+                + "<h2 style='color:#1a4feb;'>Bhumi Holidays — Verification Code</h2>"
                 + "<p>Your one-time password is:</p>"
                 + "<div style='font-size:36px;font-weight:bold;letter-spacing:8px;"
                 + "background:#f0f4ff;padding:20px 32px;border-radius:12px;"
@@ -193,7 +193,7 @@ public class AuthService {
                 + otpCode + "</div>"
                 + "<p style='color:#64748b;'>This code expires in <strong>10 minutes</strong>. "
                 + "Do not share it with anyone.</p>"
-                + "<p>— Bhumi Holiday Team</p>"
+                + "<p>— Bhumi Holidays Team</p>"
                 + "</body></html>";
 
             // Reuse EmailService's JavaMailSender via reflection-free helper

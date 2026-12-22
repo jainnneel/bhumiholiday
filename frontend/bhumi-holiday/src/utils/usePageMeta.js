@@ -1,7 +1,5 @@
 import { useEffect } from 'react'
-
-const SITE_URL = 'https://www.bhumiholidays.in'
-const SITE_NAME = 'Bhumi Holiday'
+import { fullTitle, pageUrl } from './pageMeta'
 
 function setMeta(attr, key, content) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`)
@@ -23,31 +21,48 @@ function setCanonical(href) {
   el.setAttribute('href', href)
 }
 
+function setJsonLd(data) {
+  let el = document.getElementById('page-jsonld')
+  if (!data) { el?.remove(); return }
+  if (!el) {
+    el = document.createElement('script')
+    el.id = 'page-jsonld'
+    el.type = 'application/ld+json'
+    document.head.appendChild(el)
+  }
+  el.textContent = JSON.stringify(data)
+}
+
 /**
- * Per-route <title>, description, canonical and Open Graph tags. The SPA used
- * to serve the same title and a one-word description on every URL.
+ * Keeps <title>, description, canonical, Open Graph and structured data in step
+ * with the page on screen. A page opened directly already has them in its static
+ * HTML; this covers moving between pages without a reload.
+ *
+ * Public pages pass their entry from pageMeta.js.
  *
  * @param {object}  meta
- * @param {string}  meta.title        page title without the site name; omit for the homepage
+ * @param {string}  meta.title        page title without the site name
  * @param {string}  meta.description  one or two sentences shown in search results
  * @param {string}  meta.path         canonical path, e.g. "/contact"
+ * @param {object}  [meta.jsonLd]     schema.org data for the page
  * @param {boolean} [meta.noindex]    true for pages search engines should skip (login, 404)
  */
-export default function usePageMeta({ title, description, path, noindex = false }) {
-  useEffect(() => {
-    const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} – Trust to Satisfaction`
-    const url = `${SITE_URL}${path || '/'}`
+export default function usePageMeta({ title, description, path, jsonLd, noindex = false }) {
+  const jsonLdText = jsonLd ? JSON.stringify(jsonLd) : ''
 
-    document.title = fullTitle
-    if (description) {
-      setMeta('name', 'description', description)
-      setMeta('property', 'og:description', description)
-      setMeta('name', 'twitter:description', description)
-    }
-    setMeta('property', 'og:title', fullTitle)
-    setMeta('name', 'twitter:title', fullTitle)
+  useEffect(() => {
+    const pageTitle = fullTitle({ title })
+    const url = pageUrl({ path })
+
+    document.title = pageTitle
+    setMeta('name', 'description', description)
+    setMeta('property', 'og:title', pageTitle)
+    setMeta('property', 'og:description', description)
     setMeta('property', 'og:url', url)
+    setMeta('name', 'twitter:title', pageTitle)
+    setMeta('name', 'twitter:description', description)
     setCanonical(url)
+    setJsonLd(jsonLdText ? JSON.parse(jsonLdText) : null)
     setMeta('name', 'robots', noindex ? 'noindex, follow' : 'index, follow')
-  }, [title, description, path, noindex])
+  }, [title, description, path, jsonLdText, noindex])
 }

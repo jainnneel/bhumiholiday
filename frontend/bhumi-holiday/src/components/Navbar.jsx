@@ -55,8 +55,8 @@ export default function Navbar({ darkMode, setDarkMode }) {
               </>
             ) : (
               <>
-                <a href="#features"    className={`${linkBase} ${linkIdle}`}>Features</a>
-                <a href="#how-it-works" className={`${linkBase} ${linkIdle}`}>How It Works</a>
+                <a href="/#features"    className={`${linkBase} ${linkIdle}`}>Features</a>
+                <a href="/#how-it-works" className={`${linkBase} ${linkIdle}`}>How It Works</a>
               </>
             )}
             <Link to="/contact" className={`${linkBase} ${isActive('/contact') ? linkActive : linkIdle}`}>

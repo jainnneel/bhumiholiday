@@ -1,38 +1,19 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { Toaster } from 'react-hot-toast'
-import App from './App'
-import { AuthProvider } from './store/AuthContext'
-import ErrorBoundary from './components/ErrorBoundary'
+import AppRoot from './AppRoot'
 import './index.css'
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
-        <ErrorBoundary>
-          <App />
-        </ErrorBoundary>
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            duration: 3500,
-            style: {
-              borderRadius: '12px',
-              fontFamily: 'Inter, sans-serif',
-              fontSize: '14px',
-              fontWeight: 500,
-            },
-            success: {
-              iconTheme: { primary: '#10b981', secondary: '#fff' },
-            },
-            error: {
-              iconTheme: { primary: '#ef4444', secondary: '#fff' },
-            },
-          }}
-        />
-      </AuthProvider>
-    </BrowserRouter>
-  </React.StrictMode>
+const container = document.getElementById('root')
+
+// Public pages arrive with their content already in the HTML (scripts/prerender.mjs),
+// so React takes that over. Login, dashboard and `npm run dev` start from an empty root.
+const prerendered = container.hasChildNodes()
+
+const app = (
+  <BrowserRouter>
+    <AppRoot prerendered={prerendered} />
+  </BrowserRouter>
 )
+
+if (prerendered) hydrateRoot(container, app)
+else             createRoot(container).render(app)

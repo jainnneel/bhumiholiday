@@ -6,11 +6,15 @@ const AuthContext = createContext(null)
 const SESSION_KEY = 'bh_session'
 const COUPON_KEY  = 'bh_coupon'
 
-export function AuthProvider({ children }) {
+/**
+ * @param {boolean} prerendered  the page already shows its static (signed-out) HTML, so
+ *   do not start with the loading screen; the session is still restored right after.
+ */
+export function AuthProvider({ children, prerendered = false }) {
   const [user,          setUser]          = useState(null)   // user profile object
   const [coupon,        setCoupon]        = useState(null)   // coupon object
   const [couponApplied, setCouponApplied] = useState(true)   // whether coupon is active
-  const [loading,       setLoading]       = useState(true)   // initial hydration
+  const [loading,       setLoading]       = useState(!prerendered)   // initial hydration
 
   // ── Hydrate from localStorage ────────────────────────────────────────────────
   useEffect(() => {

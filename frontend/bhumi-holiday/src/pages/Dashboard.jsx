@@ -58,7 +58,7 @@ export default function Dashboard({ darkMode, setDarkMode }) {
   usePageMeta({
     title: 'My Dashboard',
     path: '/dashboard',
-    description: 'Your Bhumi Holiday coupon and tickets.',
+    description: 'Your Bhumi Holidays coupon and tickets.',
     noindex: true,
   })
   const { user, coupon, couponApplied } = useAuth()

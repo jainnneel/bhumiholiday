@@ -57,7 +57,7 @@ export default function CouponSuccess({ darkMode, setDarkMode }) {
   usePageMeta({
     title: 'Your Coupon Is Ready',
     path: '/coupon-success',
-    description: 'Your personal Bhumi Holiday coupon is ready to use.',
+    description: 'Your personal Bhumi Holidays coupon is ready to use.',
     noindex: true,
   })
   const { coupon, user } = useAuth()
@@ -130,7 +130,7 @@ export default function CouponSuccess({ darkMode, setDarkMode }) {
                 <div className="flex items-center justify-center gap-2 mb-4">
                   <i className="fas fa-ticket-alt text-white/80 text-xl" />
                   <span className="text-white/80 text-sm font-semibold uppercase tracking-widest">
-                    Bhumi Holiday
+                    Bhumi Holidays
                   </span>
                 </div>
 

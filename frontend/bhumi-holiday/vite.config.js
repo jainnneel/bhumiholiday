@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
   // Tells Vite this is a SPA — all unmatched dev-server routes serve index.html
   appType: 'spa',
@@ -28,4 +28,10 @@ export default defineConfig({
   preview: {
     port: 3000,
   },
-})
+  // The second build in `npm run build` only feeds scripts/prerender.mjs: it needs no
+  // copy of public/, and these packages do not load in Node unless they are bundled.
+  ...(isSsrBuild ? {
+    build: { copyPublicDir: false },
+    ssr: { noExternal: ['react-router-dom', 'react-router', '@remix-run/router', 'react-hot-toast', 'framer-motion'] },
+  } : {}),
+}))

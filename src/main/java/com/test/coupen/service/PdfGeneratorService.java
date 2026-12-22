@@ -8,13 +8,19 @@ import org.thymeleaf.context.Context;
 import org.xhtmlrenderer.pdf.ITextRenderer;
 
 import java.io.ByteArrayOutputStream;
-import java.time.LocalDateTime;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class PdfGeneratorService {
+
+    // The server runs on UTC; the ticket's booking time is printed in Indian time.
+    private static final DateTimeFormatter GENERATED_AT_FORMAT =
+            DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm 'IST'", Locale.ENGLISH).withZone(ZoneId.of("Asia/Kolkata"));
 
     @Autowired
     private TemplateEngine templateEngine;
@@ -24,7 +30,7 @@ public class PdfGeneratorService {
         request.setLogoUrl("https://res.cloudinary.com/dp4qgdivh/image/upload/v1777735815/logo_zurpen.png");
         context.setVariable("ticket", request);
         context.setVariable("pnr", pnr);
-        context.setVariable("generatedAt", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm")));
+        context.setVariable("generatedAt", generatedAtLabel(Instant.now()));
 
         // Build per-passenger rows with type label (A/C/I)
         List<String> names = request.getPassengerNames();
@@ -56,5 +62,10 @@ public class PdfGeneratorService {
         renderer.createPDF(outputStream);
 
         return outputStream.toByteArray();
+    }
+
+    /** The booking time printed on the ticket, e.g. "19 Dec 2026 23:54 IST". */
+    static String generatedAtLabel(Instant at) {
+        return GENERATED_AT_FORMAT.format(at);
     }
 }

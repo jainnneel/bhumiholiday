@@ -4,23 +4,19 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/jpeg" href="/logo.jpeg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Bhumi Holiday – Trust to Satisfaction</title>
-    <!-- Per-route title, description and canonical are set at runtime by usePageMeta; these are the homepage defaults. -->
-    <meta name="description" content="Search live domestic flight fares across IndiGo, Air India, SpiceJet, Akasa Air and more. Sign up free for a personal coupon worth up to 5% off, and book on WhatsApp with Bhumi Holiday, Ahmedabad." />
-    <link rel="canonical" href="https://www.bhumiholidays.in/" />
+    <!-- `npm run build` replaces this block in every page with the title, description,
+         canonical and structured data from src/utils/pageMeta.js. Edit them there. -->
+    <!--page-head-->
+    <title>Bhumi Holidays</title>
+    <!--/page-head-->
     <meta name="theme-color" content="#1340d8" />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Bhumi Holiday" />
-    <meta property="og:title" content="Bhumi Holiday – Trust to Satisfaction" />
-    <meta property="og:description" content="Live domestic flight fares, a free personal coupon worth up to 5% off, and WhatsApp booking." />
-    <meta property="og:url" content="https://www.bhumiholidays.in/" />
     <meta property="og:image" content="https://www.bhumiholidays.in/logo.jpeg" />
     <meta property="og:locale" content="en_IN" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Bhumi Holiday – Trust to Satisfaction" />
-    <meta name="twitter:description" content="Live domestic flight fares, a free personal coupon worth up to 5% off, and WhatsApp booking." />
     <meta name="twitter:image" content="https://www.bhumiholidays.in/logo.jpeg" />
+    <!-- Before the first paint, so visitors who chose dark mode do not see a white flash. -->
+    <script>
+      try { if (localStorage.getItem('bh_dark') === 'true') document.documentElement.classList.add('dark') } catch (e) { /* storage blocked */ }
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,7 +25,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   </head>
   <body>
-    <noscript>Bhumi Holiday needs JavaScript to search flights. You can also WhatsApp us on +91 89803 45600.</noscript>
+    <noscript>Bhumi Holidays needs JavaScript to search flights. You can also WhatsApp us on +91 89803 45600.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

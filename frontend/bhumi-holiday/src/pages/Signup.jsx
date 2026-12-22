@@ -7,6 +7,7 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import BrandLogo from '../components/Logo'
 import usePageMeta from '../utils/usePageMeta'
+import { PAGES } from '../utils/pageMeta'
 
 // ── Regex validators ───────────────────────────────────────────────────────────
 const PAN_RE = /^[A-Z]{5}[0-9]{4}[A-Z]$/
@@ -31,11 +32,7 @@ function FieldErr({ msg }) {
 }
 
 export default function Signup({ darkMode, setDarkMode }) {
-  usePageMeta({
-    title: 'Get Your Free Coupon',
-    path: '/signup',
-    description: 'Create a free Bhumi Holiday account in under 30 seconds and get a personal coupon worth up to 5% off domestic flights.',
-  })
+  usePageMeta(PAGES.signup)
   const { sendOtp, verifyOtp, signup } = useAuth()
   const navigate = useNavigate()
 
@@ -244,7 +241,7 @@ export default function Signup({ darkMode, setDarkMode }) {
             transition={{ delay: 0.1 }}
             className="bg-white dark:bg-gray-800 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700 p-8 overflow-hidden"
           >
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
 
               {/* ── Step 1: Email ── */}
               {step === 1 && (
@@ -451,7 +448,8 @@ export default function Signup({ darkMode, setDarkMode }) {
                   <div className="flex items-start gap-2 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-xl px-3.5 py-2.5">
                     <i className="fas fa-info-circle text-blue-500 mt-0.5 flex-shrink-0 text-sm" />
                     <p className="text-xs text-blue-700 dark:text-blue-300">
-                      Your PAN &amp; GST are used only for GST-compliant invoicing. We never share your data.
+                      Your PAN &amp; GST are used only for GST-compliant invoicing. We never sell your data: see our{' '}
+                      <a href="/privacy" target="_blank" rel="noopener" className="font-semibold underline">Privacy Policy</a>.
                     </p>
                   </div>
 

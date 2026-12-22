@@ -4,8 +4,9 @@ import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import { BRAND, waLink, WA_MSG_GENERAL, WA_MSG_INTERNATIONAL } from '../utils/constants'
+import { BRAND, BUSINESS_HOURS, FULL_ADDRESS, waLink, WA_MSG_GENERAL, WA_MSG_INTERNATIONAL } from '../utils/constants'
 import usePageMeta from '../utils/usePageMeta'
+import { PAGES } from '../utils/pageMeta'
 
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 24 },
@@ -128,11 +129,7 @@ function BankCard({ bank }) {
 
 // ── Main Page ──────────────────────────────────────────────────────────────────
 export default function ContactPage({ darkMode, setDarkMode }) {
-  usePageMeta({
-    title: 'Contact Us',
-    path: '/contact',
-    description: 'Contact Bhumi Holiday in Ahmedabad by WhatsApp, phone or email. Business hours, official bank details for payments, and answers to common questions.',
-  })
+  usePageMeta(PAGES.contact)
   const [form, setForm]       = useState({ name: '', email: '', phone: '', subject: '', message: '' })
   const [errors, setErrors]   = useState({})
   const [sent, setSent]       = useState(false)
@@ -163,7 +160,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
 
     setSending(true)
     const text = encodeURIComponent(
-      `*New Inquiry — Bhumi Holiday*\n\n` +
+      `*New Inquiry — Bhumi Holidays*\n\n` +
       `👤 *Name:* ${form.name}\n` +
       `📧 *Email:* ${form.email}\n` +
       `📞 *Phone:* ${form.phone}\n` +
@@ -398,10 +395,10 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                 Business Hours
               </h3>
               <div className="space-y-2.5 text-sm">
-                {[['Monday – Friday','9:00 AM – 8:00 PM'],['Saturday','9:00 AM – 6:00 PM'],['Sunday','10:00 AM – 4:00 PM']].map(([d,h]) => (
-                  <div key={d} className="flex justify-between">
-                    <span className="text-gray-500 dark:text-gray-400">{d}</span>
-                    <span className="font-semibold text-gray-800 dark:text-white">{h}</span>
+                {BUSINESS_HOURS.map(({ label, text }) => (
+                  <div key={label} className="flex justify-between">
+                    <span className="text-gray-500 dark:text-gray-400">{label}</span>
+                    <span className="font-semibold text-gray-800 dark:text-white">{text}</span>
                   </div>
                 ))}
               </div>
@@ -438,6 +435,15 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                     <p className="font-semibold text-gray-900 dark:text-white">{BRAND.email}</p>
                   </div>
                 </a>
+                <div className="flex items-center gap-3 text-sm">
+                  <span className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center flex-shrink-0">
+                    <i className="fas fa-map-marker-alt text-amber-600 dark:text-amber-400 text-xs" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">Address</p>
+                    <p className="font-semibold text-gray-900 dark:text-white">{FULL_ADDRESS}</p>
+                  </div>
+                </div>
               </div>
             </div>
 

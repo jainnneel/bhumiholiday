@@ -127,7 +127,7 @@ export default function FloatingWhatsApp() {
         aria-label={open ? 'Close WhatsApp options' : 'Chat on WhatsApp'}
         aria-expanded={open}
       >
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           {open ? (
             <motion.i
               key="close"
