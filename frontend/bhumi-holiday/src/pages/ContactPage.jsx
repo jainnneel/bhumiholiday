@@ -477,7 +477,8 @@ export default function ContactPage({ darkMode, setDarkMode }) {
             <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-2">Our Bank Details</h2>
             <p className="text-gray-500 dark:text-gray-400 text-sm max-w-xl mx-auto">
               Transfer payment directly to our account. Tap the copy icon to copy any detail instantly.
-              New to us? <Link to="/about" className="font-semibold text-brand-600 dark:text-brand-400 underline">Read who we are</Link>.
+              New to us? <Link to="/about" className="font-semibold text-brand-600 dark:text-brand-400 underline">Read who we are</Link> and{' '}
+              <Link to="/how-payment-works" className="font-semibold text-brand-600 dark:text-brand-400 underline">how payment works</Link>.
             </p>
           </div>
 

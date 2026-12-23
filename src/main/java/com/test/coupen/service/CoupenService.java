@@ -120,4 +120,15 @@ public class CoupenService {
     public Optional<CoupenEntity> getCoupenByCoupenCode(String coupenName) {
         return coupenRepository.findByCoupenCode(coupenName.toLowerCase()).stream().findFirst();
     }
+
+    /**
+     * Whether a code typed by a visitor can be used. Uses the same lookup as the flight search,
+     * so a code accepted here is accepted there too. The search reads the word "null" as "no coupon".
+     */
+    public boolean isValidCoupenCode(String code) {
+        if (code == null || code.isBlank() || "null".equalsIgnoreCase(code.trim())) {
+            return false;
+        }
+        return getCoupenByCoupenCode(code.trim()).isPresent();
+    }
 }

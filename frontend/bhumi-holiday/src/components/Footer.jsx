@@ -38,6 +38,7 @@ export default function Footer() {
             <ul className="text-sm">
               <li><Link to="/"        className="inline-block py-1.5 hover:text-white transition-colors">Home</Link></li>
               <li><Link to="/about"   className="inline-block py-1.5 hover:text-white transition-colors">About Us</Link></li>
+              <li><Link to="/how-payment-works" className={linkCls}>How Payment Works</Link></li>
               <li><Link to="/search"  className="inline-block py-1.5 hover:text-white transition-colors">Search Flights</Link></li>
               <li><Link to="/login"   className="inline-block py-1.5 hover:text-white transition-colors">Sign In</Link></li>
               <li><Link to="/signup"  className="inline-block py-1.5 hover:text-white transition-colors">Get Free Coupon</Link></li>
@@ -57,7 +58,7 @@ export default function Footer() {
                   International Flights <span className="text-[10px] text-brand-400 font-bold">(WhatsApp)</span>
                 </a>
               </li>
-              <li className="text-gray-400 py-1.5">Group Bookings</li>
+              <li><Link to="/group-booking" className={linkCls}>Group and Wedding Bookings</Link></li>
               <li className="text-gray-400 py-1.5">Exclusive Coupons</li>
               <li>
                 <Link to="/contact#bank-details" className="inline-block py-1.5 hover:text-white transition-colors">Bank Details</Link>

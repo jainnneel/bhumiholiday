@@ -1,15 +1,20 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { useSearchParams, Link, useNavigate } from 'react-router-dom'
+import { useSearchParams, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { useAuth } from '../store/AuthContext'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import CouponCard from '../components/CouponCard'
+import CouponNotice from '../components/CouponNotice'
 import FlightSearchWidget from '../components/FlightSearchWidget'
+import InternationalInquiry from '../components/InternationalInquiry'
 import SkeletonCard from '../components/SkeletonCard'
 import { flightAPI } from '../services/api'
-import { normaliseFlights, applyFlightFilters, validateSearch, clampCount, formatIsoDate } from '../utils/flightUtils'
+import {
+  normaliseFlights, applyFlightFilters, validateSearch, isInternationalSearch, clampCount, formatIsoDate,
+} from '../utils/flightUtils'
+import { shareFlight } from '../utils/shareFlight'
 import { buildWhatsAppMessage, openWhatsApp } from '../utils/whatsappMessage'
 import { waLink, WA_MSG_INTERNATIONAL } from '../utils/constants'
 import TicketModal from '../components/TicketModal'
@@ -191,7 +196,7 @@ function BookingModal({ flight, couponCode, user, onClose }) {
 }
 
 // ── Flight Card ───────────────────────────────────────────────────────────────
-function FlightCard({ flight, onInquiry, onTicket, isBestDeal = false, isLoggedIn = false }) {
+function FlightCard({ flight, onInquiry, onTicket, onShare, isBestDeal = false, isLoggedIn = false }) {
   const savings = flight.hasPersonDiscount
     ? Math.round(parseFloat(flight.perPerson) - parseFloat(flight.dicPerPerson))
     : 0
@@ -295,6 +300,10 @@ function FlightCard({ flight, onInquiry, onTicket, isBestDeal = false, isLoggedI
                 <i className="fas fa-ticket-alt text-xs" />Get Ticket
               </button>
             )}
+            <button onClick={() => onShare(flight)}
+              className="w-full inline-flex items-center justify-center gap-1.5 text-gray-600 dark:text-gray-300 font-semibold text-sm py-2 rounded-xl border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+              <i className="fas fa-share-alt text-xs" />Share
+            </button>
             {flight.seatLeft && parseInt(flight.seatLeft) > 0 && parseInt(flight.seatLeft) <= 9 && (
               <p className="text-xs text-amber-500 font-medium text-center">
                 <i className="fas fa-exclamation-triangle mr-1" />
@@ -311,8 +320,7 @@ function FlightCard({ flight, onInquiry, onTicket, isBestDeal = false, isLoggedI
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function FlightSearch({ darkMode, setDarkMode }) {
   usePageMeta(PAGES.search)
-  const { coupon, couponApplied, setCouponApplied, user } = useAuth()
-  const navigate            = useNavigate()
+  const { coupon, activeCode, applyCode, removeCode, user } = useAuth()
   const [searchParams]      = useSearchParams()
 
   const [loading,     setLoading]     = useState(false)
@@ -320,6 +328,8 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
   const [filtered,    setFiltered]    = useState([])
   const [searched,    setSearched]    = useState(false)
   const [searchError, setSearchError] = useState(null) // message when the last search failed
+  const [rejectedCoupon, setRejectedCoupon] = useState(null) // code that made the last search fail
+  const [international,  setInternational]  = useState(false) // the last search left India: no live fares
   const [lastSearch,  setLastSearch]  = useState(null) // {from, to, date, adults, children, coupon}
   const [modalFlight,  setModalFlight]  = useState(null)
   const [ticketFlight, setTicketFlight] = useState(null)
@@ -332,7 +342,8 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
   const [filterMin,     setFilterMin]     = useState('')
   const [filterMax,     setFilterMax]     = useState('')
 
-  const resultsRef = useRef(null)
+  const headingRef = useRef(null)
+  const internationalRef = useRef(null)
   const stickyRef  = useRef(null)
 
   // Auto-search from URL params (coming from landing page)
@@ -345,8 +356,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
     const couponParam = searchParams.get('coupon') || ''
 
     if (from || to || date) {
-      const cp = couponParam || (couponApplied && coupon ? (coupon.coupenCode || coupon.code) : null)
-      doSearch({ from, to, date, adults, children, coupon: cp })
+      doSearch({ from, to, date, adults, children, coupon: couponParam || activeCode || null })
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -357,6 +367,18 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
     window.addEventListener('scroll', fn)
     return () => window.removeEventListener('scroll', fn)
   }, [])
+
+  // New results: stop at the "Flights Found" heading, with the cheapest flight right below it.
+  // Runs after the loading placeholders have left the page; measuring earlier overshoots by
+  // their height. The heading's scroll-mt-* keeps it clear of the fixed bars.
+  useEffect(() => {
+    if (allFlights.length) headingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [allFlights])
+
+  // The WhatsApp card sits below the form, off-screen on a phone. lastSearch: also on a repeat search.
+  useEffect(() => {
+    if (international) internationalRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [international, lastSearch])
 
   // Re-filter when data or filter values change
   useEffect(() => {
@@ -381,18 +403,23 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
       return
     }
 
-    setLoading(true)
+    const abroad = isInternationalSearch({ from, to })
+    setLoading(!abroad)
+    setInternational(abroad)
     setAllFlights([])
     setFiltered([])
     setSearched(true)
     setSearchError(null)
+    setRejectedCoupon(null)
     setLastSearch(params)
     // Reset filters
     setFilterAirline(''); setFilterSearch(''); setFilterStops('All'); setFilterMin(''); setFilterMax('')
+    if (abroad) return // the supplier has no flights outside India, so InternationalInquiry takes over
 
     try {
       const res  = await flightAPI.search(from, to, date, adults, children, 0, cp || null)
       const data = Array.isArray(res.data) ? res.data : []
+      if (cp) applyCode(cp) // from a link: the search has just accepted it, so show it in the form
 
       if (data.length === 0) {
         toast.error('No flights found for this route and date')
@@ -405,8 +432,6 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
       setAllFlights(normalised)
       setFiltered(normalised)
       setLoading(false)
-
-      setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
     } catch (err) {
       setLoading(false)
       const status = err?.response?.status
@@ -422,20 +447,17 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
       // The API rejects an unknown coupon with a bare 400 and no message.
       const couponRejected = reason === 'Coupon code is not valid.'
         || (status === 400 && isSpringDefault && !!cp)
-      const msg = couponRejected
-        ? 'Your coupon code is not valid.'
-        : reason || "We couldn't load flights right now. Please try again in a moment."
-      setSearchError(msg)
       if (couponRejected) {
-        toast.error('Your coupon code is invalid. Please log in to access your exclusive coupon.', { duration: 5000 })
-        if (!user) {
-          setTimeout(() => navigate('/login'), 2500)
-        }
-      } else {
-        toast.error(msg)
+        // The form checks typed codes first, so this is a code from a link or one since deleted.
+        removeCode()
+        setRejectedCoupon(cp)
+        return
       }
+      const msg = reason || "We couldn't load flights right now. Please try again in a moment."
+      setSearchError(msg)
+      toast.error(msg)
     }
-  }, [user, navigate])
+  }, [applyCode, removeCode])
 
   const clearFilters = () => {
     setFilterAirline(''); setFilterSearch(''); setFilterStops('All'); setFilterMin(''); setFilterMax('')
@@ -530,22 +552,21 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
           <FlightSearchWidget onSearch={doSearch} loading={loading} initial={initialParams} />
         </motion.div>
 
-        {/* ── Skeleton loading ── */}
-        <AnimatePresence>
-          {loading && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="h-5 w-40 rounded-full shimmer dark:bg-gray-700" />
-                <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700" />
-              </div>
-              {[1,2,3,4].map((i) => <SkeletonCard key={i} />)}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* ── Skeleton loading ──
+            No exit animation: it would keep these cards above the results for a moment. */}
+        {loading && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="h-5 w-40 rounded-full shimmer dark:bg-gray-700" />
+              <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700" />
+            </div>
+            {[1,2,3,4].map((i) => <SkeletonCard key={i} />)}
+          </motion.div>
+        )}
 
         {/* ── Results ── */}
         {!loading && searched && allFlights.length > 0 && (
-          <motion.div ref={resultsRef} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
 
             {/* Filters bar */}
             <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-4 sm:p-5 mb-4 sm:mb-5">
@@ -619,8 +640,11 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
               </div>
             </div>
 
-            {/* Results header */}
-            <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+            {/* Results header. scroll-mt = navbar (64px) + sticky search bar (171, 123 or 75px,
+                depending on how its fields wrap) + a 16px gap. */}
+            <div ref={headingRef}
+              className="flex items-center justify-between mb-4 flex-wrap gap-2
+                         scroll-mt-[251px] min-[412px]:scroll-mt-[203px] min-[720px]:scroll-mt-[155px]">
               <div>
                 <h2 className="text-lg font-bold text-gray-900 dark:text-white">
                   {filtered.length} Flight{filtered.length !== 1 ? 's' : ''} Found
@@ -664,6 +688,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
                       flight={flight}
                       onInquiry={setModalFlight}
                       onTicket={setTicketFlight}
+                      onShare={(f) => shareFlight(f, lastSearch)}
                       isBestDeal={idx === 0}
                       isLoggedIn={!!user}
                     />
@@ -680,8 +705,29 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
           </motion.div>
         )}
 
+        {/* The search was refused because of its coupon */}
+        {!loading && rejectedCoupon && (
+          <div className="max-w-lg mx-auto space-y-4">
+            <CouponNotice code={rejectedCoupon}>
+              We couldn&apos;t search with this code. You can see the flights without it, or enter another code above.
+            </CouponNotice>
+            <button type="button" onClick={() => doSearch({ ...lastSearch, coupon: null })}
+              className="btn-primary w-full py-3 text-sm">
+              <i className="fas fa-search mr-2" />Show flights without the coupon
+            </button>
+          </div>
+        )}
+
+        {/* An airport outside India */}
+        {international && (
+          <div ref={internationalRef}
+            className="scroll-mt-[251px] min-[412px]:scroll-mt-[203px] min-[720px]:scroll-mt-[155px]">
+            <InternationalInquiry search={lastSearch} />
+          </div>
+        )}
+
         {/* Empty state after search */}
-        {!loading && searched && allFlights.length === 0 && (
+        {!loading && searched && !international && !rejectedCoupon && allFlights.length === 0 && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             className="text-center py-16 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700">
             <div className="w-20 h-20 bg-gray-100 dark:bg-gray-700 rounded-3xl flex items-center justify-center mx-auto mb-4">
@@ -711,7 +757,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
 
       {/* Ticket Modal */}
       <AnimatePresence>
-        {ticketFlight && (
+        {ticketFlight && user && (
           <TicketModal
             flight={ticketFlight}
             lastSearch={lastSearch}

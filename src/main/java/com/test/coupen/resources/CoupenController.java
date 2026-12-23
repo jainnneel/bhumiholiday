@@ -4,6 +4,7 @@ import com.test.coupen.CoupenRequestDto;
 import com.test.coupen.CoupenRequestDto.RangeDto;
 
 import com.test.coupen.CoupenUpdateRequestDto;
+import com.test.coupen.dto.CouponCheckResponse;
 import com.test.coupen.entity.CoupenEntity;
 import com.test.coupen.entity.DiscountType;
 import com.test.coupen.service.CoupenService;
@@ -83,6 +84,12 @@ public class CoupenController {
     @GetMapping(value = "/coupen/{id}")
     public CoupenEntity getCoupen(@PathVariable("id") Long coupenId) {
         return coupenService.getCoupen(coupenId);
+    }
+
+    /** Lets the search form check a code before searching. An unknown code is a 200 with {@code valid: false}. */
+    @GetMapping(value = "/coupen/validate")
+    public CouponCheckResponse validateCoupen(@RequestParam("code") String code) {
+        return new CouponCheckResponse(coupenService.isValidCoupenCode(code));
     }
 
     @DeleteMapping(value = "/coupen/{id}")

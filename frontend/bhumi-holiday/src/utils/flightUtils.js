@@ -50,6 +50,30 @@ export function airportCode(label) {
   return match ? match[1].toUpperCase() : ''
 }
 
+/** Country code from an airport label: "AE" from "Dubai, AE - Dubai International Airport (DXB)". */
+function airportCountry(label) {
+  const match = typeof label === 'string' ? label.match(/,\s*([A-Z]{2})\s+-\s/) : null
+  return match ? match[1] : ''
+}
+
+/** True when either airport is outside India. The live search covers flights within India only. */
+export function isInternationalSearch({ from, to }) {
+  return [from, to].map(airportCountry).some((country) => country && country !== 'IN')
+}
+
+/** "Mumbai" from "Mumbai, IN - Chatrapati Shivaji Airport (BOM)". */
+export function airportCity(label) {
+  return typeof label === 'string' ? label.split(',')[0].trim() : ''
+}
+
+/** "2 adults, 1 child" */
+export function travellersText(adults, children) {
+  return [
+    `${adults} ${adults === 1 ? 'adult' : 'adults'}`,
+    children > 0 && `${children} ${children === 1 ? 'child' : 'children'}`,
+  ].filter(Boolean).join(', ')
+}
+
 /** Clamp a passenger count read from a URL or input; NaN falls back to `fallback`. */
 export function clampCount(value, min, max, fallback) {
   const n = parseInt(value, 10)
@@ -66,8 +90,11 @@ export function validateSearch({ from, to, date }) {
   if (!from || !to) return 'Please choose both departure and destination airports from the list.'
   const fromCode = airportCode(from)
   const toCode   = airportCode(to)
-  if (!fromCode || !toCode) return 'Please choose both airports from the suggestions list.'
-  if (fromCode === toCode) return 'Departure and destination airports must be different.'
+  // Some airports abroad have no code in their label. Those trips go to WhatsApp, which does not need it.
+  if ((!fromCode || !toCode) && !isInternationalSearch({ from, to })) {
+    return 'Please choose both airports from the suggestions list.'
+  }
+  if (from === to || (fromCode && fromCode === toCode)) return 'Departure and destination airports must be different.'
   if (!isValidIsoDate(date)) return 'Please choose a valid travel date.'
   if (date < localIsoDate()) return 'Travel date cannot be in the past.'
   return null

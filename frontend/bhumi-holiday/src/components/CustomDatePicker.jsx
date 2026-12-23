@@ -57,7 +57,15 @@ export default function CustomDatePicker({
   const calcPos = () => {
     if (!triggerRef.current) return
     const r = triggerRef.current.getBoundingClientRect()
-    setPos({ top: r.bottom + 4, left: r.left, width: Math.max(r.width, 280) })
+    const width = Math.min(Math.max(r.width, 280), 340)
+    // The longest month: six rows of square days, plus the month bar, day names and Today button.
+    const height = ((width - 24) / 7) * 6 + 120
+    const fitsBelow = r.bottom + 4 + height <= window.innerHeight
+    const fitsAbove = r.top - 4 - height >= 0
+    // Opens upwards when the bottom of the screen would cut the calendar off.
+    setPos(!fitsBelow && fitsAbove
+      ? { bottom: window.innerHeight - r.top + 4, left: r.left, width }
+      : { top: r.bottom + 4, left: r.left, width })
   }
 
   // Compute position synchronously before the calendar paints
@@ -138,7 +146,7 @@ export default function CustomDatePicker({
   const calendar = (
     <div
       ref={dropRef}
-      style={{ position: 'fixed', top: pos.top, left: pos.left, width: pos.width, zIndex: 99999 }}
+      style={{ position: 'fixed', ...pos, zIndex: 99999 }}
       className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 p-3"
     >
       {/* Month nav */}

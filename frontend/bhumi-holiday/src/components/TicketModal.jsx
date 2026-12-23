@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
-import { ticketAPI } from '../services/api'
+import { useAuth } from '../store/AuthContext'
+import { ticketAPI, isSignInExpired } from '../services/api'
 
 function Toggle({ id, label, checked, onChange }) {
   return (
@@ -22,6 +24,9 @@ function Toggle({ id, label, checked, onChange }) {
 }
 
 export default function TicketModal({ flight, lastSearch, userEmail, userName, onClose }) {
+  const { logout } = useAuth()
+  const navigate   = useNavigate()
+
   const adults   = parseInt(flight.adult)    || 0
   const children = parseInt(flight.child)    || 0
   const infants  = parseInt(flight.infrants) || 0
@@ -93,6 +98,13 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
     return true
   }
 
+  const handleFailure = (err, message) => {
+    if (!isSignInExpired(err)) { toast.error(message); return }
+    toast.error('Please sign in again to get your ticket.')
+    logout()
+    navigate('/login')
+  }
+
   const handleDownload = async () => {
     if (!validate()) return
     setLoadingDownload(true)
@@ -106,8 +118,8 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
       URL.revokeObjectURL(url)
       toast.success('Ticket downloaded successfully!')
       onClose()
-    } catch {
-      toast.error('Failed to download ticket. Please try again.')
+    } catch (err) {
+      handleFailure(err, 'Failed to download ticket. Please try again.')
     } finally {
       setLoadingDownload(false)
     }
@@ -120,8 +132,8 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
       await ticketAPI.emailTicket(buildDto())
       toast.success(`Ticket emailed to ${email.trim()}`)
       onClose()
-    } catch {
-      toast.error('Failed to send email. Please try again.')
+    } catch (err) {
+      handleFailure(err, 'Failed to send email. Please try again.')
     } finally {
       setLoadingEmail(false)
     }

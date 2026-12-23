@@ -5,6 +5,7 @@ import com.test.coupen.auth.SendOtpRequest;
 import com.test.coupen.auth.SignupRequest;
 import com.test.coupen.auth.VerifyOtpRequest;
 import com.test.coupen.service.AuthService;
+import com.test.coupen.service.LoginSessionService;
 import jakarta.validation.Valid;
 import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +21,9 @@ public class AuthController {
 
     @Autowired
     private AuthService authService;
+
+    @Autowired
+    private LoginSessionService loginSessionService;
 
     // ── POST /auth/send-otp ────────────────────────────────────────────────────
     /**
@@ -49,6 +53,7 @@ public class AuthController {
     /**
      * Validates the OTP. On success the frontend may proceed to the signup or
      * login step. The OTP is marked as used so it cannot be replayed.
+     * The returned token is what the ticket endpoints accept as proof of sign-in.
      */
     @PostMapping("/verify-otp")
     public ResponseEntity<Map<String, Object>> verifyOtp(
@@ -57,7 +62,8 @@ public class AuthController {
             authService.verifyOtp(request.getEmail(), request.getOtp());
             return ResponseEntity.ok(Map.of(
                 "success", true,
-                "message", "OTP verified successfully"
+                "message", "OTP verified successfully",
+                "token", loginSessionService.start(request.getEmail())
             ));
         } catch (BadRequestException ex) {
             return ResponseEntity.badRequest().body(Map.of(

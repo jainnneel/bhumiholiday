@@ -6,6 +6,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.test.coupen.entity.TicketEntity;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -32,6 +33,26 @@ class TicketSummaryDtoTest {
     @Test
     void from_missingTime_staysNull() {
         assertNull(TicketSummaryDto.from(ticket(null)).getTicketGeneratedAt());
+    }
+
+    @Test
+    void from_carriesTheTripDetails() {
+        TicketEntity ticket = ticket(null);
+        ticket.setTravelDate(LocalDate.of(2026, 12, 24));
+        ticket.setDepartureTime("07:40");
+        ticket.setArrivalTime("08:55");
+        ticket.setFromCity("Ahmedabad");
+        ticket.setToCity("Mumbai");
+        ticket.setFlightLabel("Akasa Air (QP-1234)");
+
+        TicketSummaryDto dto = TicketSummaryDto.from(ticket);
+
+        assertEquals(LocalDate.of(2026, 12, 24), dto.getTravelDate());
+        assertEquals("07:40", dto.getDepartureTime());
+        assertEquals("08:55", dto.getArrivalTime());
+        assertEquals("Ahmedabad", dto.getFromCity());
+        assertEquals("Mumbai", dto.getToCity());
+        assertEquals("Akasa Air (QP-1234)", dto.getFlightLabel());
     }
 
     @Test

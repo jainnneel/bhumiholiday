@@ -8,5 +8,5 @@ import java.util.List;
 
 @Repository
 public interface TicketRepository extends JpaRepository<TicketEntity, Long> {
-    List<TicketEntity> findByEmailOrderByTicketGeneratedAtDesc(String email);
+    List<TicketEntity> findByEmailIgnoreCaseOrderByTicketGeneratedAtDesc(String email);
 }

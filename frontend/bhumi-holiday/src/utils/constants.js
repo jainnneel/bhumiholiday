@@ -55,5 +55,12 @@ export const WA_MSG_DOMESTIC = 'Hi Bhumi Holidays, I need help with a domestic f
 /** Default international inquiry text */
 export const WA_MSG_INTERNATIONAL = 'Hi Bhumi Holidays, I want to inquire about *international flights*. Please share available options.'
 
+/** Asks how to pay, or to check account details someone sent */
+export const WA_MSG_PAYMENT = 'Hi Bhumi Holidays, I have a question about a payment.'
+
 /** Default general inquiry */
 export const WA_MSG_GENERAL = 'Hi Bhumi Holidays, I have a query regarding my travel.'
+
+/** Asks the team to look at a coupon code the site did not accept */
+export const waMsgCoupon = (code) =>
+  `Hi Bhumi Holidays, my coupon code *${code.toUpperCase()}* shows as not valid on your website, but I think it should work. Can you please check it?`

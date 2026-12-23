@@ -4,6 +4,7 @@ import com.test.coupen.entity.TicketEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -24,9 +25,18 @@ public class TicketSummaryDto {
      */
     private OffsetDateTime ticketGeneratedAt;
 
+    /** Null on tickets made before trip details were saved, as are the fields below. */
+    private LocalDate travelDate;
+    private String departureTime;
+    private String arrivalTime;
+    private String fromCity;
+    private String toCity;
+    private String flightLabel;
+
     public static TicketSummaryDto from(TicketEntity ticket) {
         return new TicketSummaryDto(ticket.getId(), ticket.getPnr(), ticket.getFlightName(), ticket.getRoute(),
-                storedUtcToOffset(ticket.getTicketGeneratedAt()));
+                storedUtcToOffset(ticket.getTicketGeneratedAt()), ticket.getTravelDate(), ticket.getDepartureTime(),
+                ticket.getArrivalTime(), ticket.getFromCity(), ticket.getToCity(), ticket.getFlightLabel());
     }
 
     /** {@code tickets.ticket_generated_at} has no zone and holds UTC (see TicketController#saveTicket). */

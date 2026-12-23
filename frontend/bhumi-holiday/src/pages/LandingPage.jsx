@@ -18,13 +18,6 @@ const fadeUp = (delay = 0) => ({
   transition:  { delay, duration: 0.55, ease: [0.25, 0.46, 0.45, 0.94] },
 })
 
-const fadeIn = (delay = 0) => ({
-  initial:     { opacity: 0 },
-  whileInView: { opacity: 1 },
-  viewport:    { once: true },
-  transition:  { delay, duration: 0.5 },
-})
-
 // ─── Static data ──────────────────────────────────────────────────────────────
 // Carriers flying today. Vistara (UK) merged into Air India in Nov 2024 and
 // AirAsia India (I5) into Air India Express in Oct 2024, so neither is listed.
@@ -35,14 +28,6 @@ const AIRLINES = [
   { name: 'SpiceJet',         code: 'SG', color: '#E84B0C' },
   { name: 'Akasa Air',        code: 'QP', color: '#F97316' },
   { name: 'Star Air',         code: 'S5', color: '#0B3D91' },
-]
-const AIRLINES_COUNT = AIRLINES.length
-
-const STATS = [
-  { value: '7 days', label: 'A week on WhatsApp', icon: 'fa-headset' },
-  { value: String(AIRLINES_COUNT), label: 'Airlines covered', icon: 'fa-plane' },
-  { value: '5%',    label: 'Off with coupon',  icon: 'fa-tag'     },
-  { value: '< 30s', label: 'To sign up',       icon: 'fa-bolt'    },
 ]
 
 const FEATURES = [
@@ -71,14 +56,6 @@ const FEATURES = [
     ic:    'text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-400',
   },
   {
-    icon:  'fa-shield-alt',
-    title: 'Passwordless Auth',
-    desc:  'Secure OTP-based login. Just your email — nothing to remember or store.',
-    color: 'purple',
-    grad:  'from-purple-50 to-violet-50 dark:from-purple-900/10 dark:to-violet-900/10',
-    ic:    'text-purple-600 bg-purple-100 dark:bg-purple-900/30 dark:text-purple-400',
-  },
-  {
     icon:  'fa-plane',
     title: 'All Major Airlines',
     desc:  'IndiGo, Air India, Air India Express, SpiceJet, Akasa Air and more — in one unified search.',
@@ -87,12 +64,21 @@ const FEATURES = [
     ic:    'text-sky-600 bg-sky-100 dark:bg-sky-900/30 dark:text-sky-400',
   },
   {
-    icon:  'fa-moon',
-    title: 'Dark Mode',
-    desc:  'Beautiful, eye-friendly dark theme that remembers your preference.',
-    color: 'slate',
-    grad:  'from-gray-50 to-slate-50 dark:from-gray-800/40 dark:to-slate-800/40',
-    ic:    'text-gray-700 bg-gray-100 dark:bg-gray-700 dark:text-gray-300',
+    icon:  'fa-users',
+    title: 'Group and Wedding Quotes',
+    desc:  'One quote for the whole party. Tell us the route, dates and number of travellers.',
+    link:  { to: '/group-booking', label: 'Ask for a group quote' },
+    color: 'rose',
+    grad:  'from-rose-50 to-pink-50 dark:from-rose-900/10 dark:to-pink-900/10',
+    ic:    'text-rose-600 bg-rose-100 dark:bg-rose-900/30 dark:text-rose-400',
+  },
+  {
+    icon:  'fa-shield-alt',
+    title: 'Passwordless Auth',
+    desc:  'Secure OTP-based login. Just your email — nothing to remember or store.',
+    color: 'purple',
+    grad:  'from-purple-50 to-violet-50 dark:from-purple-900/10 dark:to-violet-900/10',
+    ic:    'text-purple-600 bg-purple-100 dark:bg-purple-900/30 dark:text-purple-400',
   },
 ]
 
@@ -191,14 +177,15 @@ export default function LandingPage({ darkMode, setDarkMode }) {
 
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 w-full">
 
-          {/* ── Headline group — compact on mobile so search is above fold ── */}
-          <div className="text-center mb-2 sm:mb-8">
-            {/* One short line, so the search stays above the fold. On phones it takes the
-                place of the trust badges below, which are hidden there for the same reason. */}
-            <h1 className="text-white font-black tracking-tight text-base leading-5 pt-2 sm:pt-0
-                           sm:text-3xl sm:leading-9 sm:mb-3">
-              Domestic flight booking in Ahmedabad
+          {/* ── Headline group ── two lines on phones, where the trust badges are hidden to
+              keep the search near the top. */}
+          <div className="text-center mb-4 sm:mb-8 pt-4 sm:pt-6">
+            <h1 className="text-white font-black tracking-tight text-2xl leading-8 sm:text-4xl lg:text-5xl sm:leading-tight [text-wrap:balance]">
+              Search flights. Book with a real person in Ahmedabad.
             </h1>
+            <p className="text-white/85 text-sm sm:text-lg mt-2 sm:mt-3 sm:mb-4 max-w-2xl mx-auto">
+              Compare live domestic fares, then our team books your ticket on WhatsApp.
+            </p>
 
             {/* Trust badges */}
             <motion.div
@@ -263,26 +250,6 @@ export default function LandingPage({ darkMode, setDarkMode }) {
           <svg viewBox="0 0 1440 72" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full hidden dark:block" preserveAspectRatio="none">
             <path d="M0 72H1440V36C1200 72 960 0 720 36C480 72 240 0 0 36V72Z" fill="#030712"/>
           </svg>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════════════════
-          STATS BAR
-      ═══════════════════════════════════════════════════════════════════════ */}
-      <section className="py-10 bg-white dark:bg-gray-950 border-b border-gray-100 dark:border-gray-800/50">
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {STATS.map((s, i) => (
-              <motion.div key={i} {...fadeIn(i * 0.07)}
-                className="text-center">
-                <div className="inline-flex items-center justify-center w-10 h-10 bg-brand-50 dark:bg-brand-900/20 rounded-xl mb-2.5">
-                  <i className={`fas ${s.icon} text-brand-600 dark:text-brand-400 text-sm`} />
-                </div>
-                <p className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">{s.value}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400 font-medium mt-0.5">{s.label}</p>
-              </motion.div>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -459,6 +426,11 @@ export default function LandingPage({ darkMode, setDarkMode }) {
                 </div>
                 <h3 className="font-bold text-gray-900 dark:text-white mb-2 text-base">{f.title}</h3>
                 <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{f.desc}</p>
+                {f.link && (
+                  <Link to={f.link.to} className="inline-block mt-3 text-sm font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+                    {f.link.label} <span aria-hidden="true">→</span>
+                  </Link>
+                )}
               </motion.div>
             ))}
           </div>

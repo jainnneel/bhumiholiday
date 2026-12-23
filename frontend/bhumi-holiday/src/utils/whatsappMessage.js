@@ -1,4 +1,5 @@
 import { BRAND } from './constants'
+import { formatIsoDate, travellersText } from './flightUtils'
 
 /**
  * Extracts flight numbers (e.g. "6E-123 → 6E-456") from the sectorKey.
@@ -84,6 +85,33 @@ PASSENGER DETAILS (${adults} Adult, ${children} Child, ${infants} Infant)
 --------------------------------------
 ${paxLines}
 Note: Fares quoted as of ${formatted}. Please confirm availability.`
+}
+
+/** Asks for a quote on a trip the live search does not cover. */
+export function buildInternationalMessage({ from, to, date, adults, children }) {
+  return `Hi Bhumi Holidays, please share *international flight* options for this trip:
+
+From: ${from}
+To: ${to}
+Date: ${formatIsoDate(date)}
+Travellers: ${travellersText(adults, children)}`
+}
+
+/** Asks for one quote for a whole group. returnDate and notes may be empty. */
+export function buildGroupMessage({ occasion, from, to, departDate, returnDate, travellers, name, mobile, notes }) {
+  return [
+    'Hi Bhumi Holidays, please send a *group flight quote*:',
+    '',
+    `Occasion: ${occasion}`,
+    `From: ${from}`,
+    `To: ${to}`,
+    `Departure: ${formatIsoDate(departDate)}`,
+    `Return: ${returnDate ? formatIsoDate(returnDate) : 'One way'}`,
+    `Travellers: ${travellers}`,
+    `Name: ${name}`,
+    `Mobile: ${mobile}`,
+    ...(notes ? [`Notes: ${notes}`] : []),
+  ].join('\n')
 }
 
 export function openWhatsApp(message) {

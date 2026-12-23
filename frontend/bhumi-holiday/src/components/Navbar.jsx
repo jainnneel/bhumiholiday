@@ -50,7 +50,7 @@ export default function Navbar({ darkMode, setDarkMode }) {
                   <i className="fas fa-search mr-1.5 text-xs" />Search Flights
                 </Link>
                 <Link to="/dashboard" className={`${linkBase} ${isActive('/dashboard') ? linkActive : linkIdle}`}>
-                  <i className="fas fa-th-large mr-1.5 text-xs" />Dashboard
+                  <i className="fas fa-suitcase-rolling mr-1.5 text-xs" />My Trips
                 </Link>
               </>
             ) : (
@@ -59,8 +59,9 @@ export default function Navbar({ darkMode, setDarkMode }) {
                 <a href="/#how-it-works" className={`${linkBase} ${linkIdle}`}>How It Works</a>
               </>
             )}
-            <Link to="/contact" className={`${linkBase} ${isActive('/contact') ? linkActive : linkIdle}`}>
-              <i className="fas fa-headset mr-1.5 text-xs" />Contact Us
+            {/* Contact is the pill on the right. */}
+            <Link to="/group-booking" className={`${linkBase} ${isActive('/group-booking') ? linkActive : linkIdle}`}>
+              Group Bookings
             </Link>
           </div>
 
@@ -138,7 +139,7 @@ export default function Navbar({ darkMode, setDarkMode }) {
                       <div className="py-1">
                         <Link to="/dashboard" onClick={() => setDropOpen(false)}
                           className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
-                          <i className="fas fa-th-large w-4 text-brand-500" />Dashboard
+                          <i className="fas fa-suitcase-rolling w-4 text-brand-500" />My Trips
                         </Link>
                         <Link to="/search" onClick={() => setDropOpen(false)}
                           className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
@@ -220,8 +221,9 @@ export default function Navbar({ darkMode, setDarkMode }) {
                     </div>
                   </div>
                   {[
-                    { to: '/dashboard', icon: 'fa-th-large',    label: 'Dashboard'    },
+                    { to: '/dashboard', icon: 'fa-suitcase-rolling', label: 'My Trips' },
                     { to: '/search',    icon: 'fa-search',       label: 'Search Flights'},
+                    { to: '/group-booking', icon: 'fa-users',    label: 'Group Bookings' },
                     { to: '/contact',   icon: 'fa-headset',      label: 'Contact Us'   },
                   ].map(({ to, icon, label }) => (
                     <Link key={to} to={to} onClick={() => setMenuOpen(false)}
@@ -243,6 +245,10 @@ export default function Navbar({ darkMode, setDarkMode }) {
                   <Link to="/search" onClick={() => setMenuOpen(false)}
                     className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">
                     <i className="fas fa-search text-brand-500" />Search Flights
+                  </Link>
+                  <Link to="/group-booking" onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">
+                    <i className="fas fa-users text-brand-500" />Group Bookings
                   </Link>
                   <Link to="/contact" onClick={() => setMenuOpen(false)}
                     className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">

@@ -11,9 +11,17 @@ const http = axios.create({
   headers: { 'Content-Type': 'application/json' },
 })
 
+/** Sign-in token from /auth/verify-otp. The ticket endpoints refuse requests without it. */
+export const TOKEN_KEY = 'bh_token'
+
+/** True when the backend no longer accepts this sign-in: it expired, or is older than the token. */
+export const isSignInExpired = (err) => err?.response?.status === 401
+
 // Inject X-User-Email header for authenticated endpoints
 http.interceptors.request.use((config) => {
   try {
+    const token = localStorage.getItem(TOKEN_KEY)
+    if (token) config.headers.Authorization = `Bearer ${token}`
     const raw = localStorage.getItem('bh_session')
     if (raw) {
       const user = JSON.parse(raw)
@@ -25,7 +33,7 @@ http.interceptors.request.use((config) => {
 
 // ─── Auth API ────────────────────────────────────────────────────────────────
 // Backend: POST /auth/send-otp   → { success, message, otp? }
-//          POST /auth/verify-otp → { success, message }
+//          POST /auth/verify-otp → { success, message, token }
 //          POST /auth/signup     → AuthResponse { success, userId, firstName,
 //                                                 lastName, email, phone,
 //                                                 company, coupon }
@@ -63,6 +71,7 @@ export const userAPI = {
 // ─── Coupon API ───────────────────────────────────────────────────────────────
 // Backend: POST /coupen → CoupenEntity
 //          GET  /coupen → List<CoupenEntity>
+//          GET  /coupen/validate?code=... → { valid }
 export const couponAPI = {
   /**
    * Create a new coupon.
@@ -71,6 +80,10 @@ export const couponAPI = {
   create: (dto) => http.post('/coupen', dto),
 
   getAll: () => http.get('/coupen'),
+
+  /** Whether a typed code can be used. Short timeout: someone is waiting on the form. */
+  validate: (code) =>
+    http.get('/coupen/validate', { params: { code }, timeout: 10000 }),
 }
 
 // ─── Flight API ───────────────────────────────────────────────────────────────
@@ -87,7 +100,7 @@ export const flightAPI = {
    * @param {string|null} coupon
    */
   search: (from, to, date, adults, children, infants, coupon) => {
-    const cp = coupon && coupon.trim() ? coupon.trim() : 'null'
+    const cp = coupon && coupon.trim() ? encodeURIComponent(coupon.trim()) : 'null'
     return http.get(
       `/find/${encodeURIComponent(from)}/${encodeURIComponent(to)}`
         + `/${date}/${adults}/${children}/${infants}/${cp}`
@@ -101,8 +114,9 @@ export const flightAPI = {
 // ─── Ticket API ───────────────────────────────────────────────────────────────
 // Backend: POST /api/ticket/email    → { message }
 //          POST /api/ticket/download → PDF blob
-//          GET  /api/ticket/user?email=... → List<TicketSummaryDto>
+//          GET  /api/ticket/user           → List<TicketSummaryDto> of the signed-in customer
 //          GET  /api/ticket/{id}/pdf       → PDF blob
+//          All four answer 401 without a valid sign-in token.
 export const ticketAPI = {
   emailTicket: (dto) =>
     http.post('/api/ticket/email', dto),

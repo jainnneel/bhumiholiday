@@ -89,6 +89,18 @@ export const PAGES = {
     description: 'Bhumi Holidays is a travel agency in Navrangpura, Ahmedabad. See our office address and hours, what we book, and how to check you are paying the right account.',
     jsonLd: jsonLd(AGENCY, breadcrumb('About Bhumi Holidays', '/about')),
   },
+  payment: {
+    path: '/how-payment-works',
+    title: 'How Payment Works',
+    description: 'How to pay Bhumi Holidays for a flight: when to pay, which accounts are ours, what you get after paying, and how to check your ticket on the airline website.',
+    jsonLd: jsonLd(breadcrumb('How payment works', '/how-payment-works')),
+  },
+  group: {
+    path: '/group-booking',
+    title: 'Group and Wedding Flight Quotes',
+    description: 'Flying with ten or more people for a wedding, family trip or company event? Send the route, dates and number of travellers and get a group quote on WhatsApp.',
+    jsonLd: jsonLd(breadcrumb('Group and wedding flights', '/group-booking')),
+  },
   privacy: {
     path: '/privacy',
     title: 'Privacy Policy',
@@ -116,7 +128,7 @@ export const routeMeta = (route) => ({
 
 /** Every page that gets its own static HTML and belongs in the sitemap. */
 export const PUBLIC_PAGES = [
-  PAGES.home, PAGES.search, PAGES.signup, PAGES.contact, PAGES.about,
+  PAGES.home, PAGES.search, PAGES.signup, PAGES.contact, PAGES.about, PAGES.payment, PAGES.group,
   ...FLIGHT_ROUTES.map(routeMeta),
   PAGES.privacy, PAGES.terms,
 ]

@@ -14,13 +14,14 @@
  */
 
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
-import { useAuth } from '../store/AuthContext'
 import { flightAPI } from '../services/api'
 import { localIsoDate, isoDateInDays, isValidIsoDate, validateSearch } from '../utils/flightUtils'
 import useHydrated from '../utils/useHydrated'
+import useCouponEntry from '../utils/useCouponEntry'
+import CouponField from './CouponField'
 import CustomDatePicker from './CustomDatePicker'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -176,6 +177,9 @@ function Stepper({ label, sublabel, value, onChange, min = 0, max = 9 }) {
   )
 }
 
+/** Travellers at which the form also offers a group quote. */
+const GROUP_HINT_FROM = 7
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Main widget
 // ─────────────────────────────────────────────────────────────────────────────
@@ -186,8 +190,8 @@ export default function FlightSearchWidget({
   initial   = {},
   loading   = false,
 }) {
-  const { user, coupon, couponApplied, setCouponApplied } = useAuth()
   const navigate = useNavigate()
+  const couponEntry = useCouponEntry()
 
   // Local dates, not toISOString() (UTC): see localIsoDate. Empty in the static HTML,
   // which would otherwise show the day after the last deploy.
@@ -204,59 +208,29 @@ export default function FlightSearchWidget({
   const date = pickedDate ?? tomorrow
   const [adults,     setAdults]     = useState(initial.adults   || 1)
   const [children,   setChildren]   = useState(initial.children || 0)
-  const [couponCode, setCouponCode] = useState('')
-  const [couponMode, setCouponMode] = useState('idle') // 'idle' | 'editing'
-  const couponInputRef = useRef(null)
-
-  const contextCode = coupon ? (coupon.coupenCode || coupon.code || '') : ''
-
-  // Sync from auth context
-  useEffect(() => {
-    if (coupon && couponApplied && contextCode) {
-      setCouponCode(contextCode)
-      setCouponMode('idle')
-    } else if (!coupon) {
-      setCouponCode('')
-      setCouponMode('idle')
-    }
-  }, [coupon, couponApplied])
-
-  useEffect(() => {
-    if (couponMode === 'editing') couponInputRef.current?.focus()
-  }, [couponMode])
 
   const handleSwap = () => { setFrom(to); setTo(from) }
 
-  const handleRemoveCoupon = () => {
-    setCouponApplied(false); setCouponCode(''); setCouponMode('idle')
-  }
-
-  const handleApplyCoupon = () => {
-    if (couponCode.trim()) { setCouponApplied(true); setCouponMode('idle') }
-  }
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     const problem = validateSearch({ from: from.trim(), to: to.trim(), date })
     if (problem) {
       toast.error(problem, { id: 'search-validation' })
       return
     }
-    const effectiveCoupon = couponApplied && couponCode.trim() ? couponCode.trim() : null
+    const { ready, code } = await couponEntry.resolve()
+    if (!ready) return
     if (navigates) {
       const q = new URLSearchParams({
         from, to, date,
         adults: String(adults), children: String(children),
-        ...(effectiveCoupon ? { coupon: effectiveCoupon } : {}),
+        ...(code ? { coupon: code } : {}),
       })
       navigate(`/search?${q.toString()}`)
     } else if (onSearch) {
-      onSearch({ from, to, date, adults, children, coupon: effectiveCoupon })
+      onSearch({ from, to, date, adults, children, coupon: code })
     }
   }
-
-  const isApplied  = couponApplied && !!couponCode && couponMode === 'idle'
-  const hasContext = !!contextCode
 
   // ── Compact sticky bar ───────────────────────────────────────────────────
   if (compact) {
@@ -377,121 +351,15 @@ export default function FlightSearchWidget({
         />
       </div>
 
-      {/* ── Coupon section ── */}
-      <div>
-        {isApplied ? (
-          /* ─ Applied pill ─ */
-          <motion.div
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1,  y:  0 }}
-            className="flex items-center bg-emerald-50 dark:bg-emerald-900/20
-                       border border-emerald-200 dark:border-emerald-700/60
-                       rounded-xl px-3.5 py-2.5 gap-2 min-w-0"
-          >
-            {/* Tick */}
-            <div className="w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0">
-              <i className="fas fa-check text-white text-[9px]" />
-            </div>
+      {adults + children >= GROUP_HINT_FROM && (
+        <p className="text-sm text-gray-600 dark:text-gray-300">
+          <i className="fas fa-users text-brand-500 text-xs mr-1.5" />
+          Travelling as a group or for a wedding?{' '}
+          <Link to="/group-booking" className="font-semibold text-brand-600 dark:text-brand-400 underline">Get one quote for everyone</Link>
+        </p>
+      )}
 
-            {/* Text — flex-1 + min-w-0 prevents overflow */}
-            <div className="flex items-center gap-1.5 flex-1 min-w-0">
-              <span className="text-sm font-semibold text-emerald-800 dark:text-emerald-200 flex-shrink-0">Coupon</span>
-              <span className="font-mono text-xs font-bold bg-emerald-200/70 dark:bg-emerald-900/50
-                               text-emerald-900 dark:text-emerald-300 px-2 py-0.5 rounded-md
-                               tracking-wide truncate max-w-[120px]">
-                {couponCode.toUpperCase()}
-              </span>
-              <span className="text-xs text-emerald-600 dark:text-emerald-400 flex-shrink-0 hidden sm:inline">applied</span>
-            </div>
-
-            {/* Actions — always on same line, never wrap */}
-            <div className="flex items-center gap-0.5 flex-shrink-0">
-              <button
-                type="button"
-                onClick={() => { setCouponMode('editing'); setCouponApplied(false) }}
-                className="text-xs text-emerald-700 dark:text-emerald-400 hover:text-emerald-900
-                           font-semibold px-2.5 py-1.5 rounded-lg hover:bg-emerald-200/50
-                           transition-all whitespace-nowrap"
-              >
-                Change
-              </button>
-              <button
-                type="button"
-                onClick={handleRemoveCoupon}
-                className="text-xs text-red-500 hover:text-red-700 font-semibold
-                           px-2.5 py-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20
-                           transition-all whitespace-nowrap"
-              >
-                Remove
-              </button>
-            </div>
-          </motion.div>
-
-        ) : couponMode === 'editing' ? (
-          /* ─ Input row ─ */
-          <motion.div
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1,  y:  0 }}
-            className="flex items-center gap-2"
-          >
-            <div className="relative flex-1">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-400 pointer-events-none">
-                <i className="fas fa-tag text-sm" />
-              </span>
-              <input
-                ref={couponInputRef}
-                type="text"
-                value={couponCode}
-                onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleApplyCoupon() } }}
-                placeholder="Coupon code"
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-brand-300 dark:border-brand-600
-                           bg-white dark:bg-gray-700 text-sm font-mono font-semibold tracking-wider
-                           text-gray-900 dark:text-white placeholder:font-sans placeholder:tracking-normal placeholder:text-gray-400
-                           focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10
-                           transition-all uppercase"
-              />
-            </div>
-            <button type="button" onClick={handleApplyCoupon}
-              className="flex-shrink-0 px-4 py-3 bg-brand-600 hover:bg-brand-700
-                         text-white text-sm font-bold rounded-xl transition-all
-                         hover:shadow-lg hover:shadow-brand-500/25 active:scale-95">
-              Apply
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setCouponMode('idle')
-                setCouponCode(contextCode)
-                if (contextCode) setCouponApplied(true)
-              }}
-              aria-label="Cancel coupon entry"
-              className="flex-shrink-0 w-10 h-10 flex items-center justify-center
-                         text-gray-400 hover:text-gray-600 hover:bg-gray-100
-                         dark:hover:bg-gray-700 rounded-xl transition-all"
-            >
-              <i className="fas fa-times" />
-            </button>
-          </motion.div>
-
-        ) : (
-          /* ─ Idle link ─ */
-          <button
-            type="button"
-            onClick={() => setCouponMode('editing')}
-            className="flex items-center gap-2 text-sm font-semibold text-brand-600 dark:text-brand-400
-                       hover:text-brand-700 dark:hover:text-brand-300 transition-colors group"
-          >
-            <div className="w-6 h-6 bg-brand-50 dark:bg-brand-900/30 rounded-lg flex items-center justify-center
-                            group-hover:bg-brand-100 dark:group-hover:bg-brand-900/50 transition-colors flex-shrink-0">
-              <i className="fas fa-tag text-brand-500 text-xs" />
-            </div>
-            {hasContext && !couponApplied
-              ? <span>Apply coupon <span className="font-mono text-xs bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded">{contextCode.toUpperCase()}</span></span>
-              : <span>Have a coupon code?</span>}
-          </button>
-        )}
-      </div>
+      <CouponField entry={couponEntry} />
 
       {/* ── Search CTA — full width on all screen sizes ── */}
       <div className="pt-1">

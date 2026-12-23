@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
-import { authAPI, userAPI, couponAPI } from '../services/api'
+import { authAPI, userAPI, couponAPI, TOKEN_KEY } from '../services/api'
 
 const AuthContext = createContext(null)
 
@@ -13,8 +13,29 @@ const COUPON_KEY  = 'bh_coupon'
 export function AuthProvider({ children, prerendered = false }) {
   const [user,          setUser]          = useState(null)   // user profile object
   const [coupon,        setCoupon]        = useState(null)   // coupon object
-  const [couponApplied, setCouponApplied] = useState(true)   // whether coupon is active
+  const [couponApplied, setOwnApplied]    = useState(true)   // whether that coupon is active
+  const [typedCode,     setTypedCode]     = useState('')     // another accepted code, used instead of it
   const [loading,       setLoading]       = useState(!prerendered)   // initial hydration
+
+  // ── Coupon in use ────────────────────────────────────────────────────────────
+  // Every search form and the coupon card read activeCode, so they always agree.
+  const ownCode    = coupon?.coupenCode || coupon?.code || ''
+  const activeCode = typedCode || (couponApplied ? ownCode : '')
+
+  /** Turns the visitor's own coupon on or off. On replaces a typed code. */
+  const setCouponApplied = useCallback((on) => {
+    setOwnApplied(on)
+    if (on) setTypedCode('')
+  }, [])
+
+  /** Uses a code the backend has accepted, whether it is the visitor's own or another. */
+  const applyCode = useCallback((code) => {
+    const isOwn = code.toLowerCase() === ownCode.toLowerCase()
+    setOwnApplied(isOwn)
+    setTypedCode(isOwn ? '' : code)
+  }, [ownCode])
+
+  const removeCode = useCallback(() => { setOwnApplied(false); setTypedCode('') }, [])
 
   // ── Hydrate from localStorage ────────────────────────────────────────────────
   useEffect(() => {
@@ -72,7 +93,9 @@ export function AuthProvider({ children, prerendered = false }) {
   // ── verifyOtp ────────────────────────────────────────────────────────────────
   const verifyOtp = useCallback(async (email, otp) => {
     try {
-      await authAPI.verifyOtp(email, otp)
+      const res = await authAPI.verifyOtp(email, otp)
+      if (res.data?.token) localStorage.setItem(TOKEN_KEY, res.data.token)
+      else                 localStorage.removeItem(TOKEN_KEY)
       return { ok: true }
     } catch (err) {
       // Dev fallback: compare against sessionStorage mock
@@ -207,6 +230,7 @@ export function AuthProvider({ children, prerendered = false }) {
     setCouponApplied(true)
     localStorage.removeItem(SESSION_KEY)
     localStorage.removeItem(COUPON_KEY)
+    localStorage.removeItem(TOKEN_KEY)
   }, [])
 
   // ── generateCoupon (explicit — used when backend is available post-login) ───
@@ -253,7 +277,8 @@ export function AuthProvider({ children, prerendered = false }) {
 
   const value = {
     user, coupon, couponApplied, loading,
-    setCouponApplied,
+    ownCode, activeCode,
+    setCouponApplied, applyCode, removeCode,
     sendOtp, verifyOtp, signup, login, logout, generateCoupon,
   }
 

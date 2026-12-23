@@ -66,6 +66,16 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://www.bhumiholidays.in/how-payment-works</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.bhumiholidays.in/group-booking</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.bhumiholidays.in/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>

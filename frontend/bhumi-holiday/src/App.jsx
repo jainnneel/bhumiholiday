@@ -12,6 +12,8 @@ import FlightSearch   from './pages/FlightSearch'
 import CouponSuccess  from './pages/CouponSuccess'
 import ContactPage      from './pages/ContactPage'
 import AboutPage        from './pages/AboutPage'
+import PaymentPage      from './pages/PaymentPage'
+import GroupQuotePage   from './pages/GroupQuotePage'
 import RoutePage        from './pages/RoutePage'
 import PrivacyPage      from './pages/PrivacyPage'
 import TermsPage        from './pages/TermsPage'
@@ -109,6 +111,14 @@ export default function App({ prerendered = false }) {
 
           <Route path="/about" element={
             <AboutPage darkMode={darkMode} setDarkMode={setDarkMode} />
+          } />
+
+          <Route path="/how-payment-works" element={
+            <PaymentPage darkMode={darkMode} setDarkMode={setDarkMode} />
+          } />
+
+          <Route path="/group-booking" element={
+            <GroupQuotePage darkMode={darkMode} setDarkMode={setDarkMode} />
           } />
 
           <Route path="/flights/:slug" element={
