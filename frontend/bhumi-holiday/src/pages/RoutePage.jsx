@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import PageHeader from '../components/PageHeader'
 import FlightSearchWidget from '../components/FlightSearchWidget'
 import NotFound from './NotFound'
 import usePageMeta from '../utils/usePageMeta'
@@ -16,6 +17,31 @@ const h2Cls   = 'text-xl sm:text-2xl font-black text-gray-900 dark:text-white mb
 /** "IndiGo, Air India and Akasa Air" */
 const joinNames = (names) =>
   names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+
+function NonStopTable({ rows }) {
+  return (
+    <div className={`${cardCls} overflow-hidden`}>
+      <table className="w-full text-sm text-left">
+        <thead className="bg-gray-50 dark:bg-gray-700/40 text-xs text-gray-500 dark:text-gray-400">
+          <tr>
+            <th scope="col" className="px-4 py-3 font-semibold">Airline</th>
+            <th scope="col" className="px-4 py-3 font-semibold">Lands at</th>
+            <th scope="col" className="px-4 py-3 font-semibold">Departure times</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((n) => (
+            <tr key={n.airline + n.to} className="border-t border-gray-100 dark:border-gray-700 align-top">
+              <th scope="row" className="px-4 py-3 font-semibold text-gray-900 dark:text-white">{n.airline}</th>
+              <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{n.to}</td>
+              <td className="px-4 py-3 text-gray-600 dark:text-gray-300 tabular-nums">{n.times.join(', ')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
 
 /** /flights/<slug>: one page per entry in flightRoutes.js. */
 export default function RoutePage(props) {
@@ -43,17 +69,7 @@ function RouteDetails({ route, darkMode, setDarkMode }) {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
       <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
 
-      <header className="bg-hero pt-20 pb-16">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 text-center">
-          <nav aria-label="Breadcrumb" className="text-xs text-white/70 mb-3">
-            <Link to="/" className="hover:text-white underline-offset-2 hover:underline">Home</Link>
-            <span className="mx-2" aria-hidden="true">/</span>
-            <span aria-current="page">{routeName(route)}</span>
-          </nav>
-          <h1 className="text-3xl sm:text-4xl font-black text-white mb-3">{routeName(route)}</h1>
-          <p className="text-white/80 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">{route.intro}</p>
-        </div>
-      </header>
+      <PageHeader title={routeName(route)} intro={route.intro} />
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 space-y-10">
         <section aria-label="Search live fares" className={`${cardCls} shadow-xl p-4 sm:p-6 md:p-8`}>
@@ -74,26 +90,13 @@ function RouteDetails({ route, darkMode, setDarkMode }) {
 
         <section>
           <h2 className={h2Cls}>Non-stop departures from {ORIGIN.city}</h2>
-          <div className={`${cardCls} overflow-hidden`}>
-            <table className="w-full text-sm text-left">
-              <thead className="bg-gray-50 dark:bg-gray-700/40 text-xs text-gray-500 dark:text-gray-400">
-                <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">Airline</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Lands at</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Departure times</th>
-                </tr>
-              </thead>
-              <tbody>
-                {route.nonStops.map((n) => (
-                  <tr key={n.airline + n.to} className="border-t border-gray-100 dark:border-gray-700 align-top">
-                    <th scope="row" className="px-4 py-3 font-semibold text-gray-900 dark:text-white">{n.airline}</th>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{n.to}</td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300 tabular-nums">{n.times.join(', ')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <NonStopTable rows={route.nonStops} />
+          {route.returnNonStops && (
+            <>
+              <h3 className="font-bold text-gray-900 dark:text-white mt-6 mb-3">Coming back from {route.city}</h3>
+              <NonStopTable rows={route.returnNonStops} />
+            </>
+          )}
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
             From our flight search on {SAMPLE_CHECKED_ON}, for travel on {SAMPLE_TRAVEL_DAY}. Airlines change
             timings often, so use the search above for your own date.

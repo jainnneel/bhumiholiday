@@ -3,7 +3,8 @@
  *
  * `nonStops` is what our own flight search returned for SAMPLE_TRAVEL_DAY. It is a
  * sample, not a timetable: the page says so and points at the live search. When you
- * refresh it, update both dates below as well.
+ * refresh it, update both dates below as well. `returnNonStops` (optional) is the
+ * same for the way back.
  *
  * Adding a route: add an entry here and its URL to public/sitemap.xml (the build
  * stops if the two do not match). `airport` must be the exact label the airport
@@ -220,21 +221,35 @@ export const FLIGHT_ROUTES = [
       { airline: 'IndiGo',    to: 'CCU', times: ['06:30', '18:30'] },
       { airline: 'Akasa Air', to: 'CCU', times: ['04:45'] },
     ],
+    returnNonStops: [
+      { airline: 'IndiGo',    to: 'AMD', times: ['15:05', '21:30'] },
+      { airline: 'Akasa Air', to: 'AMD', times: ['07:55'] },
+    ],
     details: [
       {
         icon: 'fa-subway',
         title: 'Metro from the airport',
-        text: 'Kolkata airport has its own metro station, Jai Hind, on the Yellow Line. Take it to Noapara and change to the Blue Line for central Kolkata.',
+        text: 'Kolkata airport has its own metro station, Jai Hind, on the Yellow Line. Take it to Noapara and change to the Blue Line for central Kolkata. For Howrah station, change again at Esplanade to the Green Line. If you land on the evening flight, check the time of the last train first.',
       },
       {
         icon: 'fa-exchange-alt',
         title: 'One-stop options',
-        text: 'Most connecting flights change at Delhi, and some at Mumbai. They are useful when you need to leave in the middle of the day, when we found no non-stop.',
+        text: 'Most connecting flights change at Delhi, and some at Mumbai. They are useful in the middle of the day, when we found no non-stop. The quickest midday one took 5 hr 25 min: Air India at 11:25 through Mumbai. Many others take more than 10 hours, so compare the total time as well as the fare.',
       },
       {
-        icon: 'fa-lightbulb',
-        title: 'Good to know',
-        text: 'Both morning flights land before 9:30 am. The evening flight lands at about 9 pm.',
+        icon: 'fa-calendar-day',
+        title: 'There and back in a day',
+        text: 'It can be done. IndiGo\'s 06:30 lands at 8:55 am, and its last flight back leaves at 9:30 pm. That gives you about 12 hours in Kolkata. You are home just after midnight.',
+      },
+      {
+        icon: 'fa-wind',
+        title: 'The flight home is longer',
+        text: 'Allow about 3 hours to come back, against 2 hr 15 min to 2 hr 30 min going. The plane usually flies into the wind on the way to Ahmedabad.',
+      },
+      {
+        icon: 'fa-smog',
+        title: 'Winter fog',
+        text: 'Thick fog can delay early flights at Kolkata in December and January. If you have a fixed appointment, fly the evening before or leave a few hours spare.',
       },
     ],
   },
@@ -250,21 +265,39 @@ export const FLIGHT_ROUTES = [
     nonStops: [
       { airline: 'IndiGo', to: 'MAA', times: ['09:00', '23:50'] },
     ],
+    returnNonStops: [
+      { airline: 'IndiGo', to: 'AMD', times: ['05:55', '20:45'] },
+    ],
     details: [
       {
         icon: 'fa-subway',
         title: 'Metro from the airport',
-        text: 'Chennai Metro starts at the airport. The Blue Line goes to Chennai Central, where you can change for Egmore and Anna Nagar.',
+        text: 'Chennai Metro starts at the airport. The Blue Line goes to Chennai Central, where you can change for Egmore and Anna Nagar. Tirusulam suburban railway station is also close to the airport, with trains towards Tambaram and Chennai Beach.',
       },
       {
         icon: 'fa-exchange-alt',
         title: 'Where to change planes',
-        text: 'Mumbai has the most connections to Chennai, followed by Bengaluru and Hyderabad. A stop of about two hours is comfortable. Much shorter ones are risky if the first flight is late.',
+        text: 'Mumbai has the most connections to Chennai, followed by Bengaluru and Hyderabad. The quickest we found took 4 hr 15 min, on IndiGo at 16:05 through Bengaluru. A stop of about two hours is comfortable. Much shorter ones are risky if the first flight is late.',
       },
       {
         icon: 'fa-moon',
         title: 'The late flight',
         text: 'The 11:50 pm departure lands at about 2:15 am, when the metro is closed. Book a cab or a hotel near the airport in advance.',
+      },
+      {
+        icon: 'fa-calendar-day',
+        title: 'There and back in a day',
+        text: 'Take the 09:00 and you land at 11:25 am. The last non-stop back leaves at 8:45 pm and reaches Ahmedabad at 11:10 pm. That leaves about nine hours between flights, enough for a meeting but not for much sightseeing.',
+      },
+      {
+        icon: 'fa-building',
+        title: 'Two domestic terminals',
+        text: 'Domestic flights at Chennai use Terminal 1 or Terminal 4. For the flight home, read the terminal on your ticket before you set off.',
+      },
+      {
+        icon: 'fa-cloud-showers-heavy',
+        title: 'Rain comes late in the year',
+        text: 'Chennai gets most of its rain from October to December, after the monsoon has left Ahmedabad. Carry an umbrella then, and expect some delays on very wet days.',
       },
     ],
   },

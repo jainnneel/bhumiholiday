@@ -192,37 +192,25 @@ export default function LandingPage({ darkMode, setDarkMode }) {
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 w-full">
 
           {/* ── Headline group — compact on mobile so search is above fold ── */}
-          <div className="text-center mb-5 sm:mb-8">
-            {/* Badge — hidden on xs to save height */}
-            <motion.div
-              initial={{ opacity: 0, y: -12 }}
-              animate={{ opacity: 1,  y:   0 }}
-              className="hidden sm:inline-flex items-center gap-2 bg-white/12 backdrop-blur-sm
-                         border border-white/20 text-white text-xs font-semibold
-                         rounded-full px-4 py-1.5 mb-5 tracking-wide"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              Trust to Satisfaction
-            </motion.div>
-
-            {/* The visible headline was removed to keep the search above the fold.
-                The page still needs an h1 for search engines and screen readers, so
-                it is visually hidden; the empty h1/p it replaces left a blank gap. */}
-            <h1 className="sr-only">
-              Domestic flight booking in Ahmedabad – compare fares and save up to 5% with Bhumi Holidays
+          <div className="text-center mb-2 sm:mb-8">
+            {/* One short line, so the search stays above the fold. On phones it takes the
+                place of the trust badges below, which are hidden there for the same reason. */}
+            <h1 className="text-white font-black tracking-tight text-base leading-5 pt-2 sm:pt-0
+                           sm:text-3xl sm:leading-9 sm:mb-3">
+              Domestic flight booking in Ahmedabad
             </h1>
 
-            {/* Trust badges — single row on mobile, horizontal on sm+ */}
+            {/* Trust badges */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.28 }}
-              className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-white/60 text-xs sm:text-sm"
+              className="hidden sm:flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-white/60 text-sm"
             >
               <span className="flex items-center gap-1.5">
                 <i className="fas fa-check-circle text-emerald-400 text-xs" />No account needed
               </span>
-              <span className="hidden sm:flex items-center gap-1.5">
+              <span className="flex items-center gap-1.5">
                 <i className="fas fa-gift text-amber-400 text-xs" />Free coupon on signup
               </span>
               <span className="flex items-center gap-1.5">

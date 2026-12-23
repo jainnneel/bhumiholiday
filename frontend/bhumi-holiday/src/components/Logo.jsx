@@ -1,7 +1,8 @@
 /**
  * BrandLogo — premium logo component for Bhumi Holidays.
  *
- * Uses /logo.jpeg from the public folder (transparent background).
+ * Uses /logo-small.png from the public folder: /logo.jpeg shrunk to 192 px tall, which
+ * is sharp at every size below. The full-size file is still used in ticket PDFs.
  * Falls back to a clean "BH" SVG monogram if the image fails.
  *
  * Props:
@@ -14,7 +15,7 @@
 import { useState } from 'react'
 
 // Public-folder URL — Vite serves /public at the root, no hashing
-const PUBLIC_LOGO = '/logo.jpeg'
+const PUBLIC_LOGO = '/logo-small.png'
 
 const SIZE = {
   sm: { img: 'w-9 h-9',   text: 'text-sm',   gap: 'gap-2'   },
@@ -59,8 +60,8 @@ export default function BrandLogo({
         <img
           src={PUBLIC_LOGO}
           alt="Bhumi Holidays"
-          width="1298"
-          height="1399"
+          width="178"
+          height="192"
           onError={() => setImgError(true)}
           className={`
             ${s.img} flex-shrink-0 object-contain

@@ -377,7 +377,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                     }
                   </button>
                   <p className="text-center text-[11px] text-gray-400 -mt-1">
-                    Your message opens in WhatsApp — no data stored on our servers.
+                    Your message opens in WhatsApp.
                   </p>
                 </form>
               </>
@@ -453,10 +453,10 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                 <i className="fab fa-whatsapp text-4xl opacity-90" />
                 <div>
                   <p className="font-bold text-lg leading-tight">Book via WhatsApp</p>
-                  <p className="text-white/75 text-xs">Instant confirmation · Best price</p>
+                  <p className="text-white/75 text-xs">Confirmed after payment · Best price</p>
                 </div>
               </div>
-              <p className="text-sm text-white/80 mb-4">Share your route and dates — we find the cheapest fare and confirm instantly.</p>
+              <p className="text-sm text-white/80 mb-4">Share your route and dates — we find the cheapest fare and confirm your booking once we have verified your payment.</p>
               <a
                 href={waLink(WA_MSG_GENERAL)}
                 target="_blank" rel="noopener noreferrer"
@@ -477,6 +477,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
             <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-2">Our Bank Details</h2>
             <p className="text-gray-500 dark:text-gray-400 text-sm max-w-xl mx-auto">
               Transfer payment directly to our account. Tap the copy icon to copy any detail instantly.
+              New to us? <Link to="/about" className="font-semibold text-brand-600 dark:text-brand-400 underline">Read who we are</Link>.
             </p>
           </div>
 

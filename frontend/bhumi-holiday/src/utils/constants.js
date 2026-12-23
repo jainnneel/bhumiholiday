@@ -21,6 +21,11 @@ export const BRAND = {
   // Google showed the listing as "Permanently closed". Once it is marked open again, use
   // https://www.google.com/maps?cid=13628239701206894708
   reviewsUrl:  '',
+  // Each of these shows on the About page once filled in.
+  ownerName:     '',                  // e.g. 'Asha Patel'
+  foundedYear:   '',                  // e.g. '2015'
+  gstNumber:     '',                  // 15 characters
+  registrations: '',                  // e.g. 'IATA 12345678', only if the business holds one
 }
 
 /** Full postal address on one line, with whatever parts are filled in. */

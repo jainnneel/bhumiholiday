@@ -11,6 +11,7 @@ import Dashboard      from './pages/Dashboard'
 import FlightSearch   from './pages/FlightSearch'
 import CouponSuccess  from './pages/CouponSuccess'
 import ContactPage      from './pages/ContactPage'
+import AboutPage        from './pages/AboutPage'
 import RoutePage        from './pages/RoutePage'
 import PrivacyPage      from './pages/PrivacyPage'
 import TermsPage        from './pages/TermsPage'
@@ -104,6 +105,10 @@ export default function App({ prerendered = false }) {
 
           <Route path="/contact" element={
             <ContactPage darkMode={darkMode} setDarkMode={setDarkMode} />
+          } />
+
+          <Route path="/about" element={
+            <AboutPage darkMode={darkMode} setDarkMode={setDarkMode} />
           } />
 
           <Route path="/flights/:slug" element={

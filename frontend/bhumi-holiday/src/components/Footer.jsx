@@ -37,6 +37,7 @@ export default function Footer() {
             <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Quick Links</h4>
             <ul className="text-sm">
               <li><Link to="/"        className="inline-block py-1.5 hover:text-white transition-colors">Home</Link></li>
+              <li><Link to="/about"   className="inline-block py-1.5 hover:text-white transition-colors">About Us</Link></li>
               <li><Link to="/search"  className="inline-block py-1.5 hover:text-white transition-colors">Search Flights</Link></li>
               <li><Link to="/login"   className="inline-block py-1.5 hover:text-white transition-colors">Sign In</Link></li>
               <li><Link to="/signup"  className="inline-block py-1.5 hover:text-white transition-colors">Get Free Coupon</Link></li>

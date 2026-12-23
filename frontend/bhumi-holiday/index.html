@@ -2,7 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/jpeg" href="/logo.jpeg" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- `npm run build` replaces this block in every page with the title, description,
          canonical and structured data from src/utils/pageMeta.js. Edit them there. -->
@@ -10,9 +12,14 @@
     <title>Bhumi Holidays</title>
     <!--/page-head-->
     <meta name="theme-color" content="#1340d8" />
-    <meta property="og:image" content="https://www.bhumiholidays.in/logo.jpeg" />
+    <!-- 1200×630. WhatsApp and Facebook keep old previews for days, so give a new picture a new file name. -->
+    <meta property="og:image" content="https://www.bhumiholidays.in/share-banner.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Bhumi Holidays: domestic flight booking in Ahmedabad" />
     <meta property="og:locale" content="en_IN" />
-    <meta name="twitter:image" content="https://www.bhumiholidays.in/logo.jpeg" />
+    <meta name="twitter:image" content="https://www.bhumiholidays.in/share-banner.jpg" />
     <!-- Before the first paint, so visitors who chose dark mode do not see a white flash. -->
     <script>
       try { if (localStorage.getItem('bh_dark') === 'true') document.documentElement.classList.add('dark') } catch (e) { /* storage blocked */ }

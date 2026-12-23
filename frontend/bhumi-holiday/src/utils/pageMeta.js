@@ -14,16 +14,18 @@ export const fullTitle = ({ title }) => `${title} | ${BRAND.name}`
 
 export const pageUrl = ({ path }) => `${SITE_URL}${path}`
 
-const AGENCY_JSON_LD = {
-  '@context': 'https://schema.org',
+const AGENCY = {
   '@type': 'TravelAgency',
   '@id': `${SITE_URL}/#agency`,
   name: BRAND.name,
   url: `${SITE_URL}/`,
   logo: `${SITE_URL}/logo.jpeg`,
-  image: `${SITE_URL}/logo.jpeg`,
+  image: `${SITE_URL}/share-banner.jpg`,
   telephone: `+${BRAND.waNumber}`,
   email: BRAND.email,
+  ...(BRAND.ownerName   ? { founder: { '@type': 'Person', name: BRAND.ownerName } } : {}),
+  ...(BRAND.foundedYear ? { foundingDate: BRAND.foundedYear } : {}),
+  ...(BRAND.gstNumber   ? { vatID: BRAND.gstNumber } : {}),
   address: {
     '@type': 'PostalAddress',
     ...(BRAND.street ? { streetAddress: BRAND.street } : {}),
@@ -40,8 +42,18 @@ const AGENCY_JSON_LD = {
   })),
 }
 
+/** Tells Google to show "Bhumi Holidays" above results instead of the web address. Homepage only. */
+const WEBSITE = {
+  '@type': 'WebSite',
+  '@id': `${SITE_URL}/#website`,
+  name: BRAND.name,
+  url: `${SITE_URL}/`,
+  publisher: { '@id': AGENCY['@id'] },
+}
+
+const jsonLd = (...items) => ({ '@context': 'https://schema.org', '@graph': items })
+
 const breadcrumb = (name, path) => ({
-  '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
@@ -54,7 +66,7 @@ export const PAGES = {
     path: '/',
     title: 'Domestic Flight Booking in Ahmedabad',
     description: 'Compare live domestic fares on IndiGo, Air India, SpiceJet and Akasa Air. Get up to 5% off with a free coupon and book on WhatsApp with Bhumi Holidays.',
-    jsonLd: AGENCY_JSON_LD,
+    jsonLd: jsonLd(WEBSITE, AGENCY),
   },
   search: {
     path: '/search',
@@ -70,6 +82,12 @@ export const PAGES = {
     path: '/contact',
     title: 'Contact Us',
     description: 'Contact Bhumi Holidays in Ahmedabad by WhatsApp, phone or email. Business hours, official bank details for payments, and answers to common questions.',
+  },
+  about: {
+    path: '/about',
+    title: 'Travel Agency in Navrangpura, Ahmedabad',
+    description: 'Bhumi Holidays is a travel agency in Navrangpura, Ahmedabad. See our office address and hours, what we book, and how to check you are paying the right account.',
+    jsonLd: jsonLd(AGENCY, breadcrumb('About Bhumi Holidays', '/about')),
   },
   privacy: {
     path: '/privacy',
@@ -93,12 +111,12 @@ export const routeMeta = (route) => ({
   path: routePath(route),
   title: `${ORIGIN.city} to ${route.city} Flights`,
   description: route.description,
-  jsonLd: breadcrumb(routeName(route), routePath(route)),
+  jsonLd: jsonLd(breadcrumb(routeName(route), routePath(route))),
 })
 
 /** Every page that gets its own static HTML and belongs in the sitemap. */
 export const PUBLIC_PAGES = [
-  PAGES.home, PAGES.search, PAGES.signup, PAGES.contact,
+  PAGES.home, PAGES.search, PAGES.signup, PAGES.contact, PAGES.about,
   ...FLIGHT_ROUTES.map(routeMeta),
   PAGES.privacy, PAGES.terms,
 ]
