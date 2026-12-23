@@ -1,13 +1,12 @@
 import toast from 'react-hot-toast'
-import { airportCity } from './flightUtils'
+import { airportCity, searchPath } from './flightUtils'
 
 /**
  * Link that opens the same search. The coupon is left out on purpose: it is personal,
  * and the person who opens the link should not use it up or see it.
  */
-function searchLink({ from, to, date, adults, children }) {
-  const q = new URLSearchParams({ from, to, date, adults: String(adults), children: String(children) })
-  return `${window.location.origin}/search?${q}`
+function searchLink(search) {
+  return window.location.origin + searchPath({ ...search, coupon: null })
 }
 
 function flightText(flight) {

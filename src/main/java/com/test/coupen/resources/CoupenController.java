@@ -10,10 +10,12 @@ import com.test.coupen.entity.DiscountType;
 import com.test.coupen.service.CoupenService;
 import com.test.coupen.service.FlightSearchValidator;
 import com.test.coupen.service.FlightService;
+import com.test.coupen.service.LoginSessionService;
 import com.test.coupen.service.ResponseDto;
 import jakarta.validation.Valid;
 import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,6 +33,9 @@ public class CoupenController {
 
     @Autowired
     FlightService flightService;
+
+    @Autowired
+    LoginSessionService loginSessionService;
 
     @GetMapping(value = "/coupen")
     public List<CoupenEntity> getCoupens() {
@@ -86,9 +91,15 @@ public class CoupenController {
         return coupenService.getCoupen(coupenId);
     }
 
-    /** Lets the search form check a code before searching. An unknown code is a 200 with {@code valid: false}. */
+    /**
+     * Lets the search form check a code before searching. An unknown code is a 200 with {@code valid: false}.
+     * Signed-in customers only: 401 for everyone else.
+     */
     @GetMapping(value = "/coupen/validate")
-    public CouponCheckResponse validateCoupen(@RequestParam("code") String code) {
+    public CouponCheckResponse validateCoupen(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @RequestParam("code") String code) {
+        loginSessionService.requireEmail(authorization);
         return new CouponCheckResponse(coupenService.isValidCoupenCode(code));
     }
 
@@ -97,8 +108,10 @@ public class CoupenController {
         return coupenService.deleteCoupen(coupenId);
     }
 
+    /** Anyone can search. A coupon needs a signed-in customer: 401 for everyone else. */
     @GetMapping(value = "/find/{from}/{to}/{date}/{adult}/{child}/{intfrants}/{coupon}")
-    public List<ResponseDto> getresponseDto(@PathVariable("from") String from,
+    public List<ResponseDto> getresponseDto(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+                                            @PathVariable("from") String from,
                                             @PathVariable("to") String to,
                                             @PathVariable("date") String date,
                                             @PathVariable("adult") int adult,
@@ -108,6 +121,10 @@ public class CoupenController {
     ) throws IOException {
         // Rejects bad input with a 400 and a readable reason instead of a supplier-side 500.
         FlightSearchValidator.validate(from, to, date, adult, child, intfrant);
+        // The search form sends the word "null" for "no coupon".
+        if (coupen != null && !"null".equals(coupen)) {
+            loginSessionService.requireEmail(authorization);
+        }
         return flightService.getData("","", from,to,date,adult,child,intfrant,coupen);
     }
 

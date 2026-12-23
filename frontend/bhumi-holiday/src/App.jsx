@@ -30,8 +30,9 @@ function ProtectedRoute({ children }) {
 
 function GuestRoute({ children }) {
   const { user, loading } = useAuth()
+  const { state } = useLocation()
   if (loading) return <LoadingScreen />
-  if (user)    return <Navigate to="/dashboard" replace />
+  if (user)    return <Navigate to={state?.returnTo || '/dashboard'} replace />
   return children
 }
 

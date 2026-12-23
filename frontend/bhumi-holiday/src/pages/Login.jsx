@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { useAuth } from '../store/AuthContext'
@@ -19,6 +19,7 @@ export default function Login({ darkMode, setDarkMode }) {
   })
   const { sendOtp, verifyOtp, login } = useAuth()
   const navigate = useNavigate()
+  const { state } = useLocation() // returnTo: the page that asked for the sign-in
 
   const [step, setStep]           = useState(STEP.EMAIL)
   const [email, setEmail]         = useState('')
@@ -96,7 +97,7 @@ export default function Login({ darkMode, setDarkMode }) {
 
     if (lRes.ok) {
       toast.success('Welcome back!')
-      navigate('/dashboard')
+      navigate(state?.returnTo || '/dashboard', { replace: true })
     } else {
       toast.error(lRes.error || 'Login failed')
     }

@@ -71,7 +71,7 @@ export const userAPI = {
 // ─── Coupon API ───────────────────────────────────────────────────────────────
 // Backend: POST /coupen → CoupenEntity
 //          GET  /coupen → List<CoupenEntity>
-//          GET  /coupen/validate?code=... → { valid }
+//          GET  /coupen/validate?code=... → { valid }, 401 for guests
 export const couponAPI = {
   /**
    * Create a new coupon.

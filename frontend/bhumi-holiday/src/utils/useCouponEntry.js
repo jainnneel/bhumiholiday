@@ -1,17 +1,18 @@
 import { useCallback, useRef, useState } from 'react'
-import { couponAPI } from '../services/api'
+import toast from 'react-hot-toast'
+import { couponAPI, isSignInExpired } from '../services/api'
 import { useAuth } from '../store/AuthContext'
 
 const IDLE = { status: 'idle', code: '' }
 
 /**
- * Typing a coupon code in the search form. A code is only applied once the backend says it
- * is valid.
+ * Typing a coupon code in the search form, for signed-in customers. A code is only applied
+ * once the backend says it is valid.
  *
  *   check.status  'idle' | 'checking' | 'invalid' (backend said no) | 'failed' (no answer)
  */
 export default function useCouponEntry() {
-  const { activeCode, applyCode, removeCode } = useAuth()
+  const { user, activeCode, applyCode, removeCode, logout } = useAuth()
   const [editing, setEditing] = useState(false)
   const [draft,   setDraft]   = useState('')
   const [check,   setCheck]   = useState(IDLE)
@@ -33,7 +34,17 @@ export default function useCouponEntry() {
     try {
       const { data } = await couponAPI.validate(code)
       if (typeof data?.valid === 'boolean') valid = data.valid
-    } catch { /* no answer: reported as 'failed' below, never as an invalid code */ }
+    } catch (err) {
+      if (run === latest.current && isSignInExpired(err)) {
+        // Signed out, the form asks them to sign in, and Search works without a coupon.
+        toast.error('Please sign in again to use a coupon.')
+        setCheck(IDLE)
+        setEditing(false)
+        logout()
+        return false
+      }
+      /* no answer: reported as 'failed' below, never as an invalid code */
+    }
 
     if (run !== latest.current) return false
     if (!valid) {
@@ -44,7 +55,7 @@ export default function useCouponEntry() {
     setCheck(IDLE)
     setEditing(false)
     return true
-  }, [draft, applyCode])
+  }, [draft, applyCode, logout])
 
   /**
    * The coupon to search with, checking a typed code that was never applied.
@@ -52,7 +63,7 @@ export default function useCouponEntry() {
    * Searching again with that same code goes ahead without it.
    */
   const resolve = async () => {
-    if (!editing) return { ready: true, code: activeCode || null }
+    if (!editing || !user) return { ready: true, code: activeCode || null }
     const code = draft.trim()
     if (!code) {
       removeCode()

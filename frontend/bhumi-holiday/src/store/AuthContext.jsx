@@ -16,11 +16,13 @@ export function AuthProvider({ children, prerendered = false }) {
   const [couponApplied, setOwnApplied]    = useState(true)   // whether that coupon is active
   const [typedCode,     setTypedCode]     = useState('')     // another accepted code, used instead of it
   const [loading,       setLoading]       = useState(!prerendered)   // initial hydration
+  const [sessionRestored, setSessionRestored] = useState(false) // until then `user` can be null for someone signed in
 
   // ── Coupon in use ────────────────────────────────────────────────────────────
   // Every search form and the coupon card read activeCode, so they always agree.
+  // Empty for guests: the backend refuses coupons without a sign-in.
   const ownCode    = coupon?.coupenCode || coupon?.code || ''
-  const activeCode = typedCode || (couponApplied ? ownCode : '')
+  const activeCode = user ? typedCode || (couponApplied ? ownCode : '') : ''
 
   /** Turns the visitor's own coupon on or off. On replaces a typed code. */
   const setCouponApplied = useCallback((on) => {
@@ -46,6 +48,7 @@ export function AuthProvider({ children, prerendered = false }) {
       if (rawC) setCoupon(JSON.parse(rawC))
     } catch { /* ignore */ }
     setLoading(false)
+    setSessionRestored(true)
   }, [])
 
   // ── Persist user ─────────────────────────────────────────────────────────────
@@ -276,7 +279,7 @@ export function AuthProvider({ children, prerendered = false }) {
   }
 
   const value = {
-    user, coupon, couponApplied, loading,
+    user, coupon, couponApplied, loading, sessionRestored,
     ownCode, activeCode,
     setCouponApplied, applyCode, removeCode,
     sendOtp, verifyOtp, signup, login, logout, generateCoupon,

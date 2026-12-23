@@ -43,7 +43,7 @@ const SECTIONS = [
     body: (
       <p>
         The signup coupon gives up to 5% off domestic fares of ₹2,500 or more per person. The most it can save is
-        ₹5,000. It has no cash value.
+        ₹5,000. You need to be signed in to use a coupon. It has no cash value.
       </p>
     ),
   },

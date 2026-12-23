@@ -18,7 +18,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { flightAPI } from '../services/api'
-import { localIsoDate, isoDateInDays, isValidIsoDate, validateSearch } from '../utils/flightUtils'
+import { localIsoDate, isoDateInDays, isValidIsoDate, validateSearch, searchPath } from '../utils/flightUtils'
 import useHydrated from '../utils/useHydrated'
 import useCouponEntry from '../utils/useCouponEntry'
 import CouponField from './CouponField'
@@ -221,12 +221,7 @@ export default function FlightSearchWidget({
     const { ready, code } = await couponEntry.resolve()
     if (!ready) return
     if (navigates) {
-      const q = new URLSearchParams({
-        from, to, date,
-        adults: String(adults), children: String(children),
-        ...(code ? { coupon: code } : {}),
-      })
-      navigate(`/search?${q.toString()}`)
+      navigate(searchPath({ from, to, date, adults, children, coupon: code }))
     } else if (onSearch) {
       onSearch({ from, to, date, adults, children, coupon: code })
     }
@@ -359,7 +354,7 @@ export default function FlightSearchWidget({
         </p>
       )}
 
-      <CouponField entry={couponEntry} />
+      <CouponField entry={couponEntry} returnTo={searchPath({ from, to, date, adults, children })} />
 
       {/* ── Search CTA — full width on all screen sizes ── */}
       <div className="pt-1">

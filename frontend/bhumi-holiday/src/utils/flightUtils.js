@@ -66,6 +66,16 @@ export function airportCity(label) {
   return typeof label === 'string' ? label.split(',')[0].trim() : ''
 }
 
+/** Address of the search page that runs this search straight away. */
+export function searchPath({ from, to, date, adults, children, coupon }) {
+  const q = new URLSearchParams({
+    from, to, date,
+    adults: String(adults), children: String(children),
+    ...(coupon ? { coupon } : {}),
+  })
+  return `/search?${q}`
+}
+
 /** "2 adults, 1 child" */
 export function travellersText(adults, children) {
   return [

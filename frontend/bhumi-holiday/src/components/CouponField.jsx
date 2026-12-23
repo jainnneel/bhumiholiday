@@ -1,11 +1,15 @@
 import { useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuth } from '../store/AuthContext'
 import CouponNotice from './CouponNotice'
 
-/** Coupon part of the search form: link, input with its check result, or the applied code. */
-export default function CouponField({ entry }) {
-  const { ownCode, activeCode, removeCode } = useAuth()
+/**
+ * Coupon part of the search form: link, input with its check result, or the applied code.
+ * Guests get a sign-in link instead, which brings them back to `returnTo`.
+ */
+export default function CouponField({ entry, returnTo }) {
+  const { user, ownCode, activeCode, removeCode } = useAuth()
   const { editing, draft, check, open, cancel, type, verify } = entry
   const inputRef = useRef(null)
   const checking = check.status === 'checking'
@@ -13,6 +17,22 @@ export default function CouponField({ entry }) {
   useEffect(() => {
     if (editing) { inputRef.current?.focus(); inputRef.current?.select() }
   }, [editing])
+
+  if (!user) {
+    return (
+      <p className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+        <span className="w-6 h-6 bg-brand-50 dark:bg-brand-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+          <i className="fas fa-tag text-brand-500 text-xs" />
+        </span>
+        <span>
+          Have a coupon code?{' '}
+          <Link to="/login" state={{ returnTo }} className="font-semibold text-brand-600 dark:text-brand-400 underline">
+            Sign in to use it
+          </Link>
+        </span>
+      </p>
+    )
+  }
 
   if (editing) {
     // Said in both messages, so visitors know what the Search button will do next.

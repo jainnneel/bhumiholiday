@@ -10,9 +10,9 @@ import CouponNotice from '../components/CouponNotice'
 import FlightSearchWidget from '../components/FlightSearchWidget'
 import InternationalInquiry from '../components/InternationalInquiry'
 import SkeletonCard from '../components/SkeletonCard'
-import { flightAPI } from '../services/api'
+import { flightAPI, isSignInExpired } from '../services/api'
 import {
-  normaliseFlights, applyFlightFilters, validateSearch, isInternationalSearch, clampCount, formatIsoDate,
+  normaliseFlights, applyFlightFilters, validateSearch, isInternationalSearch, clampCount, formatIsoDate, searchPath,
 } from '../utils/flightUtils'
 import { shareFlight } from '../utils/shareFlight'
 import { buildWhatsAppMessage, openWhatsApp } from '../utils/whatsappMessage'
@@ -320,7 +320,7 @@ function FlightCard({ flight, onInquiry, onTicket, onShare, isBestDeal = false, 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function FlightSearch({ darkMode, setDarkMode }) {
   usePageMeta(PAGES.search)
-  const { coupon, activeCode, applyCode, removeCode, user } = useAuth()
+  const { coupon, activeCode, applyCode, removeCode, user, logout, sessionRestored } = useAuth()
   const [searchParams]      = useSearchParams()
 
   const [loading,     setLoading]     = useState(false)
@@ -329,6 +329,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
   const [searched,    setSearched]    = useState(false)
   const [searchError, setSearchError] = useState(null) // message when the last search failed
   const [rejectedCoupon, setRejectedCoupon] = useState(null) // code that made the last search fail
+  const [lockedCoupon,   setLockedCoupon]   = useState(null) // code left out because nobody is signed in
   const [international,  setInternational]  = useState(false) // the last search left India: no live fares
   const [lastSearch,  setLastSearch]  = useState(null) // {from, to, date, adults, children, coupon}
   const [modalFlight,  setModalFlight]  = useState(null)
@@ -346,8 +347,9 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
   const internationalRef = useRef(null)
   const stickyRef  = useRef(null)
 
-  // Auto-search from URL params (coming from landing page)
+  // Auto-search from URL params (coming from landing page), once we know who is signed in
   useEffect(() => {
+    if (!sessionRestored) return
     const from     = searchParams.get('from')
     const to       = searchParams.get('to')
     const date     = searchParams.get('date')
@@ -359,7 +361,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
       doSearch({ from, to, date, adults, children, coupon: couponParam || activeCode || null })
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [sessionRestored])
 
   // Sticky search bar on scroll
   useEffect(() => {
@@ -394,7 +396,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
   }, [allFlights, filterAirline, filterSearch, filterStops, filterMin, filterMax])
 
   const doSearch = useCallback(async (params) => {
-    const { from, to, date, adults, children, coupon: cp } = params
+    const { from, to, date, adults, children, coupon: asked } = params
     // Params can come from a shared or hand-edited URL, so check them here too,
     // not only in the search form.
     const problem = validateSearch({ from, to, date })
@@ -403,6 +405,8 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
       return
     }
 
+    // The backend refuses coupons from guests. They still see the fares, without the discount.
+    const cp = user ? asked : null
     const abroad = isInternationalSearch({ from, to })
     setLoading(!abroad)
     setInternational(abroad)
@@ -411,7 +415,8 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
     setSearched(true)
     setSearchError(null)
     setRejectedCoupon(null)
-    setLastSearch(params)
+    setLockedCoupon(asked && !cp ? asked : null)
+    setLastSearch({ ...params, coupon: cp })
     // Reset filters
     setFilterAirline(''); setFilterSearch(''); setFilterStops('All'); setFilterMin(''); setFilterMax('')
     if (abroad) return // the supplier has no flights outside India, so InternationalInquiry takes over
@@ -433,6 +438,12 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
       setFiltered(normalised)
       setLoading(false)
     } catch (err) {
+      if (cp && isSignInExpired(err)) {
+        logout()
+        doSearch({ ...params, coupon: null })
+        setLockedCoupon(cp)
+        return
+      }
       setLoading(false)
       const status = err?.response?.status
       const data   = err?.response?.data
@@ -457,7 +468,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
       setSearchError(msg)
       toast.error(msg)
     }
-  }, [applyCode, removeCode])
+  }, [applyCode, removeCode, user, logout])
 
   const clearFilters = () => {
     setFilterAirline(''); setFilterSearch(''); setFilterStops('All'); setFilterMin(''); setFilterMax('')
@@ -666,6 +677,19 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
                 </span>
               </div>
             </div>
+
+            {lockedCoupon && (
+              <div role="status" className="flex items-center justify-between gap-3 flex-wrap mb-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl px-4 py-3">
+                <p className="text-sm text-amber-900 dark:text-amber-200">
+                  <strong>Sign in to use coupon <span className="font-mono break-all">{lockedCoupon.toUpperCase()}</span>.</strong>{' '}
+                  These fares are without it.
+                </p>
+                <Link to="/login" state={{ returnTo: searchPath({ ...lastSearch, coupon: lockedCoupon }) }}
+                  className="btn-primary !py-2 !px-4 text-sm">
+                  Sign in
+                </Link>
+              </div>
+            )}
 
             {/* Flight cards */}
             {filtered.length === 0 ? (
