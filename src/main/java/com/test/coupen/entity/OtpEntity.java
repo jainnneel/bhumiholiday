@@ -25,6 +25,9 @@ public class OtpEntity {
     @Column(nullable = false)
     private boolean used = false;
 
+    /** How often a code was tried. Empty on rows from before this column existed. */
+    private Integer attempts;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -50,6 +53,9 @@ public class OtpEntity {
 
     public boolean isUsed() { return used; }
     public void setUsed(boolean used) { this.used = used; }
+
+    public Integer getAttempts() { return attempts; }
+    public void setAttempts(Integer attempts) { this.attempts = attempts; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

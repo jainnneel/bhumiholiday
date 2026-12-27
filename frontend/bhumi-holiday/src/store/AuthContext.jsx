@@ -1,10 +1,12 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
-import { authAPI, userAPI, couponAPI, TOKEN_KEY } from '../services/api'
+import { authAPI, userAPI, TOKEN_KEY } from '../services/api'
 
 const AuthContext = createContext(null)
 
 const SESSION_KEY = 'bh_session'
 const COUPON_KEY  = 'bh_coupon'
+/** Last search in the agent area. Cleared on sign-out: agencies share computers. */
+export const AGENT_SEARCH_KEY = 'bh_agent_search'
 
 /**
  * @param {boolean} prerendered  the page already shows its static (signed-out) HTML, so
@@ -116,8 +118,7 @@ export function AuthProvider({ children, prerendered = false }) {
   // ── signup ───────────────────────────────────────────────────────────────────
   /**
    * Calls POST /auth/signup.
-   * The backend creates the user AND generates a FLAT 5% coupon in one shot.
-   * Response shape: AuthResponse { success, userId, firstName, ..., coupon }
+   * Response shape: AuthResponse { success, userId, firstName, ... }. New accounts get no coupon.
    */
   const signup = useCallback(async (profile) => {
     try {
@@ -141,23 +142,14 @@ export function AuthProvider({ children, prerendered = false }) {
         address:   data.address   || profile.address   || '',
       }
       setUser(userData)
-
-      // Coupon is returned directly from signup response
-      const newCoupon = normaliseCoupon(data.coupon)
-      if (newCoupon) {
-        setCoupon(newCoupon)
-        setCouponApplied(true)
-      }
-
-      return { ok: true, coupon: newCoupon }
+      return { ok: true }
     } catch (err) {
       const msg = err?.response?.data?.message
 
       // Dev fallback when backend is unreachable
       if (import.meta.env.DEV) {
         setUser(profile)
-        const fallback = await generateCouponFallback(profile.email)
-        return { ok: true, coupon: fallback }
+        return { ok: true }
       }
       return { ok: false, error: msg || 'Signup failed. Please try again.' }
     }
@@ -170,8 +162,8 @@ export function AuthProvider({ children, prerendered = false }) {
    */
   const login = useCallback(async (email) => {
     try {
-      // GET /user/profile?email=... returns UserProfileResponse { ..., coupon }
-      const res      = await userAPI.getProfile(email)
+      // GET /user/profile returns UserProfileResponse { ..., coupon, admin } of whoever just signed in
+      const res      = await userAPI.getProfile()
       const data     = res.data
       const userData = {
         id:        data.userId,
@@ -183,6 +175,8 @@ export function AuthProvider({ children, prerendered = false }) {
         pan:       data.pan       || '',
         gst:       data.gst       || '',
         address:   data.address   || '',
+        admin:     data.admin === true, // decides what is shown; the server checks every admin request
+        agentStatus: data.agentStatus || null, // PENDING, APPROVED, REJECTED, BLOCKED; checked by the server too
       }
       setUser(userData)
 
@@ -190,16 +184,9 @@ export function AuthProvider({ children, prerendered = false }) {
       if (fetchedCoupon) {
         setCoupon(fetchedCoupon)
         setCouponApplied(true)
-      } else {
-        // Try dedicated coupon endpoint as fallback
-        try {
-          const cpRes = await userAPI.getCoupon(email)
-          const fc    = normaliseCoupon(cpRes.data)
-          if (fc) { setCoupon(fc); setCouponApplied(true) }
-        } catch { /* user has no coupon yet */ }
       }
 
-      return { ok: true }
+      return { ok: true, user: userData }
     } catch (err) {
       // 404 = new user who hasn't signed up yet, or backend unreachable
       if (import.meta.env.DEV) {
@@ -211,12 +198,6 @@ export function AuthProvider({ children, prerendered = false }) {
           company:   '',
         }
         setUser(mockUser)
-        // Try to pull coupon anyway
-        try {
-          const cpRes = await userAPI.getCoupon(email)
-          const fc    = normaliseCoupon(cpRes.data)
-          if (fc) { setCoupon(fc); setCouponApplied(true) }
-        } catch { /* ignore */ }
         return { ok: true }
       }
       return {
@@ -234,55 +215,14 @@ export function AuthProvider({ children, prerendered = false }) {
     localStorage.removeItem(SESSION_KEY)
     localStorage.removeItem(COUPON_KEY)
     localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(AGENT_SEARCH_KEY)
   }, [])
-
-  // ── generateCoupon (explicit — used when backend is available post-login) ───
-  const generateCoupon = useCallback(async (email) => {
-    const suffix = Math.random().toString(36).slice(2, 7).toUpperCase()
-    const dto = {
-      coupenCode:    `BH${suffix}`,
-      discountType:  'FLAT',
-      fixPercentage: 4,
-      minAmount:     1000,
-      maxDiscount:   5000,
-    }
-    try {
-      const res    = await couponAPI.create(dto)
-      const created = normaliseCoupon(res.data)
-      setCoupon(created)
-      setCouponApplied(true)
-      return created
-    } catch {
-      return await generateCouponFallback(email)
-    }
-  }, [])
-
-  // ── Dev-only coupon fallback (backend unreachable) ───────────────────────────
-  const generateCouponFallback = async (email) => {
-    try {
-      const cpRes = await userAPI.getCoupon(email)
-      const fc    = normaliseCoupon(cpRes.data)
-      if (fc) { setCoupon(fc); setCouponApplied(true); return fc }
-    } catch { /* ignore */ }
-    const local = {
-      coupenCode:    'BHWELCOME',
-      code:          'BHWELCOME',
-      discountType:  'FLAT',
-      fixPercentage: 4,
-      minAmount:     1000,
-      maxDiscount:   5000,
-      local:         true,
-    }
-    setCoupon(local)
-    setCouponApplied(true)
-    return local
-  }
 
   const value = {
     user, coupon, couponApplied, loading, sessionRestored,
     ownCode, activeCode,
     setCouponApplied, applyCode, removeCode,
-    sendOtp, verifyOtp, signup, login, logout, generateCoupon,
+    sendOtp, verifyOtp, signup, login, logout,
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

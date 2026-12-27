@@ -1,8 +1,9 @@
 import { Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { useAuth } from './store/AuthContext'
-import { useState, useEffect } from 'react'
+import { lazy, Suspense, useState, useEffect } from 'react'
 import useHydrated from './utils/useHydrated'
+import { afterSignIn } from './utils/signIn'
 
 import LandingPage    from './pages/LandingPage'
 import Login          from './pages/Login'
@@ -14,12 +15,19 @@ import ContactPage      from './pages/ContactPage'
 import AboutPage        from './pages/AboutPage'
 import PaymentPage      from './pages/PaymentPage'
 import GroupQuotePage   from './pages/GroupQuotePage'
+import CheckMyQuotePage from './pages/CheckMyQuotePage'
+import PackagePage      from './pages/PackagePage'
 import RoutePage        from './pages/RoutePage'
 import PrivacyPage      from './pages/PrivacyPage'
 import TermsPage        from './pages/TermsPage'
 import NotFound         from './pages/NotFound'
 import LoadingScreen    from './components/LoadingScreen'
 import FloatingWhatsApp from './components/FloatingWhatsApp'
+
+// Their own files, so visitors do not download them.
+const AdminArea = lazy(() => import('./pages/admin/AdminArea'))
+const AgentArea = lazy(() => import('./pages/agent/AgentArea'))
+const AgentApply = lazy(() => import('./pages/agent/AgentApply'))
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
@@ -30,9 +38,9 @@ function ProtectedRoute({ children }) {
 
 function GuestRoute({ children }) {
   const { user, loading } = useAuth()
-  const { state } = useLocation()
+  const location = useLocation()
   if (loading) return <LoadingScreen />
-  if (user)    return <Navigate to={state?.returnTo || '/dashboard'} replace />
+  if (user)    return <Navigate to={afterSignIn(location, user)} replace />
   return children
 }
 
@@ -120,6 +128,32 @@ export default function App({ prerendered = false }) {
 
           <Route path="/group-booking" element={
             <GroupQuotePage darkMode={darkMode} setDarkMode={setDarkMode} />
+          } />
+
+          <Route path="/check-my-quote" element={
+            <CheckMyQuotePage darkMode={darkMode} setDarkMode={setDarkMode} />
+          } />
+
+          <Route path="/packages/:slug" element={
+            <PackagePage darkMode={darkMode} setDarkMode={setDarkMode} />
+          } />
+
+          <Route path="/agent/apply" element={
+            <Suspense fallback={<LoadingScreen />}>
+              <AgentApply darkMode={darkMode} setDarkMode={setDarkMode} />
+            </Suspense>
+          } />
+
+          <Route path="/agent/*" element={
+            <Suspense fallback={<LoadingScreen />}>
+              <AgentArea darkMode={darkMode} setDarkMode={setDarkMode} />
+            </Suspense>
+          } />
+
+          <Route path="/admin/*" element={
+            <Suspense fallback={<LoadingScreen />}>
+              <AdminArea darkMode={darkMode} setDarkMode={setDarkMode} />
+            </Suspense>
           } />
 
           <Route path="/flights/:slug" element={

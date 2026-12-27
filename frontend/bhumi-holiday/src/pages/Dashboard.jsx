@@ -17,7 +17,7 @@ export default function Dashboard({ darkMode, setDarkMode }) {
   usePageMeta({
     title: 'My Trips',
     path: '/dashboard',
-    description: 'Your Bhumi Holidays trips, tickets and coupon.',
+    description: 'Your Bhumi Holidays trips and tickets.',
     noindex: true,
   })
   const { user, coupon, couponApplied } = useAuth()
@@ -38,7 +38,7 @@ export default function Dashboard({ darkMode, setDarkMode }) {
               Hi, {firstName} 👋
             </h1>
             <p className="text-white/70 text-lg">
-              Your trips, tickets and coupon.
+              {coupon ? 'Your trips, tickets and coupon.' : 'Your trips and tickets.'}
             </p>
           </motion.div>
         </div>
@@ -53,34 +53,26 @@ export default function Dashboard({ darkMode, setDarkMode }) {
 
             <MyTrips />
 
-            {/* Coupon */}
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-lg font-bold text-gray-900 dark:text-white">Your Coupon</h2>
-                {couponApplied && (
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1 rounded-full">
-                    <i className="fas fa-check-circle" />Applied by default
-                  </span>
-                )}
-              </div>
-              {coupon ? (
-                <CouponCard />
-              ) : (
-                <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-8 text-center">
-                  <div className="w-14 h-14 bg-gray-100 dark:bg-gray-700 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                    <i className="fas fa-ticket-alt text-gray-400 text-2xl" />
-                  </div>
-                  <p className="text-gray-500 dark:text-gray-400 text-sm">No coupon available</p>
-                  <p className="text-gray-400 text-xs mt-1">Contact support to get an exclusive deal</p>
+            {/* Only for customers who already had one. New accounts get none. */}
+            {coupon && (
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-lg font-bold text-gray-900 dark:text-white">Your Coupon</h2>
+                  {couponApplied && (
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1 rounded-full">
+                      <i className="fas fa-check-circle" />Applied by default
+                    </span>
+                  )}
                 </div>
-              )}
-            </div>
+                <CouponCard />
+              </div>
+            )}
 
             {/* Quick search */}
             <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-6">
               <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Ready to fly?</h2>
               <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-                Search domestic flights with your coupon auto-applied.
+                {coupon ? 'Search domestic flights with your coupon applied.' : 'Search live fares for flights within India.'}
               </p>
               <button
                 onClick={() => navigate('/search')}

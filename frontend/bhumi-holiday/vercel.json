@@ -3,9 +3,13 @@
   "buildCommand": "npm run build",
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/(login|dashboard|coupon-success)", "destination": "/app.html" }
+    { "source": "/(login|dashboard|coupon-success|admin|admin/.*|agent|agent/.*)", "destination": "/app.html" }
   ],
   "headers": [
+    {
+      "source": "/(admin|admin/.*|agent|agent/.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
     {
       "source": "/wdedxwdg79kpipecqmxyzks3d2zn/(.*)",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]

@@ -5,7 +5,7 @@
  *
  *   dist/<path>/index.html   every page in PUBLIC_PAGES
  *   dist/404.html            Vercel serves it, with status 404, for unknown URLs
- *   dist/app.html            empty page for login, dashboard and coupon-success
+ *   dist/app.html            empty page for login, dashboard, coupon-success, /admin and /agent
  *                            (see "rewrites" in vercel.json)
  *
  * Any problem throws, which fails the build and keeps the live site as it was.
@@ -19,7 +19,12 @@ process.env.NODE_ENV = 'production'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
 const server = await import(pathToFileURL(join(root, 'node_modules/.cache/prerender/entry-server.js')))
-const { PAGES, PUBLIC_PAGES, renderHead, renderBody } = server
+const { PAGES, PUBLIC_PAGES, PACKAGES, missingFields, renderHead, renderBody } = server
+
+for (const trip of PACKAGES) {
+  const missing = missingFields(trip)
+  if (missing.length) throw new Error(`The ${trip.name} package is published but these are empty in packages.js: ${missing.join(', ')}`)
+}
 
 const HEAD_SLOT = /<!--page-head-->[\s\S]*<!--\/page-head-->/
 const BODY_SLOT = '<div id="root"></div>'

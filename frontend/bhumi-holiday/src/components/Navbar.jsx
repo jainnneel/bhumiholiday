@@ -28,7 +28,7 @@ export default function Navbar({ darkMode, setDarkMode }) {
 
   const isLight = true
 
-  const linkBase = 'px-4 py-2 rounded-lg text-sm font-medium transition-colors'
+  const linkBase = 'px-2.5 xl:px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap'
   const linkIdle = 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-800'
   const linkActive = 'bg-brand-50 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400'
 
@@ -43,7 +43,7 @@ export default function Navbar({ darkMode, setDarkMode }) {
           </Link>
 
           {/* ── Desktop Nav ── */}
-          <div className="hidden md:flex items-center gap-0.5">
+          <div className="hidden lg:flex items-center gap-0.5">
             {user ? (
               <>
                 <Link to="/search"    className={`${linkBase} ${isActive('/search')    ? linkActive : linkIdle}`}>
@@ -55,7 +55,7 @@ export default function Navbar({ darkMode, setDarkMode }) {
               </>
             ) : (
               <>
-                <a href="/#features"    className={`${linkBase} ${linkIdle}`}>Features</a>
+                <a href="/#services"    className={`${linkBase} ${linkIdle}`}>Services</a>
                 <a href="/#how-it-works" className={`${linkBase} ${linkIdle}`}>How It Works</a>
               </>
             )}
@@ -83,21 +83,18 @@ export default function Navbar({ darkMode, setDarkMode }) {
               <i className={`fas ${darkMode ? 'fa-sun' : 'fa-moon'} text-sm`} />
             </button>
 
-            {/* Free coupon badge (guest only) */}
-            {!user && (
-              <Link to="/signup"
-                className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all
-                  ${isLight
-                    ? 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-800'
-                    : 'bg-amber-400/20 text-amber-200 border border-amber-400/40 hover:bg-amber-400/30'
-                  }`}>
-                <i className="fas fa-gift text-[11px]" />Free Coupon
-              </Link>
-            )}
+            <Link to="/check-my-quote"
+              className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all whitespace-nowrap
+                ${isLight
+                  ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-800'
+                  : 'bg-amber-400/20 text-amber-200 border-amber-400/40 hover:bg-amber-400/30'
+                }`}>
+              Check my quote
+            </Link>
 
             {/* Contact pill */}
             <Link to="/contact"
-              className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all
+              className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all
                 ${isLight
                   ? 'border-brand-200 text-brand-600 hover:bg-brand-50 dark:border-brand-700 dark:text-brand-400 dark:hover:bg-brand-900/20'
                   : 'border-white/30 text-white/90 hover:bg-white/10 hover:text-white'
@@ -149,6 +146,18 @@ export default function Navbar({ darkMode, setDarkMode }) {
                           className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
                           <i className="fas fa-headset w-4 text-brand-500" />Contact Us
                         </Link>
+                        {user.agentStatus && (
+                          <Link to="/agent" onClick={() => setDropOpen(false)}
+                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <i className="fas fa-briefcase w-4 text-brand-500" />Agent area
+                          </Link>
+                        )}
+                        {user.admin && (
+                          <Link to="/admin/leads" onClick={() => setDropOpen(false)}
+                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <i className="fas fa-inbox w-4 text-brand-500" />Leads
+                          </Link>
+                        )}
                       </div>
                       <div className="border-t border-gray-100 dark:border-gray-700 py-1">
                         <button onClick={handleLogout}
@@ -161,9 +170,9 @@ export default function Navbar({ darkMode, setDarkMode }) {
                 </AnimatePresence>
               </div>
             ) : (
-              <div className="hidden md:flex items-center gap-2">
+              <div className="hidden lg:flex items-center gap-2">
                 <Link to="/login"
-                  className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all
+                  className={`px-3 xl:px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all
                     ${isLight
                       ? 'text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-900/20'
                       : 'text-white hover:bg-white/15 border border-white/30'
@@ -171,7 +180,7 @@ export default function Navbar({ darkMode, setDarkMode }) {
                   Sign In
                 </Link>
                 <Link to="/signup"
-                  className={`px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition-all
+                  className={`px-3 xl:px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shadow-sm transition-all
                     ${isLight
                       ? 'bg-brand-600 text-white hover:bg-brand-700'
                       : 'bg-white text-brand-700 hover:bg-white/90'
@@ -186,7 +195,7 @@ export default function Navbar({ darkMode, setDarkMode }) {
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
-              className={`md:hidden p-2 min-w-[40px] min-h-[40px] rounded-lg transition-colors
+              className={`lg:hidden p-2 min-w-[40px] min-h-[40px] rounded-lg transition-colors
                 ${isLight
                   ? 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800'
                   : 'text-white hover:bg-white/10'
@@ -205,7 +214,7 @@ export default function Navbar({ darkMode, setDarkMode }) {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{    opacity: 0, height: 0      }}
-            className="md:hidden bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800"
+            className="lg:hidden bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800"
           >
             <div className="px-4 py-4 space-y-1">
               {user ? (
@@ -222,9 +231,12 @@ export default function Navbar({ darkMode, setDarkMode }) {
                   </div>
                   {[
                     { to: '/dashboard', icon: 'fa-suitcase-rolling', label: 'My Trips' },
+                    { to: '/check-my-quote', icon: 'fa-clipboard-check', label: 'Check My Quote' },
                     { to: '/search',    icon: 'fa-search',       label: 'Search Flights'},
                     { to: '/group-booking', icon: 'fa-users',    label: 'Group Bookings' },
                     { to: '/contact',   icon: 'fa-headset',      label: 'Contact Us'   },
+                    ...(user.agentStatus ? [{ to: '/agent', icon: 'fa-briefcase', label: 'Agent area' }] : []),
+                    ...(user.admin ? [{ to: '/admin/leads', icon: 'fa-inbox', label: 'Leads' }] : []),
                   ].map(({ to, icon, label }) => (
                     <Link key={to} to={to} onClick={() => setMenuOpen(false)}
                       className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">
@@ -238,9 +250,9 @@ export default function Navbar({ darkMode, setDarkMode }) {
                 </>
               ) : (
                 <>
-                  <Link to="/signup" onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                    <i className="fas fa-gift" />Get FREE Coupon
+                  <Link to="/check-my-quote" onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                    <i className="fas fa-clipboard-check" />Check My Quote
                   </Link>
                   <Link to="/search" onClick={() => setMenuOpen(false)}
                     className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">

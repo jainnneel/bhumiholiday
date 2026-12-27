@@ -3,6 +3,7 @@ package com.test.coupen.resources;
 import com.test.coupen.auth.LoginRequiredException;
 import com.test.coupen.entity.TicketEntity;
 import com.test.coupen.repository.TicketRepository;
+import com.test.coupen.service.AdminAccessService;
 import com.test.coupen.service.EmailService;
 import com.test.coupen.service.LoginSessionService;
 import com.test.coupen.service.PdfGeneratorService;
@@ -65,10 +66,15 @@ class TicketControllerTest {
     @MockitoBean
     private LoginSessionService loginSessionService;
 
+    @MockitoBean
+    private AdminAccessService adminAccessService;
+
     @BeforeEach
     void setUp() {
         when(loginSessionService.requireEmail(any())).thenThrow(new LoginRequiredException());
         doReturn(EMAIL).when(loginSessionService).requireEmail(SIGNED_IN);
+        when(adminAccessService.requireAdmin(any())).thenThrow(new LoginRequiredException());
+        doReturn(EMAIL).when(adminAccessService).requireAdmin(SIGNED_IN);
     }
 
     @Test
@@ -89,7 +95,7 @@ class TicketControllerTest {
     }
 
     @Test
-    void download_signedIn_returnsThePdfAndSavesTheTrip() throws Exception {
+    void download_admin_returnsThePdfAndSavesTheTrip() throws Exception {
         when(pdfGeneratorService.generateTicketPdf(any(), any())).thenReturn(PDF);
 
         mockMvc.perform(post("/api/ticket/download").header("Authorization", SIGNED_IN)

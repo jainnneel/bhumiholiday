@@ -132,8 +132,8 @@ function RouteDetails({ route, darkMode, setDarkMode }) {
           <h2 className={h2Cls}>Book {ORIGIN.city} to {route.city} with us</h2>
           <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-5 max-w-3xl">
             Search above, choose a flight and send it to us on WhatsApp. We confirm the booking once your payment
-            is verified. A <Link to="/signup" className="font-semibold text-brand-600 dark:text-brand-400 underline">free coupon</Link> takes
-            up to 5% off fares of ₹2,500 or more per person, up to ₹5,000.
+            is verified. Have a quote from someone else?{' '}
+            <Link to="/check-my-quote" className="font-semibold text-brand-600 dark:text-brand-400 underline">Let us check it</Link> before you pay.
           </p>
           <a
             href={waLink(`Hi Bhumi Holidays, I want to book a flight from ${ORIGIN.city} to ${route.city}.`)}

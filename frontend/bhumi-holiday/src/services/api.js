@@ -36,7 +36,7 @@ http.interceptors.request.use((config) => {
 //          POST /auth/verify-otp → { success, message, token }
 //          POST /auth/signup     → AuthResponse { success, userId, firstName,
 //                                                 lastName, email, phone,
-//                                                 company, coupon }
+//                                                 company }
 export const authAPI = {
   sendOtp: (email) =>
     http.post('/auth/send-otp', { email }),
@@ -58,29 +58,14 @@ export const authAPI = {
 }
 
 // ─── User API ────────────────────────────────────────────────────────────────
-// Backend: GET /user/profile?email=... → UserProfileResponse { ..., coupon }
-//          GET /user/coupon?email=...  → CoupenEntity
+// Backend: GET /user/profile → UserProfileResponse { ..., coupon, admin } of the signed-in person
 export const userAPI = {
-  getProfile: (email) =>
-    http.get('/user/profile', { params: { email } }),
-
-  getCoupon: (email) =>
-    http.get('/user/coupon', { params: { email } }),
+  getProfile: () => http.get('/user/profile'),
 }
 
 // ─── Coupon API ───────────────────────────────────────────────────────────────
-// Backend: POST /coupen → CoupenEntity
-//          GET  /coupen → List<CoupenEntity>
-//          GET  /coupen/validate?code=... → { valid }, 401 for guests
+// Backend: GET /coupen/validate?code=... → { valid }, 401 for guests
 export const couponAPI = {
-  /**
-   * Create a new coupon.
-   * dto: { coupenCode, discountType, fixPercentage, minAmount, maxDiscount }
-   */
-  create: (dto) => http.post('/coupen', dto),
-
-  getAll: () => http.get('/coupen'),
-
   /** Whether a typed code can be used. Short timeout: someone is waiting on the form. */
   validate: (code) =>
     http.get('/coupen/validate', { params: { code }, timeout: 10000 }),
@@ -129,6 +114,76 @@ export const ticketAPI = {
 
   downloadById: (id) =>
     http.get(`/api/ticket/${id}/pdf`, { responseType: 'blob' }),
+}
+
+// ─── Enquiries and site settings ──────────────────────────────────────────────
+// Backend: POST /leads         → { enquiryNumber }, open to everyone
+//          GET  /site-settings → { replyMinutes, holidays: ["2027-01-14"], trainsEnabled }
+export const leadAPI = {
+  // Short timeout: someone is waiting, and WhatsApp still works when this fails.
+  create: (lead) => http.post('/leads', lead, { timeout: 15000 }),
+}
+
+export const siteSettingsAPI = {
+  get: () => http.get('/site-settings', { timeout: 10000 }),
+}
+
+// ─── Travel agents ────────────────────────────────────────────────────────────
+// Backend: apply and me need a sign-in; the rest 403 for anyone but an approved agent.
+//          409 { error, code } when a fare or its discount is gone (code: SEARCH_AGAIN).
+export const agentAPI = {
+  apply:  (form) => http.post('/agent/apply', form),
+  me:     () => http.get('/agent/me'),
+
+  /** @param {{from, to, date, adults, children}} search */
+  search: (search) => http.post('/agent/flights/search', search),
+  coupons: () => http.get('/agent/coupons'),
+  /** @param {object} params { page, size } */
+  enquiries: (params) => http.get('/agent/enquiries', { params }),
+  /** @param {object} request { requestId, fareRef } or { requestId, service, trip, details, travellers } */
+  book: (request) => http.post('/agent/enquiries', request),
+}
+
+// ─── Admin API ────────────────────────────────────────────────────────────────
+// Backend: 401 without a sign-in, 403 for anyone who is not on the server's admin list.
+export const adminAPI = {
+  me: () => http.get('/admin/me'),
+
+  /** @param {object} filters { status, hasQuote, search, page } */
+  leads:       (filters)    => http.get('/admin/leads', { params: filters }),
+  updateLead:  (id, change) => http.put(`/admin/leads/${id}`, change),
+  deleteLead:  (id)         => http.delete(`/admin/leads/${id}`),
+  exportLeads: (filters)    => http.get('/admin/leads/export', { params: filters, responseType: 'blob' }),
+
+  saveSettings: (settings) => http.put('/admin/settings', settings),
+
+  coupons:      ()         => http.get('/coupen'),
+  createCoupon: (dto)      => http.post('/coupen', dto),
+  updateCoupon: (id, dto)  => http.put(`/coupen/${id}`, dto),
+  deleteCoupon: (id)       => http.delete(`/coupen/${id}`),
+
+  agents:      ()             => http.get('/admin/agents'),
+  agent:       (id)           => http.get(`/admin/agents/${id}`),
+  /** @param {'APPROVE'|'REJECT'|'BLOCK'|'UNBLOCK'} decision */
+  decideAgent: (id, decision) => http.put(`/admin/agents/${id}`, { decision }),
+
+  agentGroups:    ()          => http.get('/admin/agent-groups'),
+  saveAgentGroup: (group)     => (group.id
+    ? http.put(`/admin/agent-groups/${group.id}`, group)
+    : http.post('/admin/agent-groups', group)),
+
+  agentCoupons:         ()           => http.get('/admin/agent-coupons'),
+  createAgentCoupon:    (coupon)     => http.post('/admin/agent-coupons', coupon),
+  setAgentCouponActive: (id, active) => http.put(`/admin/agent-coupons/${id}`, { active }),
+
+  /** @param {object} filters { status, number, page } */
+  agentBookings:      (filters)      => http.get('/admin/agent-enquiries', { params: filters }),
+  /** @param {'confirm'|'issue'|'cancel'} step */
+  changeAgentBooking: (id, step, body = {}) => http.put(`/admin/agent-enquiries/${id}/${step}`, body),
+  agentTotals:        ()             => http.get('/admin/agent-totals'),
+
+  agencySettings:     ()             => http.get('/admin/agency-settings'),
+  saveAgencySettings: (settings)     => http.put('/admin/agency-settings', settings),
 }
 
 export default http

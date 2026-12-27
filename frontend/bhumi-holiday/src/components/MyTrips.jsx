@@ -4,20 +4,12 @@ import toast from 'react-hot-toast'
 import { useAuth } from '../store/AuthContext'
 import { ticketAPI, isSignInExpired } from '../services/api'
 import { waLink } from '../utils/constants'
+import { saveFile } from '../utils/saveFile'
 import {
   splitTrips, countdown, formatDay, formatMoment, checkIn, ticketAirline, checkInReminderIcs,
 } from '../utils/tripUtils'
 
 const cardCls = 'bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700'
-
-function saveFile(blob, name) {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  a.click()
-  URL.revokeObjectURL(url)
-}
 
 /** What the traveller can do about check-in right now. */
 function CheckInReminder({ trip, now }) {

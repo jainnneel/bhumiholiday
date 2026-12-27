@@ -1,14 +1,16 @@
-import { useRef } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { useAuth } from '../store/AuthContext'
+import { useSiteSettings } from '../store/SiteSettingsContext'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import EnquiryForm from '../components/EnquiryForm'
 import FlightSearchWidget from '../components/FlightSearchWidget'
+import TrustSection from '../components/TrustSection'
 import BrandLogo from '../components/Logo'
 import usePageMeta from '../utils/usePageMeta'
 import { PAGES } from '../utils/pageMeta'
 import { FLIGHT_ROUTES, ORIGIN, routePath } from '../utils/flightRoutes'
+import { BOOKING_STEPS, SERVICES, TRAIN_SERVICE } from '../utils/services'
 
 // ─── Animation helpers ────────────────────────────────────────────────────────
 const fadeUp = (delay = 0) => ({
@@ -30,105 +32,15 @@ const AIRLINES = [
   { name: 'Star Air',         code: 'S5', color: '#0B3D91' },
 ]
 
-const FEATURES = [
-  {
-    icon:  'fa-tag',
-    title: 'Exclusive Coupons',
-    desc:  'Get a personal coupon worth up to 5% off the moment you sign up — auto-applied on every search.',
-    color: 'amber',
-    grad:  'from-amber-50 to-orange-50 dark:from-amber-900/10 dark:to-orange-900/10',
-    ic:    'text-amber-600 bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400',
-  },
-  {
-    icon:  'fa-bolt',
-    title: 'Real-time Pricing',
-    desc:  'Live fares from all major Indian airlines. No stale data, no checkout surprises.',
-    color: 'brand',
-    grad:  'from-brand-50 to-sky-50 dark:from-brand-900/10 dark:to-sky-900/10',
-    ic:    'text-brand-600 bg-brand-100 dark:bg-brand-900/30 dark:text-brand-400',
-  },
-  {
-    icon:  'fa-brands fa-whatsapp',
-    title: 'WhatsApp Booking',
-    desc:  'One-tap inquiry to our team with all flight details prefilled. We handle the rest.',
-    color: 'emerald',
-    grad:  'from-emerald-50 to-green-50 dark:from-emerald-900/10 dark:to-green-900/10',
-    ic:    'text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-400',
-  },
-  {
-    icon:  'fa-plane',
-    title: 'All Major Airlines',
-    desc:  'IndiGo, Air India, Air India Express, SpiceJet, Akasa Air and more — in one unified search.',
-    color: 'sky',
-    grad:  'from-sky-50 to-blue-50 dark:from-sky-900/10 dark:to-blue-900/10',
-    ic:    'text-sky-600 bg-sky-100 dark:bg-sky-900/30 dark:text-sky-400',
-  },
-  {
-    icon:  'fa-users',
-    title: 'Group and Wedding Quotes',
-    desc:  'One quote for the whole party. Tell us the route, dates and number of travellers.',
-    link:  { to: '/group-booking', label: 'Ask for a group quote' },
-    color: 'rose',
-    grad:  'from-rose-50 to-pink-50 dark:from-rose-900/10 dark:to-pink-900/10',
-    ic:    'text-rose-600 bg-rose-100 dark:bg-rose-900/30 dark:text-rose-400',
-  },
-  {
-    icon:  'fa-shield-alt',
-    title: 'Passwordless Auth',
-    desc:  'Secure OTP-based login. Just your email — nothing to remember or store.',
-    color: 'purple',
-    grad:  'from-purple-50 to-violet-50 dark:from-purple-900/10 dark:to-violet-900/10',
-    ic:    'text-purple-600 bg-purple-100 dark:bg-purple-900/30 dark:text-purple-400',
-  },
-]
-
-const HOW_IT_WORKS = [
-  { step: '01', icon: 'fa-user-plus',         title: 'Create Account',    desc: 'Sign up with email + OTP in under 30 seconds. No password required.' },
-  { step: '02', icon: 'fa-gift',              title: 'Receive Coupon',    desc: 'A personal discount code worth up to 5% is generated and emailed instantly.' },
-  { step: '03', icon: 'fa-search',            title: 'Search Flights',    desc: 'Find domestic fares with your coupon auto-applied for instant savings.' },
-  { step: '04', icon: 'fa-brands fa-whatsapp', title: 'Book via WhatsApp', desc: 'Send a full flight inquiry to our team in one tap. Done.' },
-]
-
-// ─── Blurred coupon teaser for guests ────────────────────────────────────────
-function CouponTeaser() {
-  return (
-    <div className="relative rounded-3xl overflow-hidden">
-      {/* Blurred coupon preview */}
-      <div className="select-none pointer-events-none" style={{ filter: 'blur(7px)', opacity: 0.55 }}>
-        <div className="coupon-card-premium">
-          <div className="text-center">
-            <p className="text-white/50 text-xs uppercase tracking-widest mb-2">Your Exclusive Coupon</p>
-            <p className="text-5xl font-black text-yellow-300 mb-3">Up to 5%</p>
-            <div className="bg-white/10 rounded-2xl px-8 py-3 border border-white/20 inline-block">
-              <span className="text-2xl font-black tracking-[0.25em] font-mono text-white">BH••••••</span>
-            </div>
-            <p className="text-white/40 text-xs mt-3">Min. fare ₹2,500 · Max. ₹5,000 savings</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Glassmorphic unlock overlay */}
-      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-white/5 to-gray-50/60 dark:to-gray-950/70">
-        <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl rounded-2xl shadow-2xl
-                        border border-white dark:border-gray-700 px-8 py-6 text-center mx-6">
-          <div className="w-12 h-12 bg-amber-50 dark:bg-amber-900/30 rounded-2xl flex items-center justify-center mx-auto mb-3">
-            <i className="fas fa-lock text-amber-500 text-lg" />
-          </div>
-          <p className="text-base font-bold text-gray-900 dark:text-white mb-1">Unlock Your Free Coupon</p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 leading-relaxed">
-            Sign up free to get a personal coupon<br />worth up to 5% off domestic flights
-          </p>
-          <Link to="/signup"
-            className="inline-flex items-center gap-2 bg-gradient-to-r from-brand-600 to-brand-500
-                       hover:from-brand-700 hover:to-brand-600 text-white text-sm font-bold
-                       px-6 py-2.5 rounded-xl transition-all shadow-lg shadow-brand-500/30
-                       hover:shadow-xl hover:shadow-brand-500/40 hover:-translate-y-0.5">
-            <i className="fas fa-gift" />Get Free Coupon
-          </Link>
-        </div>
-      </div>
-    </div>
-  )
+/** What to expect from us, beside the enquiry form. */
+function promises({ loaded, replyMinutes, trainsEnabled }) {
+  return [
+    { icon: 'fa-clock', title: loaded ? `Reply within ${replyMinutes} minutes` : 'We reply on WhatsApp', text: 'During office hours' },
+    { icon: 'fa-tag',   title: "We'll try to beat your quote", text: "If we can't, we'll tell you honestly" },
+    ...(trainsEnabled
+      ? [{ icon: 'fa-train', title: "Flight too costly? We'll check trains too", text: '15 years of railway booking experience' }]
+      : []),
+  ]
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -136,15 +48,15 @@ function CouponTeaser() {
 // ─────────────────────────────────────────────────────────────────────────────
 export default function LandingPage({ darkMode, setDarkMode }) {
   usePageMeta(PAGES.home)
-  const { user } = useAuth()
-  const navigate  = useNavigate()
+  const settings = useSiteSettings()
+  const services = settings.trainsEnabled ? [...SERVICES, TRAIN_SERVICE] : SERVICES
 
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-gray-950 overflow-x-hidden">
       <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
 
       {/* ═══════════════════════════════════════════════════════════════════════
-          HERO — gradient background + embedded search widget
+          HERO — what we offer, with the enquiry form in the first screen
       ═══════════════════════════════════════════════════════════════════════ */}
       <section className="relative flex flex-col items-center justify-start pt-16 sm:pt-20 pb-16 sm:pb-20 overflow-hidden"
         style={{ background: 'linear-gradient(160deg, #0d1a7a 0%, #1340d8 40%, #0ea5e9 75%, #38bdf8 100%)' }}>
@@ -175,71 +87,37 @@ export default function LandingPage({ darkMode, setDarkMode }) {
           <i className="fas fa-plane text-[200px] text-white" style={{ transform: 'rotate(-15deg)' }} />
         </motion.div>
 
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 w-full">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 w-full grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-5 sm:gap-8 lg:gap-12 lg:items-center pt-4 sm:pt-8">
 
-          {/* ── Headline group ── two lines on phones, where the trust badges are hidden to
-              keep the search near the top. */}
-          <div className="text-center mb-4 sm:mb-8 pt-4 sm:pt-6">
+          {/* On phones this sits above the form, so it is kept short enough for the first question to
+              stay on the first screen. */}
+          <div>
+            <p className="text-white/80 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-3">Travel agency in Ahmedabad</p>
             <h1 className="text-white font-black tracking-tight text-2xl leading-8 sm:text-4xl lg:text-5xl sm:leading-tight [text-wrap:balance]">
-              Search flights. Book with a real person in Ahmedabad.
+              Planning a holiday? Send us your quote before you pay.
             </h1>
-            <p className="text-white/85 text-sm sm:text-lg mt-2 sm:mt-3 sm:mb-4 max-w-2xl mx-auto">
-              Compare live domestic fares, then our team books your ticket on WhatsApp.
+            <p className="text-white/90 text-sm sm:text-lg mt-2 sm:mt-4 max-w-2xl [text-wrap:pretty]">
+              We&apos;ll show you what&apos;s missing, explain the policies in plain words, and try to get you a better deal.
             </p>
 
-            {/* Trust badges */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.28 }}
-              className="hidden sm:flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-white/60 text-sm"
-            >
-              <span className="flex items-center gap-1.5">
-                <i className="fas fa-check-circle text-emerald-400 text-xs" />No account needed
-              </span>
-              <span className="flex items-center gap-1.5">
-                <i className="fas fa-gift text-amber-400 text-xs" />Free coupon on signup
-              </span>
-              <span className="flex items-center gap-1.5">
-                <i className="fab fa-whatsapp text-green-400 text-xs" />WhatsApp booking
-              </span>
-            </motion.div>
+            <ul className="mt-4 sm:mt-7 space-y-2 sm:space-y-4">
+              {promises(settings).map(({ icon, title, text }) => (
+                <li key={icon} className="flex items-start gap-3">
+                  <i className={`fas ${icon} text-amber-300 text-sm sm:text-base w-5 text-center mt-0.5 sm:mt-1`} />
+                  <p className="text-white leading-tight sm:leading-snug">
+                    <span className="block text-sm sm:text-base font-bold">{title}</span>
+                    <span className="block text-xs sm:text-sm text-white/85">{text}</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* ── Search Card ── */}
-          <motion.div
-            initial={{ opacity: 0, y: 32 }}
-            animate={{ opacity: 1,  y:  0 }}
-            transition={{ delay: 0.3, type: 'spring', stiffness: 90, damping: 20 }}
-          >
-            {/* Guest nudge — compact single line on mobile */}
-            {!user && (
-              <motion.div
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1,  y:  0 }}
-                transition={{ delay: 0.4 }}
-                className="flex items-center gap-2.5 bg-amber-400/15 backdrop-blur-sm
-                           border border-amber-400/30 rounded-2xl px-4 py-2.5 mb-3"
-              >
-                <i className="fas fa-gift text-amber-300 text-sm flex-shrink-0" />
-                <p className="text-xs sm:text-sm text-white/85 flex-1 min-w-0">
-                  <strong className="text-white">FREE coupon, up to 5% off</strong>
-                  <span className="hidden sm:inline"> — sign up in 30 seconds</span>
-                </p>
-                <Link to="/signup"
-                  className="flex-shrink-0 text-xs font-bold text-amber-900 bg-amber-300
-                             hover:bg-amber-200 px-3 py-1.5 rounded-lg transition-all whitespace-nowrap">
-                  Get it free
-                </Link>
-              </motion.div>
-            )}
-
-            {/* Search card */}
-            <div className="bg-white dark:bg-gray-800 rounded-2xl sm:rounded-3xl shadow-2xl shadow-black/20
-                            border border-white/60 dark:border-gray-700 p-4 sm:p-6 md:p-8">
-              <FlightSearchWidget navigates />
-            </div>
-          </motion.div>
+          <section aria-label="Send us your trip"
+            className="bg-white dark:bg-gray-800 rounded-2xl sm:rounded-3xl shadow-2xl shadow-black/20
+                       border border-white/60 dark:border-gray-700 p-4 sm:p-7">
+            <EnquiryForm source="HOMEPAGE" />
+          </section>
         </div>
 
         {/* Bottom wave */}
@@ -250,6 +128,21 @@ export default function LandingPage({ darkMode, setDarkMode }) {
           <svg viewBox="0 0 1440 72" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full hidden dark:block" preserveAspectRatio="none">
             <path d="M0 72H1440V36C1200 72 960 0 720 36C480 72 240 0 0 36V72Z" fill="#030712"/>
           </svg>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          FLIGHT SEARCH
+      ═══════════════════════════════════════════════════════════════════════ */}
+      <section id="flights" className="pt-14 pb-4 bg-white dark:bg-gray-950 scroll-mt-16">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-6">
+            <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-2">Search flights within India</h2>
+            <p className="text-sm text-gray-600 dark:text-gray-300">See live fares now. You do not need an account.</p>
+          </div>
+          <div className="bg-white dark:bg-gray-800 rounded-2xl sm:rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700 p-4 sm:p-6 md:p-8">
+            <FlightSearchWidget navigates />
+          </div>
         </div>
       </section>
 
@@ -313,157 +206,56 @@ export default function LandingPage({ darkMode, setDarkMode }) {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════════════
-          COUPON DISCOVERY
+          SERVICES
       ═══════════════════════════════════════════════════════════════════════ */}
-      <section className="py-24 bg-gray-50/70 dark:bg-gray-900">
+      <section id="services" className="py-20 bg-gray-50/70 dark:bg-gray-900 scroll-mt-16">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-
-            {/* Text side */}
-            <motion.div {...fadeUp()}>
-              <span className="inline-flex items-center gap-2 bg-amber-100 dark:bg-amber-900/30
-                               text-amber-700 dark:text-amber-400 text-[11px] font-bold
-                               uppercase tracking-widest px-3.5 py-1.5 rounded-full mb-5">
-                <i className="fas fa-gift" />Exclusive Offer
-              </span>
-
-              <h2 className="text-4xl md:text-5xl font-black text-gray-900 dark:text-white mb-5 leading-tight">
-                Your personal<br />
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-sky-500">
-                  Up to 5% discount
-                </span>
-              </h2>
-
-              <p className="text-gray-500 dark:text-gray-400 text-lg leading-relaxed mb-8">
-                Sign up free and receive a personalised coupon code — auto-applied on every flight search. Emailed instantly.
-              </p>
-
-              <ul className="space-y-4 mb-10">
-                {[
-                  { text: 'Up to 5% off domestic fares of ₹2,500+ (max ₹5,000)', icon: 'fa-plane-departure' },
-                  { text: 'Auto-applied — no manual entry needed',    icon: 'fa-magic' },
-                  { text: 'Remove or re-apply at any time',           icon: 'fa-redo' },
-                  { text: 'Coupon emailed immediately after signup',  icon: 'fa-envelope' },
-                ].map((item, i) => (
-                  <li key={i} className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl flex items-center justify-center flex-shrink-0">
-                      <i className={`fas ${item.icon} text-emerald-500 text-xs`} />
-                    </div>
-                    <span className="text-gray-700 dark:text-gray-300 font-medium">{item.text}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="flex flex-wrap gap-3">
-                <Link to="/signup"
-                  className="inline-flex items-center gap-2 bg-gradient-to-r from-brand-600 to-brand-500
-                             hover:from-brand-700 hover:to-brand-600 text-white font-bold
-                             px-7 py-3.5 rounded-2xl shadow-lg shadow-brand-500/25
-                             hover:shadow-xl hover:shadow-brand-500/30 hover:-translate-y-0.5
-                             transition-all duration-200">
-                  <i className="fas fa-rocket" />Get Free Coupon
-                </Link>
-                <Link to="/login"
-                  className="inline-flex items-center gap-2 bg-white dark:bg-gray-800 text-brand-600
-                             dark:text-brand-400 font-bold px-7 py-3.5 rounded-2xl border-2
-                             border-brand-200 dark:border-brand-700
-                             hover:border-brand-400 dark:hover:border-brand-500
-                             hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-all duration-200">
-                  Already have one?
-                </Link>
-              </div>
-            </motion.div>
-
-            {/* Visual side */}
-            <motion.div {...fadeUp(0.15)}>
-              {user ? (
-                <div className="coupon-card-premium">
-                  <div className="text-center py-2">
-                    <div className="inline-flex items-center gap-2 bg-emerald-400/20 rounded-full px-3 py-1 mb-4">
-                      <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
-                      <span className="text-white/80 text-xs font-semibold">Coupon Active</span>
-                    </div>
-                    <p className="text-4xl font-black text-yellow-300 mb-2">Up to 5%</p>
-                    <p className="text-white/60 text-sm mb-6">Your exclusive discount is ready</p>
-                    <Link to="/dashboard"
-                      className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25
-                                 text-white font-semibold px-6 py-2.5 rounded-2xl transition-all border border-white/20">
-                      <i className="fas fa-th-large" />View Dashboard
-                    </Link>
-                  </div>
+          <motion.h2 {...fadeUp()} className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white text-center mb-10">
+            What we help with
+          </motion.h2>
+          <ul className="flex flex-wrap justify-center gap-5">
+            {services.map(({ icon, title, text, link }) => (
+              <li key={title}
+                className="w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.834rem)] rounded-2xl p-6 bg-white dark:bg-gray-800
+                           border border-gray-100 dark:border-gray-700">
+                <div className="w-11 h-11 text-brand-600 bg-brand-50 dark:bg-brand-900/30 dark:text-brand-400 rounded-xl flex items-center justify-center mb-4">
+                  <i className={`fas ${icon} text-lg`} />
                 </div>
-              ) : (
-                <CouponTeaser />
-              )}
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════════════════
-          FEATURES
-      ═══════════════════════════════════════════════════════════════════════ */}
-      <section id="features" className="py-24 bg-white dark:bg-gray-950">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <motion.div {...fadeUp()} className="text-center mb-14">
-            <p className="text-brand-600 dark:text-brand-400 font-bold text-xs uppercase tracking-widest mb-3">
-              Why Bhumi Holidays
-            </p>
-            {/*<h2 className="text-4xl md:text-5xl font-black text-gray-900 dark:text-white leading-tight">*/}
-            {/*  Everything to fly smarter*/}
-            {/*</h2>*/}
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {FEATURES.map((f, i) => (
-              <motion.div key={i} {...fadeUp(i * 0.06)}
-                className={`relative rounded-2xl p-6 border border-gray-100 dark:border-gray-700/60
-                            bg-gradient-to-br ${f.grad}
-                            hover:border-brand-200 dark:hover:border-brand-700/60
-                            hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group`}>
-                <div className={`w-11 h-11 ${f.ic} rounded-xl flex items-center justify-center mb-4 transition-transform group-hover:scale-110`}>
-                  <i className={`fas ${f.icon} text-lg`} />
-                </div>
-                <h3 className="font-bold text-gray-900 dark:text-white mb-2 text-base">{f.title}</h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{f.desc}</p>
-                {f.link && (
-                  <Link to={f.link.to} className="inline-block mt-3 text-sm font-semibold text-brand-600 dark:text-brand-400 hover:underline">
-                    {f.link.label} <span aria-hidden="true">→</span>
+                <h3 className="font-bold text-gray-900 dark:text-white mb-2 text-base">{title}</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{text}</p>
+                {link && (
+                  <Link to={link.to} className="inline-block mt-3 text-sm font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+                    {link.label} <span aria-hidden="true">→</span>
                   </Link>
                 )}
-              </motion.div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════════════
           HOW IT WORKS
       ═══════════════════════════════════════════════════════════════════════ */}
-      <section id="how-it-works" className="py-24 bg-gray-50/70 dark:bg-gray-900">
+      <section id="how-it-works" className="py-20 bg-white dark:bg-gray-950 scroll-mt-16">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <motion.div {...fadeUp()} className="text-center mb-14">
-            <p className="text-brand-600 dark:text-brand-400 font-bold text-xs uppercase tracking-widest mb-3">
-              Simple Process
-            </p>
-            <h2 className="text-4xl md:text-5xl font-black text-gray-900 dark:text-white">
-              Get flying in 4 steps
-            </h2>
-          </motion.div>
+          <motion.h2 {...fadeUp()} className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white text-center mb-10">
+            How it works
+          </motion.h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 relative">
             {/* Connecting line (desktop) */}
             <div className="hidden lg:block absolute top-12 left-[12.5%] right-[12.5%] h-px
                             bg-gradient-to-r from-transparent via-brand-200 dark:via-brand-800 to-transparent pointer-events-none" />
 
-            {HOW_IT_WORKS.map((s, i) => (
+            {BOOKING_STEPS.map((s, i) => (
               <motion.div key={i} {...fadeUp(i * 0.09)}
                 className="relative bg-white dark:bg-gray-800 rounded-2xl p-6
                            border border-gray-100 dark:border-gray-700 text-center
                            hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                 {/* Step number */}
-                <span className="absolute top-3.5 right-4 text-[11px] font-black text-gray-200 dark:text-gray-700 tracking-wider">
-                  {s.step}
+                <span className="absolute top-3.5 right-4 text-xs font-bold text-gray-400 dark:text-gray-500">
+                  {i + 1}
                 </span>
                 {/* Icon circle */}
                 <div className="relative w-14 h-14 mx-auto mb-5">
@@ -475,17 +267,19 @@ export default function LandingPage({ darkMode, setDarkMode }) {
                   <div className="absolute inset-0 bg-brand-500/20 rounded-2xl blur-md -z-10" />
                 </div>
                 <h3 className="font-bold text-gray-900 dark:text-white mb-2">{s.title}</h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{s.desc}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{s.text}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
+      <TrustSection />
+
       {/* ═══════════════════════════════════════════════════════════════════════
           CTA BANNER
       ═══════════════════════════════════════════════════════════════════════ */}
-      <section className="py-24 relative overflow-hidden"
+      <section className="py-20 relative overflow-hidden"
         style={{ background: 'linear-gradient(135deg, #0d1a7a 0%, #1340d8 50%, #0ea5e9 100%)' }}>
         {/* Dot pattern */}
         <div className="absolute inset-0 opacity-[0.06] pointer-events-none">
@@ -503,34 +297,27 @@ export default function LandingPage({ darkMode, setDarkMode }) {
               <BrandLogo size="lg" transparent showText={false} className="drop-shadow-2xl" />
             </div>
 
-            <h2 className="text-4xl md:text-5xl font-black text-white mb-5 leading-tight">
-              Start saving on<br />flights today
+            <h2 className="text-3xl md:text-4xl font-black text-white mb-4 leading-tight [text-wrap:balance]">
+              Not sure about a quote you got?
             </h2>
 
-            <p className="text-white/65 text-xl mb-10 leading-relaxed">
-              Create a free account, get your coupon and book your next flight with Bhumi Holidays.
+            <p className="text-white/85 text-lg mb-8 leading-relaxed">
+              Send it to us before you pay. It&apos;s free, and you don&apos;t need an account.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/signup"
+              <Link to="/check-my-quote"
                 className="inline-flex items-center justify-center gap-2.5 bg-white text-brand-700
                            hover:bg-brand-50 font-bold px-8 py-4 rounded-2xl shadow-xl
                            hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-200 text-base">
-                <i className="fas fa-rocket" />Get Started Free
+                Check my quote
               </Link>
-              <button onClick={() => navigate('/search')}
+              <Link to="/search"
                 className="inline-flex items-center justify-center gap-2.5 bg-white/12 hover:bg-white/20
                            border border-white/25 text-white font-semibold px-8 py-4 rounded-2xl
                            hover:-translate-y-0.5 transition-all duration-200 text-base backdrop-blur-sm">
-                <i className="fas fa-search" />Search Flights
-              </button>
-            </div>
-
-            {/* Mini trust strip */}
-            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 mt-10 text-white/40 text-xs font-medium">
-              <span><i className="fas fa-lock mr-1.5" />Secure OTP login</span>
-              <span><i className="fas fa-shield-alt mr-1.5" />No spam, ever</span>
-              <span><i className="fas fa-times-circle mr-1.5" />Cancel anytime</span>
+                <i className="fas fa-search" />Search flights
+              </Link>
             </div>
           </motion.div>
         </div>

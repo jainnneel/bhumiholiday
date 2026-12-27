@@ -167,13 +167,8 @@ export default function Signup({ darkMode, setDarkMode }) {
     setLoading(false)
 
     if (res.ok) {
-      if (res.coupon) {
-        toast.success('Account created! Coupon sent 📩', { duration: 5000 })
-        navigate('/coupon-success')
-      } else {
-        toast.success('Account created successfully!')
-        navigate('/dashboard')
-      }
+      toast.success('Account created successfully!')
+      navigate('/dashboard')
     } else {
       toast.error(res.error || 'Signup failed')
     }
@@ -203,7 +198,7 @@ export default function Signup({ darkMode, setDarkMode }) {
               <BrandLogo size="lg" showText={false} />
             </div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Create your account</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Get exclusive flight deals instantly</p>
+            <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">See your trips and tickets in one place</p>
           </motion.div>
 
           {/* Steps indicator */}

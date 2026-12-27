@@ -5,6 +5,7 @@
  */
 
 import { useState, useEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { waLink, WA_MSG_DOMESTIC, WA_MSG_INTERNATIONAL, BRAND } from '../utils/constants'
 
@@ -39,6 +40,7 @@ function rectsOverlap(a, b, margin) {
 }
 
 export default function FloatingWhatsApp() {
+  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const [covering, setCovering] = useState(false)
   const bubbleRef = useRef(null)
@@ -74,6 +76,7 @@ export default function FloatingWhatsApp() {
   }, [])
 
   const hidden = covering && !open
+  if (/^\/(admin|agent)(\/|$)/.test(pathname)) return null // these areas have their own way to reach us
 
   return (
     <div

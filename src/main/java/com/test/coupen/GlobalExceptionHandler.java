@@ -1,6 +1,10 @@
 package com.test.coupen;
 
+import com.test.coupen.agency.service.AgencyConflictException;
+import com.test.coupen.agency.service.AgentRequiredException;
+import com.test.coupen.auth.AdminRequiredException;
 import com.test.coupen.auth.LoginRequiredException;
+import com.test.coupen.auth.TooManyRequestsException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +27,31 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(LoginRequiredException.class)
     public ResponseEntity<Map<String, String>> handleLoginRequired(LoginRequiredException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(AdminRequiredException.class)
+    public ResponseEntity<Map<String, String>> handleAdminRequired(AdminRequiredException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(AgentRequiredException.class)
+    public ResponseEntity<Map<String, String>> handleAgentRequired(AgentRequiredException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("error", ex.getMessage()));
+    }
+
+    /** "code" lets the website offer the right next step, such as searching again. */
+    @ExceptionHandler(AgencyConflictException.class)
+    public ResponseEntity<Map<String, String>> handleAgencyConflict(AgencyConflictException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("error", ex.getMessage(), "code", ex.getCode().name()));
+    }
+
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<Map<String, String>> handleTooManyRequests(TooManyRequestsException ex) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                 .body(Map.of("error", ex.getMessage()));
     }
 

@@ -1,14 +1,18 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import PageHeader from '../components/PageHeader'
 import CustomDatePicker from '../components/CustomDatePicker'
+import Field from '../components/FormField'
+import LeadResult from '../components/LeadResult'
 import usePageMeta from '../utils/usePageMeta'
 import useHydrated from '../utils/useHydrated'
 import { PAGES } from '../utils/pageMeta'
-import { localIsoDate } from '../utils/flightUtils'
-import { buildGroupMessage, openWhatsApp } from '../utils/whatsappMessage'
-import { waLink } from '../utils/constants'
+import { formatIsoDate, localIsoDate } from '../utils/flightUtils'
+import { PHONE_ERROR, SEND_NOTICE, phoneDigits } from '../utils/enquiry'
+import useSaveLead from '../utils/useSaveLead'
+import { buildGroupMessage } from '../utils/whatsappMessage'
 
 const cardCls  = 'bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm'
 const h2Cls    = 'text-xl sm:text-2xl font-black text-gray-900 dark:text-white mb-4'
@@ -17,7 +21,7 @@ const labelCls = 'block text-sm font-semibold text-gray-700 dark:text-gray-300 m
 const OCCASIONS = ['Wedding', 'Family or friends', 'Company', 'School or college', 'Pilgrimage', 'Other']
 
 const STEPS = [
-  { title: 'Tell us the trip',  text: 'Fill in the form and send it on WhatsApp.' },
+  { title: 'Tell us the trip',  text: 'Fill in the form. We save it, so you do not have to write it twice.' },
   { title: 'Get one quote',     text: 'We look for seats for everyone and reply with the options.' },
   { title: 'Approve and pay',   text: 'You see the fare rules and charges first. Nothing is booked until you say yes.' },
   { title: 'Get the tickets',   text: 'We need each name exactly as on the traveller’s photo ID.' },
@@ -44,22 +48,12 @@ function validate(form, isReturn) {
   else if (isReturn && form.departDate && form.returnDate < form.departDate) {
     errors.returnDate = 'The return date is before the departure date'
   }
-  if (!/^\d+$/.test(form.travellers.trim()) || Number(form.travellers) < 2) {
-    errors.travellers = 'Enter the number of travellers, 2 or more'
+  if (!/^\d{1,3}$/.test(form.travellers.trim()) || Number(form.travellers) < 2) {
+    errors.travellers = 'Enter the number of travellers, from 2 to 999'
   }
   if (!form.name.trim()) errors.name = 'Enter your name'
-  if (form.mobile.replace(/\D/g, '').length < 10) errors.mobile = 'Enter a 10-digit mobile number'
+  if (!phoneDigits(form.mobile)) errors.mobile = PHONE_ERROR
   return errors
-}
-
-function Field({ id, label, error, children }) {
-  return (
-    <div>
-      <label htmlFor={id} id={`${id}-label`} className={labelCls}>{label}</label>
-      {children}
-      {error && <p id={`${id}-error`} className="text-sm text-red-600 dark:text-red-400 mt-1">{error}</p>}
-    </div>
-  )
 }
 
 export default function GroupQuotePage({ darkMode, setDarkMode }) {
@@ -70,7 +64,7 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
   const [form,     setForm]     = useState(EMPTY)
   const [isReturn, setIsReturn] = useState(true)
   const [errors,   setErrors]   = useState({})
-  const [sent,     setSent]     = useState('') // the message, once WhatsApp was opened with it
+  const lead = useSaveLead()
 
   const set = (key, value) => {
     setForm((f) => ({ ...f, [key]: value }))
@@ -86,15 +80,36 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
       document.getElementById(`group-${firstWrong}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
-    const message = buildGroupMessage({
-      ...form,
-      from: form.from.trim(), to: form.to.trim(), travellers: form.travellers.trim(),
-      name: form.name.trim(), mobile: form.mobile.trim(), notes: form.notes.trim(),
-      returnDate: isReturn ? form.returnDate : '',
-    })
-    setSent(message)
-    openWhatsApp(message)
+    send()
   }
+
+  const trip = {
+    ...form,
+    from: form.from.trim(), to: form.to.trim(), travellers: form.travellers.trim(),
+    name: form.name.trim(), mobile: form.mobile.trim(), notes: form.notes.trim(),
+    returnDate: isReturn ? form.returnDate : '',
+  }
+
+  const send = () => lead.save({
+    source: 'GROUP_BOOKING',
+    from: trip.from,
+    to: trip.to,
+    travelMonth: trip.departDate.slice(0, 7),
+    travellers: Number(trip.travellers),
+    checkTrains: false,
+    name: trip.name,
+    phone: trip.mobile,
+    details: [
+      `Occasion: ${trip.occasion}`,
+      `Departure: ${formatIsoDate(trip.departDate)}`,
+      `Return: ${trip.returnDate ? formatIsoDate(trip.returnDate) : 'One way'}`,
+      ...(trip.notes ? [`Notes: ${trip.notes}`] : []),
+    ].join('\n'),
+    consent: true,
+    consentText: SEND_NOTICE,
+  })
+
+  const { status } = lead.state
 
   const input = (key, props = {}) => (
     <input
@@ -103,6 +118,7 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
       onChange={(e) => set(key, e.target.value)}
       aria-invalid={!!errors[key]}
       aria-describedby={errors[key] ? `group-${key}-error` : undefined}
+      maxLength={120}
       className={`input-premium ${errors[key] ? '!border-red-400' : ''}`}
       {...props}
     />
@@ -120,6 +136,13 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
       <main className="max-w-5xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 space-y-10">
         <section className={`${cardCls} shadow-xl p-6 sm:p-8`}>
           <h2 className={h2Cls}>Get a group quote</h2>
+          {status === 'saved' || status === 'failed' ? (
+            <LeadResult
+              lead={{ ...lead, reset: () => { setForm(EMPTY); lead.reset() } }}
+              onRetry={send}
+              message={(number) => buildGroupMessage({ ...trip, number })}
+            />
+          ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <Field id="group-occasion" label="What is the trip for?">
@@ -175,24 +198,18 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
             </div>
 
             <Field id="group-notes" label="Anything else? (optional)">
-              <textarea id="group-notes" rows={3} value={form.notes} onChange={(e) => set('notes', e.target.value)}
+              <textarea id="group-notes" rows={3} maxLength={1500} value={form.notes} onChange={(e) => set('notes', e.target.value)}
                 placeholder="e.g. 5 guests join from Mumbai" className="input-premium" />
             </Field>
 
-            <button type="submit" className="btn-whatsapp w-full justify-center py-3.5 text-base">
-              <i className="fab fa-whatsapp text-xl" />Get my quote on WhatsApp
+            <button type="submit" disabled={status === 'saving'} className="btn-primary w-full py-3.5 text-base">
+              {status === 'saving' ? <><i className="fas fa-circle-notch fa-spin" />Sending</> : 'Get my group quote'}
             </button>
-            {sent ? (
-              <p role="status" className="text-sm text-gray-700 dark:text-gray-200 text-center">
-                Now press Send in WhatsApp, so we receive it. Didn&apos;t open?{' '}
-                <a href={waLink(sent)} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-600 dark:text-brand-400 underline">Open WhatsApp</a>
-              </p>
-            ) : (
-              <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-                WhatsApp opens with the message ready. You press Send.
-              </p>
-            )}
+            <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
+              {SEND_NOTICE} <Link to="/privacy" target="_blank" className="underline">Privacy policy</Link>
+            </p>
           </form>
+          )}
         </section>
 
         <section>

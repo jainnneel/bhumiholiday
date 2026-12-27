@@ -6,6 +6,7 @@ import { useAuth } from '../store/AuthContext'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import BrandLogo from '../components/Logo'
+import { afterSignIn } from '../utils/signIn'
 import usePageMeta from '../utils/usePageMeta'
 
 const STEP = { EMAIL: 'email', OTP: 'otp' }
@@ -19,7 +20,8 @@ export default function Login({ darkMode, setDarkMode }) {
   })
   const { sendOtp, verifyOtp, login } = useAuth()
   const navigate = useNavigate()
-  const { state } = useLocation() // returnTo: the page that asked for the sign-in
+  const location = useLocation()
+  const forAgents = new URLSearchParams(location.search).get('next') === '/agent'
 
   const [step, setStep]           = useState(STEP.EMAIL)
   const [email, setEmail]         = useState('')
@@ -97,7 +99,7 @@ export default function Login({ darkMode, setDarkMode }) {
 
     if (lRes.ok) {
       toast.success('Welcome back!')
-      navigate(state?.returnTo || '/dashboard', { replace: true })
+      navigate(afterSignIn(location, lRes.user), { replace: true })
     } else {
       toast.error(lRes.error || 'Login failed')
     }
@@ -132,7 +134,7 @@ export default function Login({ darkMode, setDarkMode }) {
               <BrandLogo size="lg" showText={false} />
             </div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Welcome back</h1>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Sign in to Bhumi Holidays</p>
+            <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">{forAgents ? 'Agent login' : 'Sign in to Bhumi Holidays'}</p>
           </motion.div>
 
           {/* Card */}
@@ -241,8 +243,8 @@ export default function Login({ darkMode, setDarkMode }) {
             {/* Divider */}
             <div className="mt-6 pt-6 border-t border-gray-100 dark:border-gray-700 text-center text-sm text-gray-500">
               Don't have an account?{' '}
-              <Link to="/signup" className="text-brand-600 font-semibold hover:text-brand-700">
-                Sign up free
+              <Link to={forAgents ? '/agent/apply' : '/signup'} className="text-brand-600 font-semibold hover:text-brand-700">
+                {forAgents ? 'Apply for an agent account' : 'Sign up free'}
               </Link>
             </div>
           </motion.div>

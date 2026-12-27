@@ -38,10 +38,17 @@ public class UserEntity {
     /** Stores the coupon code generated for this user on signup */
     private String coupenCode;
 
+    /** A {@link UserRole} as text. Empty on accounts from before roles existed: those are travellers. */
+    @Column(length = 20)
+    private String role;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
     // ── Getters & Setters ──────────────────────────────────────────────────────
+
+    public UserRole getRole() { return role == null ? UserRole.TRAVELLER : UserRole.valueOf(role); }
+    public void setRole(UserRole role) { this.role = role.name(); }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

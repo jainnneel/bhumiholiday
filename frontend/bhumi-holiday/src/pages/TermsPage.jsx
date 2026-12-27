@@ -4,7 +4,7 @@ import { BRAND } from '../utils/constants'
 import usePageMeta from '../utils/usePageMeta'
 import { PAGES } from '../utils/pageMeta'
 
-const UPDATED = '23 December 2026'
+const UPDATED = '27 December 2026'
 
 const SECTIONS = [
   {
@@ -27,6 +27,16 @@ const SECTIONS = [
     ),
   },
   {
+    title: 'Enquiries and quotes',
+    body: (
+      <p>
+        Sending us an enquiry or a quote is free, and it is not a booking. The reply time we show is for our first
+        reply during office hours. Finding the full price can take longer. We will try to beat a quote you already
+        have, but we cannot promise it. Prices can change until your booking is confirmed.
+      </p>
+    ),
+  },
+  {
     title: 'Booking and payment',
     body: (
       <ul>
@@ -39,12 +49,25 @@ const SECTIONS = [
   },
   {
     title: 'Coupons',
-    // Keep in step with the coupon AuthService creates at signup.
     body: (
       <p>
-        The signup coupon gives up to 5% off domestic fares of ₹2,500 or more per person. The most it can save is
-        ₹5,000. You need to be signed in to use a coupon. It has no cash value.
+        We no longer give out coupons when you sign up. A coupon you already have still works after you sign in, under
+        the discount, lowest fare and maximum saving shown on your dashboard. It has no cash value.
       </p>
+    ),
+  },
+  {
+    title: 'Travel agent accounts',
+    body: (
+      <ul>
+        <li>Agent accounts are for travel agencies. We decide who gets one and may block an account at any time.</li>
+        <li>Agent prices and coupons are for the agency we gave them to. Do not share your login, prices or coupons.</li>
+        <li>A booking request reserves the coupon shown with it. It does not hold a seat or a fare. The fare is final only when our team confirms it.</li>
+        <li>If the airline or hotel changes its price before we confirm, we work out your price again and show you the change.</li>
+        <li>A coupon counts as used when we issue the booking. It becomes free again when a request is cancelled, or when we do not answer it within the time shown.</li>
+        <li>The details saved in our system count, not the text of a WhatsApp message.</li>
+        <li>Our normal terms on payment, changes, cancellations and refunds also apply to agent bookings.</li>
+      </ul>
     ),
   },
   {

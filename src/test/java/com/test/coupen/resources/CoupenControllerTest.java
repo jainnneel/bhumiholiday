@@ -1,6 +1,7 @@
 package com.test.coupen.resources;
 
 import com.test.coupen.auth.LoginRequiredException;
+import com.test.coupen.service.AdminAccessService;
 import com.test.coupen.service.CoupenService;
 import com.test.coupen.service.FlightService;
 import com.test.coupen.service.LoginSessionService;
@@ -51,6 +52,9 @@ class CoupenControllerTest {
 
     @MockitoBean
     private LoginSessionService loginSessionService;
+
+    @MockitoBean
+    private AdminAccessService adminAccessService;
 
     @BeforeEach
     void setUp() {

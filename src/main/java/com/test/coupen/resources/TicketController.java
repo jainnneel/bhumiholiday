@@ -4,6 +4,7 @@ import com.test.coupen.TicketRequestDto;
 import com.test.coupen.dto.TicketSummaryDto;
 import com.test.coupen.entity.TicketEntity;
 import com.test.coupen.repository.TicketRepository;
+import com.test.coupen.service.AdminAccessService;
 import com.test.coupen.service.EmailService;
 import com.test.coupen.service.LoginSessionService;
 import com.test.coupen.service.PdfGeneratorService;
@@ -24,7 +25,10 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/** Tickets are for signed-in customers only: every method starts with {@link LoginSessionService#requireEmail}. */
+/**
+ * Only an admin can make a ticket: it carries our name, and the PNR and price are typed in.
+ * Customers can list and download their own.
+ */
 @RestController
 @RequestMapping("/api/ticket")
 @CrossOrigin(origins = "*")
@@ -46,11 +50,14 @@ public class TicketController {
     @Autowired
     private LoginSessionService loginSessionService;
 
+    @Autowired
+    private AdminAccessService adminAccessService;
+
     @PostMapping("/email")
     public ResponseEntity<String> emailTicket(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
             @RequestBody TicketRequestDto request) {
-        loginSessionService.requireEmail(authorization);
+        adminAccessService.requireAdmin(authorization);
         try {
             String pnr = request.getPnr();
             byte[] pdfBytes = pdfGeneratorService.generateTicketPdf(request, pnr);
@@ -69,7 +76,7 @@ public class TicketController {
     public ResponseEntity<byte[]> downloadTicket(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
             @RequestBody TicketRequestDto request) {
-        loginSessionService.requireEmail(authorization);
+        adminAccessService.requireAdmin(authorization);
         try {
             String pnr = request.getPnr();
             byte[] pdfBytes = pdfGeneratorService.generateTicketPdf(request, pnr);

@@ -1,5 +1,6 @@
 import { BRAND, BUSINESS_HOURS } from './constants'
 import { FLIGHT_ROUTES, ORIGIN, routeName, routePath } from './flightRoutes'
+import { PACKAGES, packagePath } from './packages'
 
 /**
  * Title, description and structured data of every public page, in one place.
@@ -64,8 +65,8 @@ const breadcrumb = (name, path) => ({
 export const PAGES = {
   home: {
     path: '/',
-    title: 'Domestic Flight Booking in Ahmedabad',
-    description: 'Compare live domestic fares on IndiGo, Air India, SpiceJet and Akasa Air. Get up to 5% off with a free coupon and book on WhatsApp with Bhumi Holidays.',
+    title: 'Holiday and Flight Quotes in Ahmedabad',
+    description: 'Planning a holiday? Send Bhumi Holidays, Ahmedabad, your quote before you pay. We check flights, hotels and packages and try to get you a better deal.',
     jsonLd: jsonLd(WEBSITE, AGENCY),
   },
   search: {
@@ -75,8 +76,14 @@ export const PAGES = {
   },
   signup: {
     path: '/signup',
-    title: 'Get Your Free Coupon',
-    description: 'Create a free Bhumi Holidays account in under 30 seconds and get a personal coupon worth up to 5% off domestic flights.',
+    title: 'Create an Account',
+    description: 'Create a free Bhumi Holidays account to see your trips, download your e-tickets again and send flight enquiries without typing your details each time.',
+  },
+  checkQuote: {
+    path: '/check-my-quote',
+    title: 'Check My Travel Quote',
+    description: 'Got a quote for a flight, hotel or holiday package? Send it to Bhumi Holidays before you pay. We show you what is missing and try to get you a better deal.',
+    jsonLd: jsonLd(breadcrumb('Check my quote', '/check-my-quote')),
   },
   contact: {
     path: '/contact',
@@ -104,12 +111,12 @@ export const PAGES = {
   privacy: {
     path: '/privacy',
     title: 'Privacy Policy',
-    description: 'What personal details Bhumi Holidays collects when you search, sign up or book a flight, why we need them, who receives them and how to have them deleted.',
+    description: 'What personal details Bhumi Holidays collects when you search, enquire, sign up or book, why we need them, who receives them and how to have them deleted.',
   },
   terms: {
     path: '/terms',
     title: 'Terms of Use',
-    description: 'How fares, bookings, payments, coupons, changes and cancellations work when you book a flight through Bhumi Holidays.',
+    description: 'How enquiries, fares, bookings, payments, coupons, agent accounts, changes and cancellations work at Bhumi Holidays.',
   },
   notFound: {
     path: '/404',
@@ -126,9 +133,18 @@ export const routeMeta = (route) => ({
   jsonLd: jsonLd(breadcrumb(routeName(route), routePath(route))),
 })
 
+export const packageMeta = (trip) => ({
+  path: packagePath(trip),
+  title: `${trip.name} Holiday Package`,
+  description: trip.description,
+  noindex: !trip.published,
+  jsonLd: jsonLd(breadcrumb(`${trip.name} holiday package`, packagePath(trip))),
+})
+
 /** Every page that gets its own static HTML and belongs in the sitemap. */
 export const PUBLIC_PAGES = [
-  PAGES.home, PAGES.search, PAGES.signup, PAGES.contact, PAGES.about, PAGES.payment, PAGES.group,
+  PAGES.home, PAGES.checkQuote, PAGES.search, PAGES.signup, PAGES.contact, PAGES.about, PAGES.payment, PAGES.group,
   ...FLIGHT_ROUTES.map(routeMeta),
+  ...PACKAGES.filter((trip) => trip.published).map(packageMeta),
   PAGES.privacy, PAGES.terms,
 ]

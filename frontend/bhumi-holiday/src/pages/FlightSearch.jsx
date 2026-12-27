@@ -7,22 +7,27 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import CouponCard from '../components/CouponCard'
 import CouponNotice from '../components/CouponNotice'
+import FlightCard from '../components/FlightCard'
 import FlightSearchWidget from '../components/FlightSearchWidget'
 import InternationalInquiry from '../components/InternationalInquiry'
+import LeadResult from '../components/LeadResult'
 import SkeletonCard from '../components/SkeletonCard'
 import { flightAPI, isSignInExpired } from '../services/api'
 import {
-  normaliseFlights, applyFlightFilters, validateSearch, isInternationalSearch, clampCount, formatIsoDate, searchPath,
+  normaliseFlights, applyFlightFilters, validateSearch, isInternationalSearch, clampCount, formatIsoDate, searchPath, airportCity,
 } from '../utils/flightUtils'
 import { shareFlight } from '../utils/shareFlight'
-import { buildWhatsAppMessage, openWhatsApp } from '../utils/whatsappMessage'
+import { PHONE_ERROR, SEND_NOTICE, phoneDigits } from '../utils/enquiry'
+import useSaveLead from '../utils/useSaveLead'
+import { buildFlightDetails, buildWhatsAppMessage, enquiryIntro } from '../utils/whatsappMessage'
 import { waLink, WA_MSG_INTERNATIONAL } from '../utils/constants'
 import TicketModal from '../components/TicketModal'
 import usePageMeta from '../utils/usePageMeta'
 import { PAGES } from '../utils/pageMeta'
 
 // ── Booking / WhatsApp modal ─────────────────────────────────────────────────
-function BookingModal({ flight, couponCode, user, onClose }) {
+function BookingModal({ flight, search, couponCode, user, onClose }) {
+  const lead = useSaveLead()
   const adults   = parseInt(flight.adult)    || 0
   const children = parseInt(flight.child)    || 0
   const infants  = parseInt(flight.infrants) || 0
@@ -55,7 +60,7 @@ function BookingModal({ flight, couponCode, user, onClose }) {
   const validate = () => {
     if (!email.trim() || !mobile.trim()) { setError('Please fill email and mobile'); return false }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setError('Enter a valid email address'); return false }
-    if (mobile.replace(/\D/g, '').length < 10) { setError('Enter a valid 10-digit mobile number'); return false }
+    if (!phoneDigits(mobile)) { setError(PHONE_ERROR); return false }
     for (let i = 0; i < total; i++) {
       if (!passengers[i]?.first.trim() || !passengers[i]?.last.trim()) {
         setError('Please fill all passenger names'); return false
@@ -71,16 +76,30 @@ function BookingModal({ flight, couponCode, user, onClose }) {
     address: user?.address || '',
   }
 
-  const handleSubmit = () => {
-    if (!validate()) return
-    const msg = buildWhatsAppMessage({ flight, passengers, email, mobile, coupon: couponCode, ...billingFields })
-    onClose()
-    openWhatsApp(msg)
-  }
+  const buildMessage = () =>
+    buildWhatsAppMessage({ flight, passengers, email, mobile, coupon: couponCode, ...billingFields })
+
+  // Passenger names and billing details go to WhatsApp only: the lead needs just enough to call back.
+  const send = () => lead.save({
+    source: 'FLIGHT',
+    from: airportCity(flight.from),
+    to: airportCity(flight.to),
+    travelMonth: search.date.slice(0, 7),
+    travellers: total,
+    checkTrains: false,
+    name: [user?.firstName, user?.lastName].filter(Boolean).join(' ') || `${passengers[0].first.trim()} ${passengers[0].last.trim()}`,
+    phone: mobile.trim(),
+    email: email.trim(),
+    details: buildFlightDetails({ flight, coupon: couponCode }),
+    consent: true,
+    consentText: SEND_NOTICE,
+  })
+
+  const handleSubmit = () => { if (validate()) send() }
 
   const handleCopy = () => {
     if (!validate()) return
-    const msg = buildWhatsAppMessage({ flight, passengers, email, mobile, coupon: couponCode, ...billingFields })
+    const msg = buildMessage()
     if (navigator.clipboard) {
       navigator.clipboard.writeText(msg).then(() => toast.success('Message copied to clipboard!'))
     } else {
@@ -119,6 +138,15 @@ function BookingModal({ flight, couponCode, user, onClose }) {
             </button>
           </div>
 
+          {lead.state.status === 'saved' || lead.state.status === 'failed' ? (
+            <LeadResult
+              lead={{ ...lead, reset: onClose }}
+              resetLabel="Back to the flights"
+              onRetry={send}
+              message={(number) => `${enquiryIntro(number)}\n${buildMessage()}`}
+            />
+          ) : (
+          <>
           {/* Flight summary strip */}
           <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-3 mb-4 flex flex-wrap gap-4 text-sm">
             <span className="flex items-center gap-1.5 text-brand-600 dark:text-brand-400 font-semibold">
@@ -185,135 +213,67 @@ function BookingModal({ flight, couponCode, user, onClose }) {
             <button onClick={handleCopy} className="btn-secondary flex-shrink-0 py-3 px-4 text-sm">
               <i className="far fa-copy text-sm" />Copy
             </button>
-            <button onClick={handleSubmit} className="btn-whatsapp flex-1 py-3 min-w-[150px]">
-              <i className="fab fa-whatsapp text-lg" />Send on WhatsApp
+            <button onClick={handleSubmit} disabled={lead.state.status === 'saving'}
+              className="btn-primary flex-1 !px-4 text-sm min-w-[150px]">
+              {lead.state.status === 'saving' ? <><i className="fas fa-circle-notch fa-spin" />Sending</> : 'Send inquiry'}
             </button>
           </div>
+          <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-3">
+            {SEND_NOTICE} <Link to="/privacy" target="_blank" className="underline">Privacy policy</Link>
+          </p>
+          </>
+          )}
         </div>
       </motion.div>
     </div>
   )
 }
 
-// ── Flight Card ───────────────────────────────────────────────────────────────
-function FlightCard({ flight, onInquiry, onTicket, onShare, isBestDeal = false, isLoggedIn = false }) {
+// ── Price and buttons of a result ─────────────────────────────────────────────
+/** Fare per person, with the coupon's saving when there is one. */
+function FarePrice({ flight }) {
   const savings = flight.hasPersonDiscount
     ? Math.round(parseFloat(flight.perPerson) - parseFloat(flight.dicPerPerson))
     : 0
 
-  const stopsColor =
-    flight.stops === 0 ? 'text-emerald-500' :
-    flight.stops === 1 ? 'text-amber-500'   : 'text-red-500'
-
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      className={`flight-card relative ${isBestDeal ? 'ring-2 ring-brand-400 dark:ring-brand-500' : ''}`}
-    >
-      {/* Best Deal ribbon */}
-      {isBestDeal && (
-        <div className="absolute -top-px -right-px z-10">
-          <div className="bg-brand-600 text-white text-xs font-bold px-3 py-1 rounded-bl-xl rounded-tr-2xl flex items-center gap-1">
-            <i className="fas fa-star text-yellow-300 text-xs" />Best Deal
-          </div>
-        </div>
+    <>
+      <p className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 leading-none">
+        ₹{Number(flight.dicPerPerson).toLocaleString()}
+      </p>
+      <p className="text-xs text-gray-400 mt-0.5">per person</p>
+      {flight.hasPersonDiscount && (
+        <p className="text-xs text-gray-400 line-through mt-0.5">₹{Number(flight.perPerson).toLocaleString()}</p>
       )}
-
-      {/* Top bar */}
-      <div className="bg-gray-50 dark:bg-gray-700/50 px-4 sm:px-5 py-2.5 flex items-center justify-between border-b border-gray-100 dark:border-gray-700">
-        <span className="font-semibold text-sm text-gray-800 dark:text-gray-100">{flight.airlineInfo}</span>
-        <span className="text-xs text-gray-400">
-          <i className="far fa-calendar-alt mr-1" />{flight.formattedDate}
+      {savings > 0 && (
+        <span className="inline-block bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400 text-xs font-bold px-2 py-0.5 rounded-full mt-1">
+          Save ₹{savings.toLocaleString()}
         </span>
-      </div>
+      )}
+      <p className="text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400 mt-1">
+        Total ₹{Number(flight.dicPrice).toLocaleString()}
+      </p>
+    </>
+  )
+}
 
-      {/* Body */}
-      <div className="p-4 sm:p-5">
-        {/* Route row */}
-        <div className="flex items-center gap-2 sm:gap-4 mb-4">
-          <div className="text-center min-w-[52px] sm:min-w-[60px]">
-            <p className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white leading-none">{flight.fromTime}</p>
-            <p className="text-xs font-bold text-gray-400 uppercase mt-1">{flight.fromc}</p>
-          </div>
-
-          <div className="flex-1 flex flex-col items-center px-1">
-            <p className="text-xs font-semibold text-gray-400 mb-1">{flight.duration}</p>
-            <div className="w-full flex items-center">
-              <div className="flex-1 h-px bg-gray-200 dark:bg-gray-600" />
-              <i className="fas fa-plane text-brand-400 text-xs mx-1.5 sm:mx-2" />
-              <div className="flex-1 h-px bg-gray-200 dark:bg-gray-600" />
-            </div>
-            <p className={`text-xs font-semibold mt-1 ${stopsColor}`}>
-              {flight.stops === 0 ? 'Non-stop' : `${flight.stops} Stop${flight.stops > 1 ? 's' : ''}`}
-            </p>
-          </div>
-
-          <div className="text-center min-w-[52px] sm:min-w-[60px]">
-            <p className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white leading-none">{flight.toTime}</p>
-            <p className="text-xs font-bold text-gray-400 uppercase mt-1">{flight.toc}</p>
-          </div>
-        </div>
-
-        {/* The supplier also returns nearby airports (a BOM search includes NMI). */}
-        {((flight.searchedToCode && flight.toc && flight.toc !== flight.searchedToCode) ||
-          (flight.searchedFromCode && flight.fromc && flight.fromc !== flight.searchedFromCode)) && (
-          <p className="-mt-2 mb-3 text-xs font-medium text-amber-600 dark:text-amber-400">
-            <i className="fas fa-map-marker-alt mr-1" />
-            {flight.toc !== flight.searchedToCode
-              ? `Arrives at ${flight.toc}, not ${flight.searchedToCode}`
-              : `Departs from ${flight.fromc}, not ${flight.searchedFromCode}`}
-          </p>
-        )}
-
-        {/* Price + Actions row */}
-        <div className="flex items-start justify-between gap-3">
-          {/* Price */}
-          <div className="min-w-0">
-            <p className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 leading-none">
-              ₹{Number(flight.dicPerPerson).toLocaleString()}
-            </p>
-            <p className="text-xs text-gray-400 mt-0.5">per person</p>
-            {flight.hasPersonDiscount && (
-              <p className="text-xs text-gray-400 line-through mt-0.5">₹{Number(flight.perPerson).toLocaleString()}</p>
-            )}
-            {savings > 0 && (
-              <span className="inline-block bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400 text-xs font-bold px-2 py-0.5 rounded-full mt-1">
-                Save ₹{savings.toLocaleString()}
-              </span>
-            )}
-            <p className="text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400 mt-1">
-              Total ₹{Number(flight.dicPrice).toLocaleString()}
-            </p>
-          </div>
-
-          {/* Actions */}
-          <div className="flex flex-col gap-1.5 flex-shrink-0 min-w-[108px] sm:min-w-[130px]">
-            <button onClick={() => onInquiry(flight)} className="btn-whatsapp w-full justify-center text-sm py-2">
-              <i className="fab fa-whatsapp text-base" />Inquiry
-            </button>
-            {isLoggedIn && (
-              <button onClick={() => onTicket(flight)}
-                className="w-full inline-flex items-center justify-center gap-1.5 bg-white dark:bg-gray-700 text-brand-600 dark:text-brand-400 font-semibold text-sm py-2 rounded-xl border-2 border-brand-200 dark:border-brand-700 hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-all duration-200">
-                <i className="fas fa-ticket-alt text-xs" />Get Ticket
-              </button>
-            )}
-            <button onClick={() => onShare(flight)}
-              className="w-full inline-flex items-center justify-center gap-1.5 text-gray-600 dark:text-gray-300 font-semibold text-sm py-2 rounded-xl border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-              <i className="fas fa-share-alt text-xs" />Share
-            </button>
-            {flight.seatLeft && parseInt(flight.seatLeft) > 0 && parseInt(flight.seatLeft) <= 9 && (
-              <p className="text-xs text-amber-500 font-medium text-center">
-                <i className="fas fa-exclamation-triangle mr-1" />
-                {flight.seatLeft} {parseInt(flight.seatLeft) === 1 ? 'seat' : 'seats'} left
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-    </motion.div>
+function FlightActions({ flight, onInquiry, onTicket, onShare, canMakeTicket }) {
+  return (
+    <>
+      <button onClick={() => onInquiry(flight)} className="btn-whatsapp w-full justify-center text-sm py-2">
+        <i className="fab fa-whatsapp text-base" />Inquiry
+      </button>
+      {canMakeTicket && (
+        <button onClick={() => onTicket(flight)}
+          className="w-full inline-flex items-center justify-center gap-1.5 bg-white dark:bg-gray-700 text-brand-600 dark:text-brand-400 font-semibold text-sm py-2 rounded-xl border-2 border-brand-200 dark:border-brand-700 hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-all duration-200">
+          <i className="fas fa-ticket-alt text-xs" />Get Ticket
+        </button>
+      )}
+      <button onClick={() => onShare(flight)}
+        className="w-full inline-flex items-center justify-center gap-1.5 text-gray-600 dark:text-gray-300 font-semibold text-sm py-2 rounded-xl border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+        <i className="fas fa-share-alt text-xs" />Share
+      </button>
+    </>
   )
 }
 
@@ -329,7 +289,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
   const [searched,    setSearched]    = useState(false)
   const [searchError, setSearchError] = useState(null) // message when the last search failed
   const [rejectedCoupon, setRejectedCoupon] = useState(null) // code that made the last search fail
-  const [lockedCoupon,   setLockedCoupon]   = useState(null) // code left out because nobody is signed in
+  const [lockedCoupon,   setLockedCoupon]   = useState(null) // code left out because the sign-in ran out
   const [international,  setInternational]  = useState(false) // the last search left India: no live fares
   const [lastSearch,  setLastSearch]  = useState(null) // {from, to, date, adults, children, coupon}
   const [modalFlight,  setModalFlight]  = useState(null)
@@ -405,7 +365,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
       return
     }
 
-    // The backend refuses coupons from guests. They still see the fares, without the discount.
+    // The backend refuses coupons from guests, so a code in a link is left out for them.
     const cp = user ? asked : null
     const abroad = isInternationalSearch({ from, to })
     setLoading(!abroad)
@@ -415,7 +375,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
     setSearched(true)
     setSearchError(null)
     setRejectedCoupon(null)
-    setLockedCoupon(asked && !cp ? asked : null)
+    setLockedCoupon(null)
     setLastSearch({ ...params, coupon: cp })
     // Reset filters
     setFilterAirline(''); setFilterSearch(''); setFilterStops('All'); setFilterMin(''); setFilterMax('')
@@ -474,6 +434,11 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
     setFilterAirline(''); setFilterSearch(''); setFilterStops('All'); setFilterMin(''); setFilterMax('')
   }
 
+  // Among all results, not just the filtered ones: the label has to be true for the whole search.
+  const lowestFareId = allFlights.reduce(
+    (lowest, flight) => (!lowest || Number(flight.dicPerPerson) < Number(lowest.dicPerPerson) ? flight : lowest), null,
+  )?.rowId
+
   const activeFilterCount = [filterAirline, filterSearch, filterStops !== 'All' ? 'x' : '', filterMin, filterMax].filter(Boolean).length
 
   const initialParams = {
@@ -517,7 +482,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-2">
             <h1 className="text-2xl sm:text-3xl font-black text-white">Search Domestic Flights</h1>
-            <p className="text-white/65 mt-1 text-xs sm:text-sm">Lowest fares · Live prices · No account required</p>
+            <p className="text-white/65 mt-1 text-xs sm:text-sm">Live fares · No account needed</p>
             {/* International inquiry pill */}
             <a
               href={waLink(WA_MSG_INTERNATIONAL)}
@@ -539,20 +504,6 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
           animate={{ opacity: 1, y: 0 }}
           className="bg-white dark:bg-gray-800 rounded-2xl sm:rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700 p-4 sm:p-6 md:p-8 -mt-6 sm:-mt-8 mb-4 sm:mb-6"
         >
-          {/* Guest coupon nudge */}
-          {!user && (
-            <div className="flex items-center gap-2.5 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-xl px-3.5 py-2.5 mb-4">
-              <i className="fas fa-gift text-amber-500 flex-shrink-0 text-sm" />
-              <p className="text-xs sm:text-sm text-amber-700 dark:text-amber-300 flex-1 min-w-0">
-                <strong>Get up to 5% off</strong><span className="hidden sm:inline"> — sign up free to unlock your exclusive coupon</span>
-              </p>
-              <Link to="/signup"
-                className="flex-shrink-0 text-xs font-bold text-white bg-amber-500 hover:bg-amber-600 px-3 py-1.5 rounded-lg transition-all whitespace-nowrap">
-                Get Coupon
-              </Link>
-            </div>
-          )}
-
           {/* Coupon widget for logged-in users */}
           {user && coupon && (
             <div className="mb-5">
@@ -706,16 +657,21 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
             ) : (
               <div className="space-y-3">
                 <AnimatePresence>
-                  {filtered.map((flight, idx) => (
+                  {filtered.map((flight) => (
                     <FlightCard
                       key={`${flight.rowId}-${flight.fromTime}`}
                       flight={flight}
-                      onInquiry={setModalFlight}
-                      onTicket={setTicketFlight}
-                      onShare={(f) => shareFlight(f, lastSearch)}
-                      isBestDeal={idx === 0}
-                      isLoggedIn={!!user}
-                    />
+                      isLowestFare={flight.rowId === lowestFareId}
+                      price={<FarePrice flight={flight} />}
+                    >
+                      <FlightActions
+                        flight={flight}
+                        onInquiry={setModalFlight}
+                        onTicket={setTicketFlight}
+                        onShare={(f) => shareFlight(f, lastSearch)}
+                        canMakeTicket={!!user?.admin}
+                      />
+                    </FlightCard>
                   ))}
                 </AnimatePresence>
               </div>
@@ -772,6 +728,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
         {modalFlight && (
           <BookingModal
             flight={modalFlight}
+            search={lastSearch}
             couponCode={lastSearch?.coupon || ''}
             user={user}
             onClose={() => setModalFlight(null)}
@@ -781,7 +738,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
 
       {/* Ticket Modal */}
       <AnimatePresence>
-        {ticketFlight && user && (
+        {ticketFlight && user?.admin && (
           <TicketModal
             flight={ticketFlight}
             lastSearch={lastSearch}

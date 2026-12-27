@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { Toaster } from 'react-hot-toast'
 import App from './App'
 import { AuthProvider } from './store/AuthContext'
+import { SiteSettingsProvider } from './store/SiteSettingsContext'
 import ErrorBoundary from './components/ErrorBoundary'
 
 /**
@@ -15,7 +16,9 @@ export default function AppRoot({ prerendered = false }) {
     <StrictMode>
       <AuthProvider prerendered={prerendered}>
         <ErrorBoundary>
-          <App prerendered={prerendered} />
+          <SiteSettingsProvider>
+            <App prerendered={prerendered} />
+          </SiteSettingsProvider>
         </ErrorBoundary>
         <Toaster
           position="top-right"

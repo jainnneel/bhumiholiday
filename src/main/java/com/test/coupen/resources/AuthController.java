@@ -1,17 +1,24 @@
 package com.test.coupen.resources;
 
 import com.test.coupen.auth.AuthResponse;
+import com.test.coupen.auth.LoginRequiredException;
 import com.test.coupen.auth.SendOtpRequest;
 import com.test.coupen.auth.SignupRequest;
+import com.test.coupen.auth.TooManyRequestsException;
 import com.test.coupen.auth.VerifyOtpRequest;
 import com.test.coupen.service.AuthService;
 import com.test.coupen.service.LoginSessionService;
+import com.test.coupen.service.RequestLimiter;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Duration;
 import java.util.Map;
 
 @RestController
@@ -25,6 +32,9 @@ public class AuthController {
     @Autowired
     private LoginSessionService loginSessionService;
 
+    @Autowired
+    private RequestLimiter requestLimiter;
+
     // ── POST /auth/send-otp ────────────────────────────────────────────────────
     /**
      * Generates a 6-digit OTP, stores it in the DB, and sends it to the user's
@@ -33,13 +43,21 @@ public class AuthController {
      */
     @PostMapping("/send-otp")
     public ResponseEntity<Map<String, Object>> sendOtp(
-            @RequestBody @Valid SendOtpRequest request) {
+            @RequestBody @Valid SendOtpRequest request, HttpServletRequest http) {
         try {
+            if (!requestLimiter.allow("send-otp", http, 30, Duration.ofMinutes(10))) {
+                throw new TooManyRequestsException("Too many codes requested. Please try again in 10 minutes.");
+            }
             String otp = authService.sendOtp(request.getEmail());
 
             return ResponseEntity.ok(Map.of(
                 "success", true,
                 "message", "OTP sent to " + request.getEmail()
+            ));
+        } catch (TooManyRequestsException ex) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of(
+                "success", false,
+                "message", ex.getMessage()
             ));
         } catch (Exception ex) {
             return ResponseEntity.badRequest().body(Map.of(
@@ -86,7 +104,14 @@ public class AuthController {
      */
     @PostMapping("/signup")
     public ResponseEntity<AuthResponse> signup(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
             @RequestBody @Valid SignupRequest request) {
+        // The sign-in token exists only after the OTP for that email was right. Without this check
+        // anyone could create an account in someone else's name by calling this address directly.
+        if (!isVerified(authorization, request.getEmail())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(AuthResponse.error("Please verify your email with the code we send you, then sign up."));
+        }
         try {
             AuthResponse resp = authService.signup(request);
             return ResponseEntity.ok(resp);
@@ -95,6 +120,14 @@ public class AuthController {
         } catch (Exception ex) {
             return ResponseEntity.internalServerError()
                 .body(AuthResponse.error("Signup failed. Please try again."));
+        }
+    }
+
+    private boolean isVerified(String authorization, String email) {
+        try {
+            return loginSessionService.requireEmail(authorization).equalsIgnoreCase(email.trim());
+        } catch (LoginRequiredException e) {
+            return false;
         }
     }
 }

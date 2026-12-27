@@ -189,6 +189,7 @@ export default function FlightSearchWidget({
   compact   = false,
   initial   = {},
   loading   = false,
+  forAgent  = false, // no coupon field and no group hint: the server picks an agent's coupon
 }) {
   const navigate = useNavigate()
   const couponEntry = useCouponEntry()
@@ -346,7 +347,7 @@ export default function FlightSearchWidget({
         />
       </div>
 
-      {adults + children >= GROUP_HINT_FROM && (
+      {!forAgent && adults + children >= GROUP_HINT_FROM && (
         <p className="text-sm text-gray-600 dark:text-gray-300">
           <i className="fas fa-users text-brand-500 text-xs mr-1.5" />
           Travelling as a group or for a wedding?{' '}
@@ -354,7 +355,7 @@ export default function FlightSearchWidget({
         </p>
       )}
 
-      <CouponField entry={couponEntry} returnTo={searchPath({ from, to, date, adults, children })} />
+      {!forAgent && <CouponField entry={couponEntry} />}
 
       {/* ── Search CTA — full width on all screen sizes ── */}
       <div className="pt-1">

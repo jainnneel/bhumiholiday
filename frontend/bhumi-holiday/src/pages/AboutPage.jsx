@@ -4,7 +4,9 @@ import Footer from '../components/Footer'
 import PageHeader from '../components/PageHeader'
 import usePageMeta from '../utils/usePageMeta'
 import { PAGES } from '../utils/pageMeta'
+import { useSiteSettings } from '../store/SiteSettingsContext'
 import { BRAND, BUSINESS_HOURS, FULL_ADDRESS, waLink, WA_MSG_GENERAL } from '../utils/constants'
+import { BOOKING_STEPS, SERVICES, TRAIN_SERVICE } from '../utils/services'
 
 const cardCls = 'bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm'
 const h2Cls   = 'text-xl sm:text-2xl font-black text-gray-900 dark:text-white mb-4'
@@ -22,22 +24,14 @@ const BUSINESS = [
   { label: 'Email',           value: BRAND.email,     href: BRAND.emailHref },
 ].filter(({ value }) => value)
 
-const SERVICES = [
-  { icon: 'fa-plane',    title: 'Domestic flights',      text: 'Compare fares from the main Indian airlines in one search. You do not need an account to look.' },
-  { icon: 'fa-globe',    title: 'International flights', text: 'Send us your cities and dates on WhatsApp, and we reply with the options.' },
-  { icon: 'fa-users',    title: 'Group bookings',        text: 'Travelling with ten or more people? Ask us for a quote for the whole group.', link: { to: '/group-booking', label: 'Get a group quote' } },
-  { icon: 'fa-headset',  title: 'Help after you book',   text: 'Contact us to change or cancel a ticket, or when an airline moves your flight.' },
-]
-
-const STEPS = [
-  { title: 'Search',  text: 'Choose your route and date to see live fares.' },
-  { title: 'Send',    text: 'Send the flight you want to us on WhatsApp with the passenger names.' },
-  { title: 'Pay',     text: 'Pay by bank transfer or UPI, using the details on our contact page.' },
-  { title: 'Fly',     text: 'We verify the payment, confirm the booking and send your e-ticket.' },
-]
+/** On top of what the homepage lists. */
+const HELP_AFTER =
+  { icon: 'fa-headset', title: 'Help after you book', text: 'Contact us to change or cancel a ticket, or when an airline moves your flight.' }
 
 export default function AboutPage({ darkMode, setDarkMode }) {
   usePageMeta(PAGES.about)
+  const { trainsEnabled } = useSiteSettings()
+  const services = [...SERVICES, ...(trainsEnabled ? [TRAIN_SERVICE] : []), HELP_AFTER]
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
@@ -45,7 +39,7 @@ export default function AboutPage({ darkMode, setDarkMode }) {
 
       <PageHeader
         title={`About ${BRAND.name}`}
-        intro={`We are a travel agency in Navrangpura, ${BRAND.city}. You compare live fares on this site, then our team books the ticket for you over WhatsApp.`}
+        intro={`We are a travel agency in Navrangpura, ${BRAND.city}. We help with flights, hotels, holiday packages and group trips, and you deal with a real person on WhatsApp or by phone.`}
       />
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 space-y-10">
@@ -79,7 +73,7 @@ export default function AboutPage({ darkMode, setDarkMode }) {
         <section>
           <h2 className={h2Cls}>What we do</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {SERVICES.map(({ icon, title, text, link }) => (
+            {services.map(({ icon, title, text, link }) => (
               <div key={title} className={`${cardCls} p-5`}>
                 <h3 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2.5">
                   <i className={`fas ${icon} text-brand-500 text-sm`} />{title}
@@ -94,7 +88,7 @@ export default function AboutPage({ darkMode, setDarkMode }) {
         <section>
           <h2 className={h2Cls}>How a booking works</h2>
           <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {STEPS.map(({ title, text }, i) => (
+            {BOOKING_STEPS.map(({ title, text }, i) => (
               <li key={title} className={`${cardCls} p-5`}>
                 <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-brand-600 text-white text-sm font-bold mb-3" aria-hidden="true">{i + 1}</span>
                 <h3 className="font-bold text-gray-900 dark:text-white mb-1">{title}</h3>

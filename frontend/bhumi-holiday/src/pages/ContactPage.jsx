@@ -4,7 +4,12 @@ import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import LeadResult from '../components/LeadResult'
+import { useReplyTime, useSiteSettings } from '../store/SiteSettingsContext'
 import { BRAND, BUSINESS_HOURS, FULL_ADDRESS, waLink, WA_MSG_GENERAL, WA_MSG_INTERNATIONAL } from '../utils/constants'
+import { PHONE_ERROR, SEND_NOTICE, phoneDigits } from '../utils/enquiry'
+import useSaveLead from '../utils/useSaveLead'
+import { buildContactMessage } from '../utils/whatsappMessage'
 import usePageMeta from '../utils/usePageMeta'
 import { PAGES } from '../utils/pageMeta'
 
@@ -49,11 +54,8 @@ const BANKS = [
 
 // ── FAQs ───────────────────────────────────────────────────────────────────────
 const FAQS = [
-  { q: 'How quickly will I get a response?', a: 'WhatsApp queries are answered within minutes during business hours. Email replies within 2–4 hours.' },
   { q: 'Can I book for a group of 10+ passengers?', a: 'Yes! We specialise in group bookings. WhatsApp us with the route and dates for a custom quote.' },
-  // Keep in step with the signup coupon AuthService creates: 5%, fare ≥ ₹2,500 per adult, savings capped at ₹5,000.
-  { q: 'What is the free signup coupon?', a: 'Sign up for a free account and we instantly generate your personal coupon for up to 5% off — valid on domestic fares of ₹2,500 or more per person, with savings capped at ₹5,000.' },
-  { q: 'Do you cover international flights?', a: 'Currently we focus on domestic Indian routes. For international bookings, please WhatsApp us directly and our team will assist you.' },
+  { q: 'Do you cover international flights?', a: 'Yes. Send us your cities and dates on WhatsApp, and our team replies with the options.' },
   { q: 'How do I get an invoice for my booking?', a: 'After booking via WhatsApp, our team emails a GST-compliant invoice within one business day.' },
 ]
 
@@ -132,9 +134,21 @@ export default function ContactPage({ darkMode, setDarkMode }) {
   usePageMeta(PAGES.contact)
   const [form, setForm]       = useState({ name: '', email: '', phone: '', subject: '', message: '' })
   const [errors, setErrors]   = useState({})
-  const [sent, setSent]       = useState(false)
-  const [sending, setSending] = useState(false)
   const [openFaq, setOpenFaq] = useState(null)
+  const { loaded, replyMinutes } = useSiteSettings()
+  const reply = useReplyTime()
+  const lead = useSaveLead()
+  const { status } = lead.state
+
+  const faqs = [
+    {
+      q: 'How quickly will I get a response?',
+      a: loaded
+        ? `On WhatsApp, within ${replyMinutes} minutes during office hours. Outside office hours, soon after we open again.`
+        : 'WhatsApp is the fastest way. We reply during our office hours, which are on this page.',
+    },
+    ...FAQS,
+  ]
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -147,7 +161,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
     if (!form.name.trim())    e.name    = 'Name is required'
     if (!form.email.trim())   e.email   = 'Email is required'
     else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = 'Enter a valid email'
-    if (!form.phone.trim())   e.phone   = 'Phone number is required'
+    if (!phoneDigits(form.phone)) e.phone = PHONE_ERROR
     if (!form.message.trim()) e.message = 'Message is required'
     return e
   }
@@ -156,23 +170,19 @@ export default function ContactPage({ darkMode, setDarkMode }) {
     e.preventDefault()
     const errs = validateForm()
     setErrors(errs)
-    if (Object.keys(errs).length > 0) return
-
-    setSending(true)
-    const text = encodeURIComponent(
-      `*New Inquiry — Bhumi Holidays*\n\n` +
-      `👤 *Name:* ${form.name}\n` +
-      `📧 *Email:* ${form.email}\n` +
-      `📞 *Phone:* ${form.phone}\n` +
-      `📌 *Subject:* ${form.subject || 'General'}\n\n` +
-      `💬 *Message:*\n${form.message}`
-    )
-    setTimeout(() => {
-      setSending(false)
-      setSent(true)
-      window.open(`https://wa.me/${BRAND.waNumber}?text=${text}`, '_blank')
-    }, 600)
+    if (Object.keys(errs).length === 0) send()
   }
+
+  const send = () => lead.save({
+    source: 'CONTACT',
+    checkTrains: false,
+    name: form.name.trim(),
+    phone: form.phone.trim(),
+    email: form.email.trim(),
+    details: `Subject: ${form.subject || 'General'}\n\n${form.message.trim()}`,
+    consent: true,
+    consentText: SEND_NOTICE,
+  })
 
   const inputCls = (key) =>
     `w-full px-4 py-3 rounded-xl border text-sm text-gray-900 dark:text-white placeholder-gray-400 bg-gray-50 dark:bg-gray-700/60
@@ -195,7 +205,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
             </span>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white mb-3">Get In Touch</h1>
             <p className="text-white/70 text-sm sm:text-base max-w-xl mx-auto">
-              Questions about flights, bookings, or payments? Reach us instantly via WhatsApp or fill the form below.
+              Questions about flights, bookings, or payments? Message us on WhatsApp or fill in the form below.
             </p>
           </motion.div>
         </div>
@@ -269,7 +279,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-bold text-white text-base leading-tight">International Flights Inquiry</p>
-            <p className="text-white/75 text-xs mt-0.5">Looking to fly abroad? Send us a direct WhatsApp message and we'll find the best options for you.</p>
+            <p className="text-white/75 text-xs mt-0.5">Looking to fly abroad? Send us your cities and dates on WhatsApp and we'll reply with the options.</p>
           </div>
           <div className="hidden sm:flex items-center gap-2 bg-white/20 text-white text-sm font-bold px-5 py-2.5 rounded-xl flex-shrink-0 hover:bg-white/30 transition-all">
             <i className="fab fa-whatsapp text-[#25d366] text-lg" />Inquire Now
@@ -281,31 +291,19 @@ export default function ContactPage({ darkMode, setDarkMode }) {
 
           {/* Contact form */}
           <motion.div {...fadeUp(0.1)} className="lg:col-span-3 bg-white dark:bg-gray-800 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700 p-6 sm:p-8">
-            {sent ? (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
-                className="flex flex-col items-center justify-center h-full py-12 text-center gap-4"
-              >
-                <div className="w-20 h-20 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                  <i className="fab fa-whatsapp text-4xl text-green-500" />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white">Opened in WhatsApp!</h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 max-w-xs">
-                  Your inquiry has been opened in WhatsApp. Our team replies within minutes.
-                </p>
-                <button
-                  onClick={() => { setSent(false); setForm({ name:'', email:'', phone:'', subject:'', message:'' }); setErrors({}) }}
-                  className="mt-2 px-6 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition-all"
-                >
-                  Send Another
-                </button>
-              </motion.div>
+            {status === 'saved' || status === 'failed' ? (
+              <LeadResult
+                lead={{ ...lead, reset: () => { setForm({ name: '', email: '', phone: '', subject: '', message: '' }); lead.reset() } }}
+                resetLabel="Send another message"
+                onRetry={send}
+                message={(number) => buildContactMessage({ ...form, number })}
+              />
             ) : (
               <>
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
                   <i className="fas fa-paper-plane text-brand-500" />Send Us a Message
                 </h2>
-                <p className="text-xs text-gray-400 dark:text-gray-500 mb-6">All fields are required. Message opens directly in WhatsApp.</p>
+                <p className="text-xs text-gray-400 dark:text-gray-500 mb-6">All fields except the subject are required.</p>
 
                 <form onSubmit={handleSubmit} noValidate className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -313,14 +311,14 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                       <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">
                         Full Name <span className="text-red-400">*</span>
                       </label>
-                      <input name="name" value={form.name} onChange={handleChange} placeholder="Rahul Sharma" className={inputCls('name')} />
+                      <input name="name" value={form.name} onChange={handleChange} placeholder="Rahul Sharma" autoComplete="name" maxLength={100} className={inputCls('name')} />
                       {errors.name && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><i className="fas fa-exclamation-circle text-[10px]" />{errors.name}</p>}
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">
                         Email <span className="text-red-400">*</span>
                       </label>
-                      <input name="email" type="email" value={form.email} onChange={handleChange} placeholder="rahul@email.com" className={inputCls('email')} />
+                      <input name="email" type="email" value={form.email} onChange={handleChange} placeholder="rahul@email.com" autoComplete="email" maxLength={150} className={inputCls('email')} />
                       {errors.email && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><i className="fas fa-exclamation-circle text-[10px]" />{errors.email}</p>}
                     </div>
                   </div>
@@ -330,7 +328,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                       <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">
                         Phone <span className="text-red-400">*</span>
                       </label>
-                      <input name="phone" type="tel" value={form.phone} onChange={handleChange} placeholder="+91 89803 45600" className={inputCls('phone')} />
+                      <input name="phone" type="tel" value={form.phone} onChange={handleChange} placeholder="10-digit mobile number" autoComplete="tel" maxLength={25} className={inputCls('phone')} />
                       {errors.phone && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><i className="fas fa-exclamation-circle text-[10px]" />{errors.phone}</p>}
                     </div>
                     <div>
@@ -342,7 +340,6 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                         <option>Flight Booking</option>
                         <option>International Flights</option>
                         <option>Price Query</option>
-                        <option>Coupon / Discount</option>
                         <option>Cancellation / Refund</option>
                         <option>Group Booking</option>
                         <option>Payment / Bank Transfer</option>
@@ -355,7 +352,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                     <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">
                       Message <span className="text-red-400">*</span>
                     </label>
-                    <textarea name="message" value={form.message} onChange={handleChange} rows={5} placeholder="Tell us your travel dates, route, number of passengers…" className={`${inputCls('message')} resize-none`} />
+                    <textarea name="message" value={form.message} onChange={handleChange} rows={5} maxLength={2500} placeholder="Tell us your travel dates, route, number of passengers…" className={`${inputCls('message')} resize-none`} />
                     {errors.message && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><i className="fas fa-exclamation-circle text-[10px]" />{errors.message}</p>}
                   </div>
 
@@ -368,16 +365,17 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                     </div>
                   )}
 
-                  <button type="submit" disabled={sending}
-                    className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-gradient-to-r from-[#25d366] to-[#128c7e] text-white font-bold text-sm hover:opacity-90 active:scale-95 transition-all disabled:opacity-60 shadow-md"
-                  >
-                    {sending
-                      ? <><i className="fas fa-circle-notch fa-spin" />Sending…</>
-                      : <><i className="fab fa-whatsapp text-lg" />Send via WhatsApp</>
+                  <button type="submit" disabled={status === 'saving'} className="btn-primary w-full py-3.5 text-sm">
+                    {status === 'saving'
+                      ? <><i className="fas fa-circle-notch fa-spin" />Sending</>
+                      : <><i className="fas fa-paper-plane text-sm" />Send message</>
                     }
                   </button>
-                  <p className="text-center text-[11px] text-gray-400 -mt-1">
-                    Your message opens in WhatsApp.
+                  {reply && (
+                    <p className="text-center text-sm font-semibold text-gray-800 dark:text-gray-100 -mt-1">We&apos;ll reply {reply.by}.</p>
+                  )}
+                  <p className="text-center text-xs text-gray-500 dark:text-gray-400 -mt-1">
+                    {SEND_NOTICE} <Link to="/privacy" target="_blank" className="underline">Privacy policy</Link>
                   </p>
                 </form>
               </>
@@ -403,8 +401,10 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                 ))}
               </div>
               <div className="mt-4 flex items-center gap-2 bg-green-50 dark:bg-green-900/20 rounded-xl px-3 py-2">
-                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
-                <span className="text-xs text-green-700 dark:text-green-400 font-medium">Typically reply within minutes on WhatsApp</span>
+                <i className="fab fa-whatsapp text-green-700 dark:text-green-400 flex-shrink-0" />
+                <span className="text-xs text-green-800 dark:text-green-300 font-medium">
+                  {loaded ? `We reply on WhatsApp within ${replyMinutes} minutes during these hours` : 'WhatsApp is the fastest way to reach us'}
+                </span>
               </div>
             </div>
 
@@ -453,10 +453,10 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                 <i className="fab fa-whatsapp text-4xl opacity-90" />
                 <div>
                   <p className="font-bold text-lg leading-tight">Book via WhatsApp</p>
-                  <p className="text-white/75 text-xs">Confirmed after payment · Best price</p>
+                  <p className="text-white/75 text-xs">Confirmed after we verify your payment</p>
                 </div>
               </div>
-              <p className="text-sm text-white/80 mb-4">Share your route and dates — we find the cheapest fare and confirm your booking once we have verified your payment.</p>
+              <p className="text-sm text-white/80 mb-4">Share your route and dates. We reply with the options and confirm your booking once we have verified your payment.</p>
               <a
                 href={waLink(WA_MSG_GENERAL)}
                 target="_blank" rel="noopener noreferrer"
@@ -506,7 +506,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
             <p className="text-gray-500 dark:text-gray-400 text-sm">Can't find your answer? Just WhatsApp us.</p>
           </div>
           <div className="max-w-3xl mx-auto space-y-3">
-            {FAQS.map((faq, i) => (
+            {faqs.map((faq, i) => (
               <motion.div key={i} {...fadeUp(i * 0.06)}
                 className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden"
               >
@@ -539,9 +539,9 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                 className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-brand-600 text-white font-semibold text-sm hover:bg-brand-700 transition-all shadow">
                 <i className="fas fa-search" />Search Flights
               </Link>
-              <Link to="/signup"
+              <Link to="/check-my-quote"
                 className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl border border-brand-200 dark:border-brand-700 text-brand-600 dark:text-brand-400 font-semibold text-sm hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-all">
-                <i className="fas fa-gift" />Get Free Coupon
+                Check my quote
               </Link>
             </div>
           </div>

@@ -3,7 +3,7 @@ package com.test.coupen.auth;
 import com.test.coupen.entity.CoupenEntity;
 
 /**
- * Returned by GET /user/profile?email=...
+ * Returned by GET /user/profile
  * Includes the user's details and their associated coupon (if any).
  */
 public class UserProfileResponse {
@@ -21,10 +21,16 @@ public class UserProfileResponse {
     /** The coupon linked to this user — null if none assigned yet */
     private CoupenEntity coupon;
 
+    /** Only decides which buttons the website shows. The server checks every admin request itself. */
+    private boolean admin;
+
+    /** PENDING, APPROVED, REJECTED or BLOCKED for a travel agent, null for everyone else. */
+    private String agentStatus;
+
     // ── Static factory ─────────────────────────────────────────────────────────
 
     public static UserProfileResponse from(com.test.coupen.entity.UserEntity user,
-                                           CoupenEntity coupon) {
+                                           CoupenEntity coupon, boolean admin) {
         UserProfileResponse r = new UserProfileResponse();
         r.userId    = user.getId();
         r.firstName = user.getFirstName();
@@ -36,6 +42,14 @@ public class UserProfileResponse {
         r.gst       = user.getGst();
         r.address   = user.getAddress();
         r.coupon    = coupon;
+        r.admin     = admin;
+        return r;
+    }
+
+    public static UserProfileResponse adminWithoutAccount(String email) {
+        UserProfileResponse r = new UserProfileResponse();
+        r.email = email;
+        r.admin = true;
         return r;
     }
 
@@ -70,4 +84,10 @@ public class UserProfileResponse {
 
     public CoupenEntity getCoupon() { return coupon; }
     public void setCoupon(CoupenEntity coupon) { this.coupon = coupon; }
+
+    public boolean isAdmin() { return admin; }
+    public void setAdmin(boolean admin) { this.admin = admin; }
+
+    public String getAgentStatus() { return agentStatus; }
+    public void setAgentStatus(String agentStatus) { this.agentStatus = agentStatus; }
 }

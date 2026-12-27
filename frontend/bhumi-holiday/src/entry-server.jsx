@@ -3,6 +3,7 @@ import { StaticRouter } from 'react-router-dom/server'
 import AppRoot from './AppRoot'
 import { BRAND } from './utils/constants'
 import { PAGES, PUBLIC_PAGES, fullTitle, pageUrl } from './utils/pageMeta'
+import { PACKAGES, missingFields } from './utils/packages'
 
 /** Used only at build time, by scripts/prerender.mjs. */
 
@@ -39,4 +40,4 @@ export function renderBody(path) {
   )
 }
 
-export { PAGES, PUBLIC_PAGES }
+export { PAGES, PUBLIC_PAGES, PACKAGES, missingFields }

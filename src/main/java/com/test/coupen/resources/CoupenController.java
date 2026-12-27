@@ -7,6 +7,7 @@ import com.test.coupen.CoupenUpdateRequestDto;
 import com.test.coupen.dto.CouponCheckResponse;
 import com.test.coupen.entity.CoupenEntity;
 import com.test.coupen.entity.DiscountType;
+import com.test.coupen.service.AdminAccessService;
 import com.test.coupen.service.CoupenService;
 import com.test.coupen.service.FlightSearchValidator;
 import com.test.coupen.service.FlightService;
@@ -37,13 +38,21 @@ public class CoupenController {
     @Autowired
     LoginSessionService loginSessionService;
 
+    @Autowired
+    AdminAccessService adminAccessService;
+
     @GetMapping(value = "/coupen")
-    public List<CoupenEntity> getCoupens() {
+    public List<CoupenEntity> getCoupens(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+        adminAccessService.requireAdmin(authorization);
         return coupenService.getCoupens();
     }
 
     @PostMapping(value = "/coupen", consumes = MediaType.APPLICATION_JSON_VALUE,produces = MediaType.APPLICATION_JSON_VALUE)
-    public CoupenEntity postCoupen(@RequestBody @Valid CoupenRequestDto requestDto) throws BadRequestException {
+    public CoupenEntity postCoupen(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @RequestBody @Valid CoupenRequestDto requestDto) throws BadRequestException {
+        adminAccessService.requireAdmin(authorization);
         if(Objects.equals(requestDto.getDiscountType(), DiscountType.RANGE)){
             validateRanges(requestDto.getRangeDiscounts());
         }
@@ -65,7 +74,10 @@ public class CoupenController {
     }
 
     @PutMapping(value = "/coupen/{id}", consumes = MediaType.APPLICATION_JSON_VALUE,produces = MediaType.APPLICATION_JSON_VALUE)
-    public CoupenEntity putCoupen(@PathVariable("id") Long coupenId, @RequestBody @Valid CoupenUpdateRequestDto requestDto) throws BadRequestException {
+    public CoupenEntity putCoupen(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @PathVariable("id") Long coupenId, @RequestBody @Valid CoupenUpdateRequestDto requestDto) throws BadRequestException {
+        adminAccessService.requireAdmin(authorization);
         if(Objects.equals(requestDto.getDiscountType(), DiscountType.RANGE)){
             validateRangesUpdate(requestDto.getRangeDiscounts());
         }
@@ -87,7 +99,10 @@ public class CoupenController {
     }
 
     @GetMapping(value = "/coupen/{id}")
-    public CoupenEntity getCoupen(@PathVariable("id") Long coupenId) {
+    public CoupenEntity getCoupen(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @PathVariable("id") Long coupenId) {
+        adminAccessService.requireAdmin(authorization);
         return coupenService.getCoupen(coupenId);
     }
 
@@ -104,7 +119,10 @@ public class CoupenController {
     }
 
     @DeleteMapping(value = "/coupen/{id}")
-    public boolean deleteCoupen(@PathVariable("id") Long coupenId){
+    public boolean deleteCoupen(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @PathVariable("id") Long coupenId){
+        adminAccessService.requireAdmin(authorization);
         return coupenService.deleteCoupen(coupenId);
     }
 

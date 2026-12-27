@@ -21,12 +21,20 @@ export const BRAND = {
   // Google showed the listing as "Permanently closed". Once it is marked open again, use
   // https://www.google.com/maps?cid=13628239701206894708
   reviewsUrl:  '',
-  // Each of these shows on the About page once filled in.
+  // Each of these shows on the homepage and the About page once filled in.
   ownerName:     '',                  // e.g. 'Asha Patel'
+  ownerRole:     '',                  // e.g. 'Owner'
+  ownerPhoto:    '',                  // a square photo in public/, e.g. '/owner.jpg'
   foundedYear:   '',                  // e.g. '2015'
   gstNumber:     '',                  // 15 characters
   registrations: '',                  // e.g. 'IATA 12345678', only if the business holds one
 }
+
+/**
+ * Real reviews only, copied word for word, with the customer's permission to use their name.
+ * e.g. { name: 'R. Shah', text: '…', source: 'Google review, March 2027' }
+ */
+export const REVIEWS = []
 
 /** Full postal address on one line, with whatever parts are filled in. */
 export const FULL_ADDRESS = [

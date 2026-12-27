@@ -1,10 +1,8 @@
 package com.test.coupen.service;
 
-import com.test.coupen.CoupenRequestDto;
 import com.test.coupen.auth.AuthResponse;
 import com.test.coupen.auth.SignupRequest;
-import com.test.coupen.entity.CoupenEntity;
-import com.test.coupen.entity.DiscountType;
+import com.test.coupen.auth.TooManyRequestsException;
 import com.test.coupen.entity.OtpEntity;
 import com.test.coupen.entity.UserEntity;
 import com.test.coupen.repository.OtpRepository;
@@ -13,21 +11,25 @@ import org.apache.coyote.BadRequestException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Optional;
-import java.util.Random;
 
 @Service
 public class AuthService {
+
+    /** Tries allowed for one code. With {@link #MAX_CODES_PER_HOUR}, guessing a code is hopeless. */
+    static final int MAX_TRIES_PER_CODE = 5;
+    static final int MAX_CODES_PER_HOUR = 5;
+    static final int SECONDS_BETWEEN_CODES = 30;
+
+    private final SecureRandom random = new SecureRandom();
 
     @Autowired
     private OtpRepository otpRepository;
 
     @Autowired
     private UserRepository userRepository;
-
-    @Autowired
-    private CoupenService coupenService;
 
     @Autowired(required = false)
     private EmailService emailService;
@@ -38,6 +40,8 @@ public class AuthService {
      * Generates a 6-digit OTP, persists it, and (if mail is configured) sends it
      * to the user. Returns the OTP string so the controller can expose it in dev
      * environments.
+     *
+     * @throws TooManyRequestsException when this email was sent too many codes
      */
     public String sendOtp(String email) throws BadRequestException {
         String normalised = email.toLowerCase().trim();
@@ -46,11 +50,19 @@ public class AuthService {
 //            throw new BadRequestException("User does not exist. Please sign up first.");
 //        }
 
+        LocalDateTime now = LocalDateTime.now();
+        if (otpRepository.countByEmailAndCreatedAtAfter(normalised, now.minusSeconds(SECONDS_BETWEEN_CODES)) > 0) {
+            throw new TooManyRequestsException("We just sent you a code. Please wait a moment before asking for another.");
+        }
+        if (otpRepository.countByEmailAndCreatedAtAfter(normalised, now.minusHours(1)) >= MAX_CODES_PER_HOUR) {
+            throw new TooManyRequestsException("Too many codes were sent to this email. Please try again in an hour.");
+        }
+
         // Invalidate any existing unused OTPs for this email
         otpRepository.invalidateAllForEmail(normalised);
 
         // Generate new 6-digit OTP
-        String otpCode = String.format("%06d", new Random().nextInt(1_000_000));
+        String otpCode = String.format("%06d", random.nextInt(1_000_000));
 
         OtpEntity otp = new OtpEntity();
         otp.setEmail(normalised);
@@ -88,21 +100,27 @@ public class AuthService {
             throw new BadRequestException("OTP has expired. Please request a new one.");
         }
 
+        // Counted before comparing, so many guesses at once cannot get past the limit.
+        if (otpRepository.countAttempt(otpEntity.getId(), MAX_TRIES_PER_CODE) == 0) {
+            throw new BadRequestException("Too many wrong codes. Please request a new one.");
+        }
+
         if (!otpEntity.getOtpCode().equals(otp.trim())) {
             throw new BadRequestException("Invalid OTP. Please try again.");
         }
 
         // Mark as used so it cannot be replayed
-        otpEntity.setUsed(true);
-        otpRepository.save(otpEntity);
+        if (otpRepository.markUsed(otpEntity.getId()) == 0) {
+            throw new BadRequestException("No OTP found for this email. Please request a new one.");
+        }
         return true;
     }
 
     // ── Signup ─────────────────────────────────────────────────────────────────
 
     /**
-     * Creates the user record and generates a personal FLAT 4% coupon.
-     * The coupon code is saved against the user row for later retrieval.
+     * Creates the user record. New customers get no coupon. Coupons given out earlier stay on
+     * their user rows and keep working.
      */
     public AuthResponse signup(SignupRequest request) throws BadRequestException {
         String normalised = request.getEmail().toLowerCase().trim();
@@ -122,27 +140,12 @@ public class AuthService {
         user.setGst(request.getGst() != null ? request.getGst().toUpperCase().trim() : "");
         user.setAddress(request.getAddress() != null ? request.getAddress().trim() : "");
 
-        // ── 2. Generate unique FLAT 5% coupon for this user ────────────────────
-        // The site's coupon copy (LandingPage, ContactPage FAQ) quotes these three values.
-        String couponCode = generateUniqueCouponCode(normalised);
-
-        CoupenRequestDto dto = new CoupenRequestDto();
-        dto.setCoupenCode(couponCode);
-        dto.setDiscountType(DiscountType.FLAT);
-        dto.setFixPercentage(5.0);
-        dto.setMinAmount(2500);
-        dto.setMaxDiscount(5000);
-
-        CoupenEntity coupen = coupenService.saveCoupen(dto);
-
-        // ── 3. Link coupon to user & save ──────────────────────────────────────
-        user.setCoupenCode(coupen.getCoupenCode());
         userRepository.save(user);
 
-        // ── 4. Build response ──────────────────────────────────────────────────
+        // ── 2. Build response ──────────────────────────────────────────────────
         AuthResponse resp = new AuthResponse();
         resp.setSuccess(true);
-        resp.setMessage("Account created successfully. Your exclusive coupon is ready!");
+        resp.setMessage("Account created successfully.");
         resp.setUserId(user.getId());
         resp.setFirstName(user.getFirstName());
         resp.setLastName(user.getLastName());
@@ -152,30 +155,10 @@ public class AuthService {
         resp.setPan(user.getPan());
         resp.setGst(user.getGst());
         resp.setAddress(user.getAddress());
-        resp.setCoupon(coupen);
         return resp;
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────────
-
-    /**
-     * Builds a coupon code like "BHX3K9A" that is guaranteed to be unique in the
-     * coupen table. Retries up to 5 times before falling back to a timestamp suffix.
-     */
-    private String generateUniqueCouponCode(String email) {
-        String base = "BH" + email.substring(0, Math.min(3, email.indexOf('@') > 0
-                ? email.indexOf('@') : email.length())).toUpperCase().replaceAll("[^A-Z0-9]", "");
-
-        for (int attempt = 0; attempt < 5; attempt++) {
-            String suffix = Integer.toHexString(new Random().nextInt(0xFFFFF)).toUpperCase();
-            String code   = (base + suffix).substring(0, Math.min(10, base.length() + suffix.length()));
-            if (coupenService.getCoupenByCoupenCode(code).isEmpty()) {
-                return code;
-            }
-        }
-        // Ultimate fallback: use last 6 chars of timestamp in hex
-        return (base + Long.toHexString(System.currentTimeMillis())).substring(0, 10).toUpperCase();
-    }
 
     private void trySendOtpEmail(String email, String otpCode) {
         if (emailService == null) {
