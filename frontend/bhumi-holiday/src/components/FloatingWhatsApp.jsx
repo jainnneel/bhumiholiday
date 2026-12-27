@@ -11,19 +11,19 @@ import { waLink, WA_MSG_DOMESTIC, WA_MSG_INTERNATIONAL, BRAND } from '../utils/c
 
 const ACTIONS = [
   {
-    label: 'Domestic Flights',
+    label: 'Domestic flights',
     icon:  'fa-plane',
     href:  waLink(WA_MSG_DOMESTIC),
     color: 'bg-brand-600 hover:bg-brand-700',
   },
   {
-    label: 'International Flights',
+    label: 'International flights',
     icon:  'fa-globe',
     href:  waLink(WA_MSG_INTERNATIONAL),
     color: 'bg-purple-600 hover:bg-purple-700',
   },
   {
-    label: 'General Inquiry',
+    label: 'General enquiry',
     icon:  'fa-headset',
     href:  waLink(),
     color: 'bg-gray-700 hover:bg-gray-800',
@@ -96,7 +96,7 @@ export default function FloatingWhatsApp() {
             className="flex flex-col items-end gap-2"
           >
             {/* tooltip */}
-            <p className="text-[11px] font-semibold text-white bg-gray-900/80 backdrop-blur-sm px-3 py-1 rounded-full mb-1">
+            <p className="text-xs font-semibold text-white bg-gray-900/80 backdrop-blur-sm px-3 py-1 rounded-full mb-1">
               How can we help?
             </p>
             {ACTIONS.map((a) => (

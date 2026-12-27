@@ -39,6 +39,17 @@ export function couponTerms({ maxDiscount, minBookingValue }) {
   ].filter(Boolean)
 }
 
+/** "Used up" or "2 bookings left". Null when the coupon has no limit. */
+export const usesText = (left) =>
+  left === null ? null : left === 0 ? 'Used up' : `${left} ${left === 1 ? 'booking' : 'bookings'} left`
+
+/** What the agent asks for in the chat, which depends on where the request stands. */
+const REQUEST = {
+  SENT:      ({ finalPrice }) => (finalPrice === null ? 'Please send me the price.' : 'Please confirm the fare.'),
+  CONFIRMED: ({ finalPrice }) => `I accept the confirmed price of ${rupeesText(finalPrice)}. I will send the payment screenshot here.`,
+  ISSUED:    () => 'I have a question about this booking.',
+}
+
 /** What the agent sends us on WhatsApp. Made from the saved request, which is the one that counts. */
 export function buildAgentMessage(booking, agencyName) {
   return [
@@ -46,15 +57,15 @@ export function buildAgentMessage(booking, agencyName) {
     '',
     booking.trip,
     booking.details,
+    ...(booking.passengerNames.length ? ['Passengers:', ...booking.passengerNames] : []),
+    ...(booking.pnr ? [`PNR: ${booking.pnr}`] : []),
+    ...(booking.finalPrice === null ? [] : [
+      '',
+      `Normal price: ${rupeesText(booking.originalPrice)}`,
+      ...(booking.discount > 0 ? [`Discount: ${rupeesText(booking.discount)} (${booking.couponCode})`] : []),
+      `Agent price: ${rupeesText(booking.finalPrice)}`,
+    ]),
     '',
-    ...(booking.finalPrice === null
-      ? ['Please send me the price.']
-      : [
-          `Normal price: ${rupeesText(booking.originalPrice)}`,
-          ...(booking.discount > 0 ? [`Discount: ${rupeesText(booking.discount)} (${booking.couponCode})`] : []),
-          `Agent price: ${rupeesText(booking.finalPrice)}`,
-          '',
-          'Please confirm the fare.',
-        ]),
+    REQUEST[booking.status](booking),
   ].join('\n')
 }

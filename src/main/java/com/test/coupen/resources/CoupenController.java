@@ -107,15 +107,16 @@ public class CoupenController {
     }
 
     /**
-     * Lets the search form check a code before searching. An unknown code is a 200 with {@code valid: false}.
+     * Lets the search form check a code before searching. An unknown code, or one that belongs to
+     * another customer, is a 200 with {@code valid: false}.
      * Signed-in customers only: 401 for everyone else.
      */
     @GetMapping(value = "/coupen/validate")
     public CouponCheckResponse validateCoupen(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
             @RequestParam("code") String code) {
-        loginSessionService.requireEmail(authorization);
-        return new CouponCheckResponse(coupenService.isValidCoupenCode(code));
+        String email = loginSessionService.requireEmail(authorization);
+        return new CouponCheckResponse(coupenService.isUsableBy(email, code));
     }
 
     @DeleteMapping(value = "/coupen/{id}")
@@ -141,7 +142,10 @@ public class CoupenController {
         FlightSearchValidator.validate(from, to, date, adult, child, intfrant);
         // The search form sends the word "null" for "no coupon".
         if (coupen != null && !"null".equals(coupen)) {
-            loginSessionService.requireEmail(authorization);
+            String email = loginSessionService.requireEmail(authorization);
+            if (!coupenService.isUsableBy(email, coupen)) {
+                throw new IllegalArgumentException("Coupon code is not valid.");
+            }
         }
         return flightService.getData("","", from,to,date,adult,child,intfrant,coupen);
     }

@@ -30,9 +30,9 @@ export default function LeadResult({ lead, message, hasQuote = false, onRetry, r
           : 'fa-exclamation text-amber-600 dark:text-amber-400'}`} />
       </div>
 
-      <h3 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 dark:text-white outline-none">
+      <h2 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 dark:text-white outline-none">
         {saved ? 'We have your enquiry' : "We couldn't save your details"}
-      </h3>
+      </h2>
 
       {saved ? (
         <>
@@ -54,12 +54,12 @@ export default function LeadResult({ lead, message, hasQuote = false, onRetry, r
         </>
       ) : (
         <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
-          {state.reason || 'Something went wrong on our side.'} You can still send them to us on WhatsApp.
+          {state.reason || 'Something went wrong on our side.'} You can still send your details on WhatsApp.
         </p>
       )}
 
       <a href={waLink(message(saved ? state.number : null))} target="_blank" rel="noopener noreferrer" data-avoid-fab
-        className="btn-whatsapp !bg-[#0f7a41] hover:!bg-[#0c6636] w-full justify-center py-3.5 text-base mt-5">
+        className="btn-whatsapp w-full justify-center py-3.5 text-base mt-5">
         <i className="fab fa-whatsapp text-xl" />Open WhatsApp
       </a>
 

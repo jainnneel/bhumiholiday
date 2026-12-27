@@ -48,7 +48,7 @@
            border border-gray-200 dark:border-gray-600
            bg-gray-50 dark:bg-gray-700/60
            text-gray-900 dark:text-white
-           placeholder:text-gray-400 dark:placeholder:text-gray-500
+           placeholder:text-gray-500 dark:placeholder:text-gray-400
            text-sm font-medium
            focus:outline-none focus:border-brand-400 dark:focus:border-brand-500
            focus:bg-white dark:focus:bg-gray-700
@@ -102,22 +102,10 @@
 
   .btn-whatsapp {
     @apply inline-flex items-center gap-2
-           bg-[#25d366] hover:bg-[#1ebc56]
+           bg-[#0f7a41] hover:bg-[#0c6636]
            text-white font-semibold py-2.5 px-5 rounded-xl
            shadow-sm hover:shadow-md
            transition-all duration-200 text-sm;
-  }
-
-  /* ── OTP input ── */
-  .otp-input {
-    @apply w-11 h-12 text-center text-xl font-bold rounded-xl
-           border-2 border-gray-200 dark:border-gray-600
-           bg-gray-50 dark:bg-gray-700
-           text-gray-900 dark:text-white
-           focus:outline-none focus:border-brand-500 dark:focus:border-brand-400
-           focus:bg-white dark:focus:bg-gray-600
-           focus:ring-4 focus:ring-brand-500/10
-           transition-all duration-200;
   }
 
   /* ── Coupon card (dashboard / discovery) ── */
@@ -170,8 +158,8 @@
 
   /* ── Step indicator ── */
   .step-active  { @apply bg-brand-600 text-white border-brand-600; }
-  .step-done    { @apply bg-emerald-500 text-white border-emerald-500; }
-  .step-pending { @apply bg-white dark:bg-gray-800 text-gray-400 border-gray-200 dark:border-gray-600; }
+  .step-done    { @apply bg-emerald-700 text-white border-emerald-700; }
+  .step-pending { @apply bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-600; }
 
   /* ── Section divider ── */
   .section-label {

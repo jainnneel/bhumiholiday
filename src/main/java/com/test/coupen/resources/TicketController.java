@@ -5,6 +5,7 @@ import com.test.coupen.dto.TicketSummaryDto;
 import com.test.coupen.entity.TicketEntity;
 import com.test.coupen.repository.TicketRepository;
 import com.test.coupen.service.AdminAccessService;
+import com.test.coupen.service.DisplayText;
 import com.test.coupen.service.EmailService;
 import com.test.coupen.service.LoginSessionService;
 import com.test.coupen.service.PdfGeneratorService;
@@ -14,12 +15,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,10 +30,6 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/ticket")
 @CrossOrigin(origins = "*")
 public class TicketController {
-
-    /** The date as the flight search shows it: "24/12/2026". */
-    private static final DateTimeFormatter TICKET_DATE =
-            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
     @Autowired
     private PdfGeneratorService pdfGeneratorService;
@@ -132,28 +125,14 @@ public class TicketController {
         ticket.setPdfBlob(pdfBytes);
         // Stored as UTC whatever the server's time zone; TicketSummaryDto adds the offset for the browser.
         ticket.setTicketGeneratedAt(LocalDateTime.now(ZoneOffset.UTC));
-        ticket.setTravelDate(parseTravelDate(request.getDate()));
+        // Without a readable date the customer still gets the ticket, just no check-in reminder.
+        ticket.setTravelDate(DisplayText.ticketDate(request.getDate()));
         ticket.setDepartureTime(request.getTime());
         ticket.setArrivalTime(request.getArrivalTime());
-        ticket.setFromCity(cityName(request.getFromCity()));
-        ticket.setToCity(cityName(request.getToCity()));
+        ticket.setFromCity(DisplayText.city(request.getFromCity()));
+        ticket.setToCity(DisplayText.city(request.getToCity()));
         ticket.setFlightLabel(request.getFlightLabel());
         ticketRepository.save(ticket);
-    }
-
-    /** Null when the date is missing or unreadable: the customer still gets the ticket, just no reminder. */
-    static LocalDate parseTravelDate(String date) {
-        if (date == null) return null;
-        try {
-            return LocalDate.parse(date.trim(), TICKET_DATE);
-        } catch (DateTimeParseException e) {
-            return null;
-        }
-    }
-
-    /** "Mumbai" from "Mumbai, IN - Chatrapati Shivaji Airport (BOM)". */
-    static String cityName(String airportLabel) {
-        return airportLabel == null ? null : airportLabel.split(",", 2)[0].trim();
     }
 
     private String generatePnr() {

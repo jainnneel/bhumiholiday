@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
@@ -6,123 +6,79 @@ import { useAuth } from '../store/AuthContext'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import BrandLogo from '../components/Logo'
+import CodeInput from '../components/CodeInput'
+import FormField from '../components/FormField'
+import ResendCode from '../components/ResendCode'
 import { afterSignIn } from '../utils/signIn'
 import usePageMeta from '../utils/usePageMeta'
+import useSignInCode from '../utils/useSignInCode'
 
 const STEP = { EMAIL: 'email', OTP: 'otp' }
 
 export default function Login({ darkMode, setDarkMode }) {
   usePageMeta({
-    title: 'Sign In',
+    title: 'Sign in',
     path: '/login',
     description: 'Sign in to Bhumi Holidays with a one-time code sent to your email.',
     noindex: true,
   })
-  const { sendOtp, verifyOtp, login } = useAuth()
+  const { verifyOtp, login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const forAgents = new URLSearchParams(location.search).get('next') === '/agent'
+  const code = useSignInCode()
 
-  const [step, setStep]           = useState(STEP.EMAIL)
-  const [email, setEmail]         = useState('')
-  const [otp, setOtp]             = useState(['', '', '', '', '', ''])
-  const [loading, setLoading]     = useState(false)
-  const [otpTimer, setOtpTimer]   = useState(0)
-  const timerRef                  = useRef(null)
-  const otpRefs = [useRef(), useRef(), useRef(), useRef(), useRef(), useRef()]
+  const [step, setStep]       = useState(STEP.EMAIL)
+  const [email, setEmail]     = useState('')
+  const [otp, setOtp]         = useState('')
+  const [error, setError]     = useState('') // about the field of this step
+  const [loading, setLoading] = useState(false)
 
-  const startTimer = () => {
-    setOtpTimer(60)
-    clearInterval(timerRef.current)
-    timerRef.current = setInterval(() => {
-      setOtpTimer((t) => { if (t <= 1) { clearInterval(timerRef.current); return 0 } return t - 1 })
-    }, 1000)
-  }
-
-  useEffect(() => () => clearInterval(timerRef.current), [])
+  const changeEmail = (text) => { setEmail(text); setError(''); code.reset() }
 
   /* ── Send OTP ── */
   const handleSendOtp = async (e) => {
     e.preventDefault()
-    if (!email.trim()) return toast.error('Please enter your email')
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!re.test(email)) return toast.error('Please enter a valid email')
-
-    setLoading(true)
-    const res = await sendOtp(email)
-    setLoading(false)
-
-    if (res.ok) {
-      toast.success('OTP sent to your email!')
-      startTimer()
-      setStep(STEP.OTP)
-    } else {
-      toast.error(res.error || 'Failed to send OTP')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Enter a valid email address')
+      document.getElementById('login-email')?.focus()
+      return
     }
-  }
-
-  /* ── OTP input handlers ── */
-  const handleOtpChange = (idx, val) => {
-    if (!/^\d*$/.test(val)) return
-    const updated = [...otp]
-    updated[idx] = val.slice(-1)
-    setOtp(updated)
-    if (val && idx < 5) otpRefs[idx + 1].current?.focus()
-  }
-
-  const handleOtpKeyDown = (idx, e) => {
-    if (e.key === 'Backspace' && !otp[idx] && idx > 0) {
-      otpRefs[idx - 1].current?.focus()
-    }
-  }
-
-  const handleOtpPaste = (e) => {
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6)
-    if (pasted.length === 6) {
-      setOtp(pasted.split(''))
-      otpRefs[5].current?.focus()
-    }
+    if (!await code.send(email)) { document.getElementById('login-email')?.focus(); return }
+    toast.success('OTP sent to your email!')
+    setOtp('')
+    setStep(STEP.OTP)
   }
 
   /* ── Verify OTP & login ── */
   const handleVerify = async (e) => {
     e.preventDefault()
-    const code = otp.join('')
-    if (code.length < 6) return toast.error('Please enter the 6-digit OTP')
+    const stop = (text) => { setError(text); document.getElementById('login-otp')?.focus() }
+    if (otp.length < 6) { stop('Enter the 6-digit code'); return }
 
     setLoading(true)
-    const vRes = await verifyOtp(email, code)
-    if (!vRes.ok) { setLoading(false); return toast.error(vRes.error || 'Invalid OTP') }
-
-    const lRes = await login(email)
+    const verified = await verifyOtp(email.trim(), otp)
+    const result = verified.ok ? await login(email.trim()) : verified
     setLoading(false)
 
-    if (lRes.ok) {
-      toast.success('Welcome back!')
-      navigate(afterSignIn(location, lRes.user), { replace: true })
-    } else {
-      toast.error(lRes.error || 'Login failed')
-    }
+    if (!result.ok) { stop(result.error); return }
+    toast.success('Welcome back!')
+    navigate(afterSignIn(location, result.user), { replace: true })
   }
 
   const handleResend = async () => {
-    const res = await sendOtp(email)
-    if (res.ok) {
-      toast.success('OTP resent!')
-      if (res.mockOtp) toast(`[DEV] OTP: ${res.mockOtp}`, { icon: '🔑', duration: 10000 })
-      startTimer()
-      setOtp(['', '', '', '', '', ''])
-      otpRefs[0].current?.focus()
-    } else {
-      toast.error(res.error || 'Failed to resend OTP')
-    }
+    setError('')
+    if (!await code.send(email)) return
+    toast.success('OTP sent again!')
+    setOtp('')
+    document.getElementById('login-otp')?.focus()
   }
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
       <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
 
-      <div className="flex-1 flex items-center justify-center px-4 py-24">
+      <main className="flex-1 flex items-center justify-center px-4 py-24">
         <div className="w-full max-w-md">
           {/* Header */}
           <motion.div
@@ -145,29 +101,29 @@ export default function Login({ darkMode, setDarkMode }) {
             className="bg-white dark:bg-gray-800 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700 p-8"
           >
             {step === STEP.EMAIL ? (
-              <form onSubmit={handleSendOtp} className="space-y-5">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                    Email Address
-                  </label>
+              <form onSubmit={handleSendOtp} noValidate className="space-y-5">
+                <FormField id="login-email" label="Email address" error={error || code.error}>
                   <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">
                       <i className="fas fa-envelope" />
                     </span>
                     <input
+                      id="login-email"
                       type="email"
+                      autoComplete="email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => changeEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="input-premium pl-10 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400"
+                      aria-invalid={!!(error || code.error)}
+                      aria-describedby={error || code.error ? 'login-email-error' : undefined}
+                      className={`input-premium pl-10 ${error || code.error ? '!border-red-400' : ''}`}
                       autoFocus
-                      required
                     />
                   </div>
-                </div>
+                </FormField>
 
-                <button type="submit" disabled={loading} className="btn-primary w-full py-3.5">
-                  {loading ? (
+                <button type="submit" disabled={code.sending || code.secondsLeft > 0} className="btn-primary w-full py-3.5">
+                  {code.sending ? (
                     <><i className="fas fa-circle-notch fa-spin" /> Sending OTP...</>
                   ) : (
                     <><i className="fas fa-paper-plane" /> Send OTP</>
@@ -175,75 +131,47 @@ export default function Login({ darkMode, setDarkMode }) {
                 </button>
               </form>
             ) : (
-              <form onSubmit={handleVerify} className="space-y-5">
+              <form onSubmit={handleVerify} noValidate className="space-y-5">
                 <div className="text-center">
                   <div className="w-12 h-12 bg-brand-50 dark:bg-brand-900/20 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                    <i className="fas fa-shield-alt text-brand-600 text-xl" />
+                    <i className="fas fa-shield-alt text-brand-600 dark:text-brand-400 text-xl" />
                   </div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                  <p className="text-sm text-gray-600 dark:text-gray-300">
                     Enter the 6-digit code sent to
                   </p>
-                  <p className="font-semibold text-gray-900 dark:text-white text-sm mt-0.5">{email}</p>
+                  <p className="font-semibold text-gray-900 dark:text-white text-sm mt-0.5 break-all">{email}</p>
                 </div>
 
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 text-center">
-                    One-Time Password
-                  </label>
-                  <div className="flex gap-2 justify-center" onPaste={handleOtpPaste}>
-                    {otp.map((digit, i) => (
-                      <input
-                        key={i}
-                        ref={otpRefs[i]}
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={1}
-                        value={digit}
-                        onChange={(e) => handleOtpChange(i, e.target.value)}
-                        onKeyDown={(e) => handleOtpKeyDown(i, e)}
-                        className="otp-input dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                      />
-                    ))}
-                  </div>
-                </div>
+                <FormField id="login-otp" label="One-time password" error={error}>
+                  <CodeInput id="login-otp" value={otp} onChange={(digits) => { setOtp(digits); setError('') }} invalid={!!error} />
+                </FormField>
 
                 <button type="submit" disabled={loading} className="btn-primary w-full py-3.5">
                   {loading ? (
                     <><i className="fas fa-circle-notch fa-spin" /> Verifying...</>
                   ) : (
-                    <><i className="fas fa-check-circle" /> Verify & Sign In</>
+                    <><i className="fas fa-check-circle" /> Verify and sign in</>
                   )}
                 </button>
 
+                {code.error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{code.error}</p>}
                 <div className="flex items-center justify-between text-sm">
                   <button
                     type="button"
-                    onClick={() => { setStep(STEP.EMAIL); setOtp(['', '', '', '', '', '']); clearInterval(timerRef.current); setOtpTimer(0) }}
-                    className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 font-medium"
+                    onClick={() => { setStep(STEP.EMAIL); setError(''); code.reset() }}
+                    className="text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-gray-100 font-medium"
                   >
-                    <i className="fas fa-arrow-left mr-1" />Change Email
+                    <i className="fas fa-arrow-left mr-1" />Change email
                   </button>
-                  {otpTimer > 0 ? (
-                    <span className="text-gray-400 dark:text-gray-500 text-xs tabular-nums">
-                      Resend in {otpTimer}s
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleResend}
-                      className="text-brand-600 dark:text-brand-400 font-semibold hover:underline"
-                    >
-                      Resend OTP
-                    </button>
-                  )}
+                  <ResendCode code={code} onResend={handleResend} />
                 </div>
               </form>
             )}
 
             {/* Divider */}
-            <div className="mt-6 pt-6 border-t border-gray-100 dark:border-gray-700 text-center text-sm text-gray-500">
+            <div className="mt-6 pt-6 border-t border-gray-100 dark:border-gray-700 text-center text-sm text-gray-600 dark:text-gray-300">
               Don't have an account?{' '}
-              <Link to={forAgents ? '/agent/apply' : '/signup'} className="text-brand-600 font-semibold hover:text-brand-700">
+              <Link to={forAgents ? '/agent/apply' : '/signup'} className="text-brand-600 dark:text-brand-400 font-semibold hover:text-brand-700">
                 {forAgents ? 'Apply for an agent account' : 'Sign up free'}
               </Link>
             </div>
@@ -254,14 +182,14 @@ export default function Login({ darkMode, setDarkMode }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
-            className="flex items-center justify-center gap-6 mt-6 text-xs text-gray-400"
+            className="flex items-center justify-center gap-6 mt-6 text-xs text-gray-600 dark:text-gray-300"
           >
-            <span className="flex items-center gap-1"><i className="fas fa-lock text-brand-400" />Secure Login</span>
-            <span className="flex items-center gap-1"><i className="fas fa-shield-alt text-brand-400" />OTP Verified</span>
+            <span className="flex items-center gap-1"><i className="fas fa-lock text-brand-400" />Secure login</span>
+            <span className="flex items-center gap-1"><i className="fas fa-shield-alt text-brand-400" />OTP verified</span>
             <span className="flex items-center gap-1"><i className="fas fa-user-shield text-brand-400" />Private</span>
           </motion.div>
         </div>
-      </div>
+      </main>
 
       <Footer />
     </div>

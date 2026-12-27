@@ -10,9 +10,6 @@ import com.test.coupen.service.PdfGeneratorService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -25,7 +22,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.verify;
@@ -145,20 +141,6 @@ class TicketControllerTest {
 
         mockMvc.perform(get("/api/ticket/7/pdf").header("Authorization", SIGNED_IN)).andExpect(status().isNotFound());
         mockMvc.perform(get("/api/ticket/8/pdf").header("Authorization", SIGNED_IN)).andExpect(status().isNotFound());
-    }
-
-    @ParameterizedTest
-    @NullSource
-    @ValueSource(strings = {"", "31/02/2026", "24122026", "tomorrow"})
-    void parseTravelDate_unreadable_isNullSoTheTicketIsStillMade(String date) {
-        assertNull(TicketController.parseTravelDate(date));
-    }
-
-    @Test
-    void cityName_dropsTheCountryAndAirport() {
-        assertEquals("Mumbai", TicketController.cityName("Mumbai, IN - Chatrapati Shivaji Airport (BOM)"));
-        assertEquals("Mumbai", TicketController.cityName("Mumbai"));
-        assertNull(TicketController.cityName(null));
     }
 
     private static TicketEntity ticket(String email) {

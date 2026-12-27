@@ -36,14 +36,15 @@ public class LeadAlertService {
         line(text, "Email", lead.email());
         line(text, "From", lead.from());
         line(text, "To", lead.to());
-        line(text, "Travel month", lead.travelMonth());
+        line(text, "Travel month", lead.travelMonth() == null ? null : DisplayText.month(lead.travelMonth()));
         line(text, "Has a quote", lead.hasQuote() == null ? null : lead.hasQuote() ? "Yes" : "No");
         line(text, "Quoted price", lead.quotedPrice() == null ? null : "Rs. " + lead.quotedPrice().toPlainString());
         line(text, "Budget", lead.budget() == null ? null : "Rs. " + lead.budget().toPlainString());
         line(text, "Travellers", lead.travellers());
         line(text, "Check trains", lead.checkTrains() ? "Yes" : null);
-        line(text, "Form", lead.source());
-        line(text, "We promised", lead.replyPromise());
+        line(text, "Form", lead.source().getLabel());
+        line(text, "We promised to reply by", lead.replyPromised());
+        line(text, "Same number as", lead.sameNumberAs());
         if (lead.details() != null) {
             text.append('\n').append(lead.details()).append('\n');
         }

@@ -6,7 +6,8 @@
  * Falls back to a clean "BH" SVG monogram if the image fails.
  *
  * Props:
- *   transparent  {boolean} — true when over a dark hero (affects wordmark colour)
+ *   transparent  {boolean} — true when over a dark background: white logo and wordmark.
+ *                Elsewhere the logo turns white in dark mode only.
  *   size         {'sm'|'md'|'lg'}
  *   className    {string}
  *   showText     {boolean} — show "Bhumi Holidays" wordmark beside logo
@@ -59,14 +60,14 @@ export default function BrandLogo({
       ) : (
         <img
           src={PUBLIC_LOGO}
-          alt="Bhumi Holidays"
+          alt={showText ? '' : 'Bhumi Holidays'}
           width="178"
           height="192"
           onError={() => setImgError(true)}
           className={`
             ${s.img} flex-shrink-0 object-contain
             group-hover:scale-105 transition-transform duration-300
-            drop-shadow-sm
+            ${transparent ? 'brightness-0 invert' : 'dark:brightness-0 dark:invert'}
           `}
         />
       )}

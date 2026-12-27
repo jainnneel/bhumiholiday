@@ -6,12 +6,13 @@ import FlightSearchWidget from '../../components/FlightSearchWidget'
 import SkeletonCard from '../../components/SkeletonCard'
 import { agentAPI } from '../../services/api'
 import { AGENT_SEARCH_KEY } from '../../store/AuthContext'
-import { clockText, dayText, discountText, SERVICE_NAMES } from '../../utils/agentUtils'
+import { clockText, dayText, discountText, SERVICE_NAMES, usesText } from '../../utils/agentUtils'
 import { newRequestId, rupeesText } from '../../utils/enquiry'
 import { airportCity, applyFlightFilters, formatIsoDate, isInternationalSearch, normaliseFlights, travellersText } from '../../utils/flightUtils'
 import BookingCard from './BookingCard'
 import BookingSent from './BookingSent'
 import RateRequestForm from './RateRequestForm'
+import ReviewBooking from './ReviewBooking'
 
 const h2Cls = 'text-lg font-bold text-gray-900 dark:text-white'
 const linkCls = 'text-sm font-semibold text-brand-600 dark:text-brand-400 underline'
@@ -55,6 +56,7 @@ export default function AgentHome({ agent, onRefused }) {
   const [bookings, setBookings] = useState(null)
   const [rateForm, setRateForm] = useState(null) // what the rate form starts with, null while closed
   const [sending, setSending] = useState(null)   // fare reference or 'rate' while a request is saved
+  const [review, setReview] = useState(null)     // { flight, fare } on its way to a request
   const [sent, setSent] = useState(null)         // the saved request
   const [initial] = useState(lastSearch)
   const requestIds = useRef({})                  // the same for a retry, so one request is saved once
@@ -109,11 +111,13 @@ export default function AgentHome({ agent, onRefused }) {
     try {
       const { data } = await agentAPI.book({ ...request, requestId: requestIds.current[key] })
       delete requestIds.current[key]
+      setReview(null)
       setSent(data)
       setRateForm(null)
       loadLists()
     } catch (err) {
       if (err?.response?.data?.code === 'SEARCH_AGAIN') {
+        setReview(null)
         toast.error('The fare or its discount changed. Here are the prices now.')
         runSearch(search)
       } else if (!onRefused(err)) {
@@ -131,6 +135,8 @@ export default function AgentHome({ agent, onRefused }) {
 
   const travellers = search ? travellersText(search.adults, search.children) : ''
   const showLists = !loading && !result?.flights.length
+  // One that still works, before one that is used up.
+  const coupon = coupons?.find(({ usesLeft }) => usesLeft !== 0) ?? coupons?.[0]
 
   return (
     <div className="space-y-6">
@@ -158,6 +164,7 @@ export default function AgentHome({ agent, onRefused }) {
                 <option value="All">All stops</option>
                 <option value="0">Non-stop</option>
                 <option value="1">1 stop</option>
+                <option value="2">2 stops</option>
               </select>
               <button onClick={() => setResult(null)} className="btn-ghost !px-2 text-sm whitespace-nowrap">Close</button>
             </div>
@@ -166,9 +173,7 @@ export default function AgentHome({ agent, onRefused }) {
           <div className="space-y-3">
             {shown.map(({ flight, fare }) => (
               <FlightCard key={fare.ref} flight={flight} price={<AgentPrice fare={fare} travellers={travellers} />}>
-                <button onClick={() => book(fare.ref, { fareRef: fare.ref })} disabled={!!sending} className="btn-primary !px-4 !py-2.5 text-sm">
-                  {sending === fare.ref ? 'Sending' : 'Send booking request'}
-                </button>
+                <button onClick={() => setReview({ flight, fare })} className="btn-primary !px-4 !py-2.5 text-sm">Book this flight</button>
               </FlightCard>
             ))}
           </div>
@@ -179,16 +184,22 @@ export default function AgentHome({ agent, onRefused }) {
         <>
           <section>
             <div className="flex items-baseline justify-between mb-2">
-              <h2 className={h2Cls}>Active coupon</h2>
+              <h2 className={h2Cls}>{coupon?.usesLeft === 0 ? 'Your coupon' : 'Active coupon'}</h2>
               {coupons?.length > 1 && <Link to="/agent/coupons" className={linkCls}>All {coupons.length}</Link>}
             </div>
-            {!coupons ? <Loading /> : coupons.length ? (
+            {!coupons ? <Loading /> : coupon ? (
               <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4 flex flex-wrap items-center justify-between gap-2">
                 <p>
-                  <span className="font-bold text-gray-900 dark:text-white">{discountText(coupons[0])}</span>{' '}
-                  <span className="text-sm text-gray-600 dark:text-gray-300">{SERVICE_NAMES[coupons[0].service].toLowerCase()}, {coupons[0].code}</span>
+                  <span className="font-bold text-gray-900 dark:text-white">{discountText(coupon)}</span>{' '}
+                  <span className="text-sm text-gray-600 dark:text-gray-300">{SERVICE_NAMES[coupon.service].toLowerCase()}, {coupon.code}</span>
                 </p>
-                <p className="text-sm text-gray-600 dark:text-gray-300">Until {dayText(coupons[0].endDate)}. Applied by itself.</p>
+                {coupon.usesLeft === 0 ? (
+                  <p className="text-sm text-gray-600 dark:text-gray-300"><strong className="text-gray-900 dark:text-white">Used up.</strong> You see normal prices now.</p>
+                ) : (
+                  <p className="text-sm text-gray-600 dark:text-gray-300">
+                    {[`Until ${dayText(coupon.endDate)}`, usesText(coupon.usesLeft), 'Applied by itself'].filter(Boolean).join('. ')}.
+                  </p>
+                )}
               </div>
             ) : (
               <p className="text-sm text-gray-600 dark:text-gray-300">You have no active coupon. You see normal prices until we add one.</p>
@@ -201,7 +212,7 @@ export default function AgentHome({ agent, onRefused }) {
               {bookings?.length > 0 && <Link to="/agent/enquiries" className={linkCls}>All enquiries</Link>}
             </div>
             {!bookings ? <Loading /> : bookings.length
-              ? <ul className="space-y-2">{bookings.map((b) => <BookingCard key={b.id} booking={b} agencyName={agent.agencyName} />)}</ul>
+              ? <ul className="space-y-2">{bookings.map((b) => <BookingCard key={b.id} booking={b} agencyName={agent.agencyName} onChanged={loadLists} onRefused={onRefused} />)}</ul>
               : <p className="text-sm text-gray-600 dark:text-gray-300">Nothing yet. Requests you send appear here with their status.</p>}
           </section>
         </>
@@ -211,6 +222,10 @@ export default function AgentHome({ agent, onRefused }) {
         ? <RateRequestForm key={rateForm.trip || 'empty'} initial={rateForm} saving={sending === 'rate'} onSend={(form) => book('rate', form)} onClose={() => setRateForm(null)} />
         : <button onClick={() => setRateForm({})} className={linkCls}>Need a hotel or package rate?</button>}
 
+      {review && (
+        <ReviewBooking {...review} search={search} sending={!!sending} onClose={() => setReview(null)}
+          onSend={(passengerNames) => book(review.fare.ref, { fareRef: review.fare.ref, passengerNames })} />
+      )}
       {sent && <BookingSent booking={sent} agencyName={agent.agencyName} onClose={() => setSent(null)} />}
     </div>
   )

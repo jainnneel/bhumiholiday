@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { agentAPI } from '../../services/api'
 import BookingCard from './BookingCard'
 
@@ -7,14 +7,17 @@ export default function AgentBookings({ agent, onRefused }) {
   const [result, setResult] = useState(null) // { items, totalPages, total }
   const [failed, setFailed] = useState(false)
 
-  useEffect(() => {
-    let current = true
+  const latest = useRef(0) // answers to anything but the latest request are ignored
+
+  const load = useCallback(() => {
+    const run = ++latest.current
     agentAPI.enquiries({ page })
-      .then(({ data }) => { if (current) { setResult(data); setFailed(false) } })
-      .catch((err) => { if (current && !onRefused(err)) setFailed(true) })
-    return () => { current = false }
+      .then(({ data }) => { if (run === latest.current) { setResult(data); setFailed(false) } })
+      .catch((err) => { if (run === latest.current && !onRefused(err)) setFailed(true) })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page])
+
+  useEffect(() => { load(); return () => { latest.current += 1 } }, [load])
 
   return (
     <>
@@ -23,7 +26,7 @@ export default function AgentBookings({ agent, onRefused }) {
       {!result && !failed && <p className="text-sm text-gray-500 dark:text-gray-400">Loading</p>}
       {result?.total === 0 && <p className="text-sm text-gray-600 dark:text-gray-300">Nothing yet. Requests you send appear here with their status.</p>}
       <ul className="space-y-2">
-        {result?.items.map((b) => <BookingCard key={b.id} booking={b} agencyName={agent.agencyName} />)}
+        {result?.items.map((b) => <BookingCard key={b.id} booking={b} agencyName={agent.agencyName} onChanged={load} onRefused={onRefused} />)}
       </ul>
       {result?.totalPages > 1 && (
         <nav aria-label="Pages" className="flex items-center justify-center gap-4 mt-6">

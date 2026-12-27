@@ -10,6 +10,8 @@ import jakarta.activation.DataSource;
 import jakarta.mail.util.ByteArrayDataSource;
 import com.test.coupen.TicketRequestDto;
 
+import java.time.LocalDate;
+
 @Service
 public class EmailService {
 
@@ -31,9 +33,13 @@ public class EmailService {
 
         String name      = req.getPrimaryPassengerName();
         String sector    = buildSector(req);
-        String departure = (req.getTime() != null ? req.getTime() : "") + ", " + esc(req.getDate());
+        LocalDate travelDate = DisplayText.ticketDate(req.getDate());
+        String departure = (req.getTime() != null ? req.getTime() : "") + ", "
+                            + esc(travelDate == null ? req.getDate() : DisplayText.day(travelDate));
         String arrival   = (req.getArrivalTime() != null && !req.getArrivalTime().isBlank())
-                            ? req.getArrivalTime() + ", " + esc(req.getDate()) : "\u2014";
+                            ? req.getArrivalTime() + ", " + esc(travelDate == null ? req.getDate()
+                                : DisplayText.day(DisplayText.arrivalDate(travelDate, req.getTime(), req.getArrivalTime())))
+                            : "\u2014";
 
         String html =
             "<!DOCTYPE html><html><head><meta charset='UTF-8'/></head>"
@@ -189,7 +195,7 @@ public class EmailService {
     private static String buildSector(TicketRequestDto req) {
         if (req.getFromCity() != null && !req.getFromCity().isBlank()
          && req.getToCity()   != null && !req.getToCity().isBlank()) {
-            return req.getFromCity() + " \u2192 " + req.getToCity();
+            return DisplayText.city(req.getFromCity()) + " \u2192 " + DisplayText.city(req.getToCity());
         }
         return req.getRoute() != null ? req.getRoute() : "";
     }

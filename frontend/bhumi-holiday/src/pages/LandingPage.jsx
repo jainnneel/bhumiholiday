@@ -23,12 +23,13 @@ const fadeUp = (delay = 0) => ({
 // ─── Static data ──────────────────────────────────────────────────────────────
 // Carriers flying today. Vistara (UK) merged into Air India in Nov 2024 and
 // AirAsia India (I5) into Air India Express in Oct 2024, so neither is listed.
+// The airline's colour, dark enough for the white code on it.
 const AIRLINES = [
   { name: 'IndiGo',           code: '6E', color: '#1E3A7B' },
-  { name: 'Air India',        code: 'AI', color: '#E6243B' },
+  { name: 'Air India',        code: 'AI', color: '#C81E33' },
   { name: 'Air India Express',code: 'IX', color: '#C0392B' },
-  { name: 'SpiceJet',         code: 'SG', color: '#E84B0C' },
-  { name: 'Akasa Air',        code: 'QP', color: '#F97316' },
+  { name: 'SpiceJet',         code: 'SG', color: '#B93A07' },
+  { name: 'Akasa Air',        code: 'QP', color: '#B4500B' },
   { name: 'Star Air',         code: 'S5', color: '#0B3D91' },
 ]
 
@@ -54,6 +55,7 @@ export default function LandingPage({ darkMode, setDarkMode }) {
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-gray-950 overflow-x-hidden">
       <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
+      <main>
 
       {/* ═══════════════════════════════════════════════════════════════════════
           HERO — what we offer, with the enquiry form in the first screen
@@ -113,8 +115,8 @@ export default function LandingPage({ darkMode, setDarkMode }) {
             </ul>
           </div>
 
-          <section aria-label="Send us your trip"
-            className="bg-white dark:bg-gray-800 rounded-2xl sm:rounded-3xl shadow-2xl shadow-black/20
+          <section id="enquiry" aria-label="Send us your trip"
+            className="scroll-mt-20 bg-white dark:bg-gray-800 rounded-2xl sm:rounded-3xl shadow-2xl shadow-black/20
                        border border-white/60 dark:border-gray-700 p-4 sm:p-7">
             <EnquiryForm source="HOMEPAGE" />
           </section>
@@ -151,7 +153,7 @@ export default function LandingPage({ darkMode, setDarkMode }) {
       ═══════════════════════════════════════════════════════════════════════ */}
       <section className="py-10 bg-white dark:bg-gray-950 border-b border-gray-100 dark:border-gray-800/50">
         <div className="max-w-5xl mx-auto px-4">
-          <p className="text-center text-[11px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-6">
+          <p className="text-center text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider mb-6">
             All major airlines, one search
           </p>
           <div className="flex flex-wrap justify-center items-center gap-3">
@@ -162,7 +164,7 @@ export default function LandingPage({ darkMode, setDarkMode }) {
                            hover:border-brand-200 dark:hover:border-brand-700
                            hover:bg-brand-50/50 dark:hover:bg-brand-900/10
                            hover:shadow-sm transition-all duration-200 cursor-default">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[10px] font-black flex-shrink-0"
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-black flex-shrink-0"
                   style={{ backgroundColor: a.color }}>
                   {a.code}
                 </div>
@@ -254,7 +256,7 @@ export default function LandingPage({ darkMode, setDarkMode }) {
                            border border-gray-100 dark:border-gray-700 text-center
                            hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                 {/* Step number */}
-                <span className="absolute top-3.5 right-4 text-xs font-bold text-gray-400 dark:text-gray-500">
+                <span className="absolute top-3.5 right-4 text-xs font-bold text-gray-600 dark:text-gray-300">
                   {i + 1}
                 </span>
                 {/* Icon circle */}
@@ -323,6 +325,7 @@ export default function LandingPage({ darkMode, setDarkMode }) {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   )

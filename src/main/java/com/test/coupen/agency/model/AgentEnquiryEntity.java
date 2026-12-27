@@ -53,6 +53,14 @@ public class AgentEnquiryEntity {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String details;
 
+    /** One name on each line, adults first. Empty for hotels and packages, and on older requests. */
+    @Column(columnDefinition = "TEXT")
+    private String passengerNames;
+
+    /** The airline's booking code, or several, or the reference of a hotel. Entered when it is issued. */
+    @Column(length = 120)
+    private String pnr;
+
     /** Adults and children, who count for a discount per passenger. */
     @Column(nullable = false)
     private int passengers;

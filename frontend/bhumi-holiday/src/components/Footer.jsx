@@ -1,14 +1,18 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import BrandLogo from './Logo'
-import { BRAND, FULL_ADDRESS, waLink, WA_MSG_GENERAL } from '../utils/constants'
+import { BRAND, FULL_ADDRESS, waLink, WA_MSG_GENERAL, WA_MSG_INTERNATIONAL } from '../utils/constants'
 import { FLIGHT_ROUTES, ORIGIN, routePath } from '../utils/flightRoutes'
+import { ENQUIRY_PATH } from '../utils/services'
 import useHydrated from '../utils/useHydrated'
+import { useAuth } from '../store/AuthContext'
 
 const linkCls = 'inline-block py-1.5 hover:text-white transition-colors'
 
 export default function Footer() {
   // The year is left out of the static HTML: it would be wrong from 1 January until the next deploy.
   const hydrated = useHydrated()
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
 
   return (
     <footer className="bg-gray-900 dark:bg-gray-950 text-gray-400 pt-12 pb-6">
@@ -34,43 +38,52 @@ export default function Footer() {
 
           {/* Quick links */}
           <div>
-            <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Quick Links</h4>
+            <h2 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Quick links</h2>
             <ul className="text-sm">
-              <li><Link to="/"        className="inline-block py-1.5 hover:text-white transition-colors">Home</Link></li>
-              <li><Link to="/about"   className="inline-block py-1.5 hover:text-white transition-colors">About Us</Link></li>
-              <li><Link to="/how-payment-works" className={linkCls}>How Payment Works</Link></li>
-              <li><Link to="/check-my-quote" className={linkCls}>Check My Quote</Link></li>
-              <li><Link to="/search"  className="inline-block py-1.5 hover:text-white transition-colors">Search Flights</Link></li>
-              <li><Link to="/login"   className="inline-block py-1.5 hover:text-white transition-colors">Sign In</Link></li>
-              <li><Link to="/signup"  className="inline-block py-1.5 hover:text-white transition-colors">Create Account</Link></li>
-              <li><Link to="/contact" className="inline-block py-1.5 hover:text-white transition-colors">Contact Us</Link></li>
+              <li><Link to="/" className={linkCls}>Home</Link></li>
+              <li><Link to="/about" className={linkCls}>About us</Link></li>
+              <li><Link to="/how-payment-works" className={linkCls}>How payment works</Link></li>
+              <li><Link to="/check-my-quote" className={linkCls}>Check my quote</Link></li>
+              <li><Link to="/search" className={linkCls}>Search flights</Link></li>
+              {user ? (
+                <>
+                  <li><Link to="/dashboard" className={linkCls}>My trips</Link></li>
+                  <li><button type="button" onClick={() => { logout(); navigate('/') }} className={linkCls}>Sign out</button></li>
+                </>
+              ) : (
+                <>
+                  <li><Link to="/login" className={linkCls}>Sign in</Link></li>
+                  <li><Link to="/signup" className={linkCls}>Create account</Link></li>
+                </>
+              )}
+              <li><Link to="/contact" className={linkCls}>Contact us</Link></li>
             </ul>
           </div>
 
           {/* Services */}
           <div>
-            <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Services</h4>
+            <h2 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Services</h2>
             <ul className="text-sm">
-              <li className="text-gray-400 py-1.5">Domestic Flights</li>
+              <li><Link to="/search" className={linkCls}>Domestic flights</Link></li>
               <li>
-                <a href={waLink('Hi, I want to inquire about international flights')}
+                <a href={waLink(WA_MSG_INTERNATIONAL)}
                    target="_blank" rel="noopener noreferrer"
                    className="py-1.5 hover:text-white transition-colors flex items-center gap-1.5">
-                  International Flights <span className="text-[10px] text-brand-400 font-bold">(WhatsApp)</span>
+                  International flights <span className="text-xs text-brand-300">(WhatsApp)</span>
                 </a>
               </li>
-              <li className="text-gray-400 py-1.5">Hotels</li>
-              <li className="text-gray-400 py-1.5">Holiday Packages</li>
-              <li><Link to="/group-booking" className={linkCls}>Group and Wedding Bookings</Link></li>
+              <li><Link to={ENQUIRY_PATH} className={linkCls}>Hotels</Link></li>
+              <li><Link to={ENQUIRY_PATH} className={linkCls}>Holiday packages</Link></li>
+              <li><Link to="/group-booking" className={linkCls}>Group and wedding bookings</Link></li>
               <li>
-                <Link to="/contact#bank-details" className="inline-block py-1.5 hover:text-white transition-colors">Bank Details</Link>
+                <Link to="/contact#bank-details" className={linkCls}>Bank details</Link>
               </li>
             </ul>
           </div>
 
           {/* Popular routes */}
           <div>
-            <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Popular Routes</h4>
+            <h2 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Popular routes</h2>
             <ul className="text-sm">
               {FLIGHT_ROUTES.map((route) => (
                 <li key={route.slug}>
@@ -82,21 +95,21 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Contact Us</h4>
+            <h2 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Contact us</h2>
             <ul className="space-y-1 text-sm">
               <li className="flex items-center gap-2">
                 <i className="fas fa-phone-alt text-brand-400 w-4 flex-shrink-0" />
-                <a href={BRAND.phoneTel} className="inline-block py-1.5 hover:text-white transition-colors">{BRAND.phoneIntl}</a>
+                <a href={BRAND.phoneTel} className={linkCls}>{BRAND.phoneIntl}</a>
               </li>
               <li className="flex items-center gap-2">
                 <i className="fab fa-whatsapp text-green-400 w-4 flex-shrink-0" />
-                <a href={waLink(WA_MSG_GENERAL)} target="_blank" rel="noreferrer" className="inline-block py-1.5 hover:text-white transition-colors">
+                <a href={waLink(WA_MSG_GENERAL)} target="_blank" rel="noreferrer" className={linkCls}>
                   WhatsApp: {BRAND.phoneIntl}
                 </a>
               </li>
               <li className="flex items-center gap-2">
                 <i className="fas fa-envelope text-brand-400 w-4 flex-shrink-0" />
-                <a href={BRAND.emailHref} className="inline-block py-1.5 hover:text-white transition-colors">{BRAND.email}</a>
+                <a href={BRAND.emailHref} className={linkCls}>{BRAND.email}</a>
               </li>
               <li className="flex items-start gap-2">
                 <i className="fas fa-map-marker-alt text-brand-400 w-4 flex-shrink-0 mt-0.5" />
@@ -113,12 +126,12 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-gray-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-400">
             © {hydrated ? `${new Date().getFullYear()} ` : ''}{BRAND.name} – All rights reserved.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-gray-500">
-            <Link to="/privacy" className="py-1.5 hover:text-white transition-colors">Privacy Policy</Link>
-            <Link to="/terms"   className="py-1.5 hover:text-white transition-colors">Terms of Use</Link>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-gray-400">
+            <Link to="/privacy" className="py-1.5 hover:text-white transition-colors">Privacy policy</Link>
+            <Link to="/terms"   className="py-1.5 hover:text-white transition-colors">Terms of use</Link>
             <Link to="/login?next=/agent" className="py-1.5 hover:text-white transition-colors">Agent login</Link>
             <span>Made with <span className="text-red-400">♥</span> in India</span>
             <div className="flex gap-3">

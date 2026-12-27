@@ -1,5 +1,6 @@
 package com.test.coupen.agency.service;
 
+import com.test.coupen.agency.dto.AgencySettingsDto;
 import com.test.coupen.agency.dto.AgentCouponRequest;
 import com.test.coupen.agency.dto.AgentCouponView;
 import com.test.coupen.agency.model.AgentCouponEntity;
@@ -41,6 +42,7 @@ public class AgentCouponService {
     private final AgentRepository agentRepository;
     private final AgentGroupRepository groupRepository;
     private final CoupenService travellerCoupons;
+    private final AgencySettingsService settingsService;
 
     /** What this agent holds today, with limits looked up in one query. */
     public List<Option> held(Long agentId) {
@@ -52,14 +54,18 @@ public class AgentCouponService {
     public List<AgentCouponView> listForAgent(Long agentId) {
         List<AgentCouponEntity> coupons = couponRepository.findUsable(agentId, LocalDate.now(INDIA));
         Map<Long, CouponUse> uses = uses(coupons, agentId);
-        return coupons.stream().map(c -> AgentCouponView.forAgent(c, usesLeft(c, uses.get(c.getId())))).toList();
+        AgencySettingsDto settings = settingsService.get();
+        // A limit of 0 switches discounts off, so those coupons give nothing at the moment.
+        return coupons.stream().filter(c -> settings.maxPercent(c.getService()).signum() > 0)
+                .map(c -> AgentCouponView.forAgent(c, usesLeft(c, uses.get(c.getId())), settings.maxPercent(c.getService()))).toList();
     }
 
     public List<AgentCouponView> listForAdmin() {
         List<AgentCouponEntity> coupons = couponRepository.findAllByOrderByIdDesc();
         Map<Long, CouponUse> uses = uses(coupons, NO_AGENT);
         Map<Long, String> agents = agentRepository.findAll().stream()
-                .collect(Collectors.toMap(AgentEntity::getId, AgentEntity::getAgencyName));
+                // Two agencies can have the same name.
+                .collect(Collectors.toMap(AgentEntity::getId, agent -> agent.getAgencyName() + " (" + agent.getEmail() + ")"));
         Map<Long, String> groups = groupRepository.findAll().stream()
                 .collect(Collectors.toMap(AgentGroupEntity::getId, AgentGroupEntity::getName));
         return coupons.stream().map(c -> AgentCouponView.forAdmin(c,

@@ -1,0 +1,31 @@
+[
+ {
+  "u": "/dashboard",
+  "v": [
+   "color-contrast:6 .text-emerald-600"
+  ],
+  "bad": [
+   "1920x1080 overflow 0 clip <account email>",
+   "1536x864 overflow 0 clip <account email>",
+   "1440x900 overflow 0 clip <account email>",
+   "1366x768 overflow 0 clip <account email>",
+   "1280x720 overflow 0 clip <account email>",
+   "768x1024 overflow 0 clip <account email>",
+   "820x1180 overflow 0 clip <account email>",
+   "1024x768 overflow 0 clip <account email>,Bhumi Holidays",
+   "320x568 overflow 0 clip <account email>",
+   "360x800 overflow 0 clip <account email>",
+   "375x667 overflow 0 clip <account email>",
+   "390x844 overflow 0 clip <account email>",
+   "412x915 overflow 0 clip <account email>",
+   "430x932 overflow 0 clip <account email>"
+  ]
+ },
+ {
+  "u": "/coupon-success",
+  "v": [
+   "color-contrast:1 .mt-4"
+  ],
+  "bad": []
+ }
+]

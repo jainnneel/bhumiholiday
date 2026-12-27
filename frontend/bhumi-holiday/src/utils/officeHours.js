@@ -37,10 +37,10 @@ function openingOn(day, holidays) {
   return hours ? { opens: toMinutes(hours.opens), closes: toMinutes(hours.closes) } : null
 }
 
-/** "9:30 AM" */
+/** "9:30 am" */
 function clockText(minute) {
   const hours = Math.floor(minute / 60)
-  return `${hours % 12 || 12}:${String(minute % 60).padStart(2, '0')} ${hours < 12 ? 'AM' : 'PM'}`
+  return `${hours % 12 || 12}:${String(minute % 60).padStart(2, '0')} ${hours < 12 ? 'am' : 'pm'}`
 }
 
 /** "today", "tomorrow", "on Sunday", or with the date when it is a week or more away. */
@@ -58,21 +58,27 @@ function dayText(day, today) {
  * `fast` is true while the office is open and at least `replyMinutes` are left before closing.
  * Otherwise the reply comes `replyMinutes` after the next opening.
  *
- * @returns {{fast: boolean, by: string}} by: "within 30 minutes", "by 9:30 AM tomorrow"
+ * @returns {{fast: boolean, by: string, at: number|null}} by: "within 30 minutes", "by 9:30 am tomorrow".
+ *   at: the same moment in milliseconds, because "tomorrow" means something else the day after
  */
 export function replyTime(now, { replyMinutes, holidays }) {
   const { day: today, minute } = indiaTime(now)
   const open = openingOn(today, holidays)
   if (open && minute >= open.opens && open.closes - minute >= replyMinutes) {
-    return { fast: true, by: `within ${replyMinutes} minutes` }
+    return { fast: true, by: `within ${replyMinutes} minutes`, at: now + replyMinutes * MINUTE }
   }
   for (let day = today; day <= today + LOOK_AHEAD_DAYS; day += 1) {
     const hours = openingOn(day, holidays)
     if (hours && (day > today || minute < hours.opens)) {
-      return { fast: false, by: `by ${clockText(hours.opens + replyMinutes)} ${dayText(day, today)}` }
+      const minuteOfDay = hours.opens + replyMinutes
+      return {
+        fast: false,
+        by: `by ${clockText(minuteOfDay)} ${dayText(day, today)}`,
+        at: (day * DAY_MINUTES + minuteOfDay - INDIA_OFFSET_MINUTES) * MINUTE,
+      }
     }
   }
-  return { fast: false, by: 'when our office opens again' }
+  return { fast: false, by: 'when our office opens again', at: null }
 }
 
 /** Minutes the office was open between two moments. Used for how long a lead has waited. */

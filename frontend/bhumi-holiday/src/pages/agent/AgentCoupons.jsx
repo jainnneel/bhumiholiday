@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import { agentAPI } from '../../services/api'
-import { couponTerms, dayText, discountText, SERVICE_NAMES } from '../../utils/agentUtils'
-
-const usesText = (left) => (left === 0 ? 'Used up' : `${left} ${left === 1 ? 'booking' : 'bookings'} left`)
+import { couponTerms, dayText, discountText, SERVICE_NAMES, usesText } from '../../utils/agentUtils'
 
 export default function AgentCoupons({ onRefused }) {
   const [coupons, setCoupons] = useState(null)

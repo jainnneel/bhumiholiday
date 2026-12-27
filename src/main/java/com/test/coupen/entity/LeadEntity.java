@@ -99,6 +99,9 @@ public class LeadEntity {
     @Column(length = 120)
     private String replyPromise;
 
+    /** The same as a moment. Empty on leads from before this column existed. */
+    private Instant replyBy;
+
     /** The words the customer agreed to, and when. */
     @Column(nullable = false, length = 300)
     private String consentText;
@@ -133,6 +136,10 @@ public class LeadEntity {
 
     /** "ENQ-10001". Not "BH…": coupon codes start with that. */
     public String getEnquiryNumber() {
+        return numberOf(id);
+    }
+
+    public static String numberOf(Long id) {
         return "ENQ-" + (FIRST_NUMBER + id);
     }
 

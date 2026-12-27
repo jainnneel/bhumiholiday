@@ -15,6 +15,8 @@ import com.test.coupen.agency.model.AgentEntity;
 import com.test.coupen.agency.model.AgentPriceChangeEntity;
 import com.test.coupen.agency.model.AgentPriceChangeRepository;
 import com.test.coupen.agency.model.AgentRepository;
+import com.test.coupen.agency.model.AgentTicketEntity;
+import com.test.coupen.agency.model.AgentTicketRepository;
 import com.test.coupen.agency.model.CouponState;
 import com.test.coupen.agency.model.EnquiryStatus;
 import com.test.coupen.agency.model.ServiceType;
@@ -32,13 +34,17 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -53,11 +59,14 @@ import java.util.stream.Collectors;
 @Service
 public class AgentEnquiryService {
 
+    /** Airline tickets are far smaller. */
+    public static final int MAX_TICKET_BYTES = 5 * 1024 * 1024;
     private static final Logger log = LoggerFactory.getLogger(AgentEnquiryService.class);
 
     private final AgentEnquiryRepository enquiryRepository;
     private final AgentCouponRepository couponRepository;
     private final AgentPriceChangeRepository priceChangeRepository;
+    private final AgentTicketRepository ticketRepository;
     private final AgentRepository agentRepository;
     private final AgentCouponService couponService;
     private final AgentFareService fareService;
@@ -65,12 +74,14 @@ public class AgentEnquiryService {
     private final TransactionTemplate transaction;
 
     public AgentEnquiryService(AgentEnquiryRepository enquiryRepository, AgentCouponRepository couponRepository,
-                               AgentPriceChangeRepository priceChangeRepository, AgentRepository agentRepository,
+                               AgentPriceChangeRepository priceChangeRepository, AgentTicketRepository ticketRepository,
+                               AgentRepository agentRepository,
                                AgentCouponService couponService, AgentFareService fareService,
                                AgencySettingsService settingsService, PlatformTransactionManager transactionManager) {
         this.enquiryRepository = enquiryRepository;
         this.couponRepository = couponRepository;
         this.priceChangeRepository = priceChangeRepository;
+        this.ticketRepository = ticketRepository;
         this.agentRepository = agentRepository;
         this.couponService = couponService;
         this.fareService = fareService;
@@ -120,6 +131,7 @@ public class AgentEnquiryService {
         enquiry.setTrip(fare.trip());
         enquiry.setDetails(fare.details());
         enquiry.setPassengers(fare.passengers());
+        enquiry.setPassengerNames(names(request.passengerNames(), fare.passengers()));
         enquiry.setOriginalPrice(fare.originalPrice());
         enquiry.setInfantFare(fare.infantFare());
         enquiry.setDiscount(fare.discount());
@@ -127,6 +139,18 @@ public class AgentEnquiryService {
         enquiry.setCouponId(fare.couponId());
         enquiry.setCouponCode(fare.couponCode());
         return enquiry;
+    }
+
+    private static String names(List<String> typed, int passengers) {
+        if (typed == null) {
+            throw new IllegalArgumentException("We now need the name of every passenger. Please reload the page and send it again.");
+        }
+        List<String> names = typed.stream().filter(Objects::nonNull).map(name -> name.trim().replaceAll("\\s+", " "))
+                .filter(name -> name.codePoints().anyMatch(Character::isLetter)).toList();
+        if (names.size() != passengers || typed.size() != passengers) {
+            throw new IllegalArgumentException("Please enter the name of every passenger.");
+        }
+        return String.join("\n", names);
     }
 
     private static AgentEnquiryEntity fromForm(AgentBookingRequest request) {
@@ -147,7 +171,52 @@ public class AgentEnquiryService {
         return new PageOf<>(views(found.getContent()), page, found.getTotalPages(), found.getTotalElements());
     }
 
+    /** An agent takes back a request we have not answered yet. Its coupon becomes free again. */
+    public AgentEnquiryView cancelByAgent(Long agentId, Long id) {
+        return views(List.of(change(id, enquiry -> {
+            if (!enquiry.getAgentId().equals(agentId)) {
+                throw notFound(); // the same answer as for a number that does not exist
+            }
+            if (enquiry.getStatus() == EnquiryStatus.CONFIRMED) {
+                throw new AgencyConflictException(Code.NOT_ALLOWED, "We have already confirmed this fare. Please message us to cancel it.");
+            }
+            cancel(enquiry);
+        }))).get(0);
+    }
+
+    /** The file of an issued booking, for the agent who made it. */
+    public byte[] ticketForAgent(Long agentId, Long id) {
+        return enquiryRepository.findById(id)
+                .filter(enquiry -> enquiry.getAgentId().equals(agentId) && enquiry.getStatus() == EnquiryStatus.ISSUED)
+                .flatMap(enquiry -> ticketRepository.findById(id)).map(AgentTicketEntity::getPdf)
+                .orElseThrow(AgentEnquiryService::notFound);
+    }
+
     // ── For the admin ──────────────────────────────────────────────────────────
+
+    public byte[] ticket(Long id) {
+        return ticketRepository.findById(id).map(AgentTicketEntity::getPdf).orElseThrow(AgentEnquiryService::notFound);
+    }
+
+    /** Adds the ticket or voucher to an issued booking, or replaces it. */
+    public AdminEnquiryView saveTicket(Long id, byte[] pdf) {
+        if (pdf.length > MAX_TICKET_BYTES) {
+            throw new IllegalArgumentException("This file is larger than 5 MB.");
+        }
+        if (!new String(pdf, 0, Math.min(pdf.length, 5), StandardCharsets.ISO_8859_1).equals("%PDF-")) {
+            throw new IllegalArgumentException("Please choose a PDF file.");
+        }
+        return adminView(change(id, enquiry -> {
+            if (enquiry.getStatus() != EnquiryStatus.ISSUED) {
+                throw new AgencyConflictException(Code.NOT_ALLOWED, "Mark the booking as issued first.");
+            }
+            AgentTicketEntity ticket = new AgentTicketEntity();
+            ticket.setEnquiryId(id);
+            ticket.setPdf(pdf);
+            ticket.setSavedAt(Instant.now());
+            ticketRepository.save(ticket);
+        }));
+    }
 
     /** @param number an enquiry number, or null for all */
     public PageOf<AdminEnquiryView> listForAdmin(EnquiryStatus status, String number, int page, int size) {
@@ -169,7 +238,7 @@ public class AgentEnquiryService {
      * worked out again with the coupon the request already has, and the old one stays in the history.
      */
     public AdminEnquiryView confirm(Long id, ConfirmRequest request, String adminEmail) {
-        return change(id, enquiry -> {
+        return adminView(change(id, enquiry -> {
             requireOpen(enquiry);
             BigDecimal fare = request.fare() != null ? request.fare() : enquiry.getOriginalPrice();
             if (fare == null) {
@@ -184,16 +253,22 @@ public class AgentEnquiryService {
                 setPrice(enquiry, reprice(enquiry, fare), adminEmail);
             }
             enquiry.setStatus(EnquiryStatus.CONFIRMED);
-        });
+        }));
     }
 
     /** The ticket or voucher is out. Only now does the coupon count as used. */
     public AdminEnquiryView issue(Long id, IssueRequest request) {
-        return change(id, enquiry -> {
+        return adminView(change(id, enquiry -> {
+            if (!isBlank(request.pnr())) {
+                enquiry.setPnr(bookingCode(request.pnr()));
+            }
             if (enquiry.getStatus() != EnquiryStatus.ISSUED) {
                 requireOpen(enquiry);
                 if (enquiry.getFinalPrice() == null) {
                     throw new IllegalArgumentException("Enter and confirm the price first.");
+                }
+                if (enquiry.getService() == ServiceType.FLIGHT && enquiry.getPnr() == null) {
+                    throw new IllegalArgumentException("Enter the PNR first.");
                 }
                 takeCouponBack(enquiry);
             }
@@ -213,20 +288,31 @@ public class AgentEnquiryService {
                     enquiry.setCouponState(CouponState.USED);
                 }
             }
-        });
+        }));
     }
 
     public AdminEnquiryView cancel(Long id) {
-        return change(id, enquiry -> {
-            if (enquiry.getStatus() == EnquiryStatus.CANCELLED) {
-                return;
-            }
-            requireOpen(enquiry);
-            enquiry.setStatus(EnquiryStatus.CANCELLED);
-            if (enquiry.getCouponState() == CouponState.RESERVED) {
-                enquiry.setCouponState(CouponState.RELEASED);
-            }
-        });
+        return adminView(change(id, this::cancel));
+    }
+
+    private void cancel(AgentEnquiryEntity enquiry) {
+        if (enquiry.getStatus() == EnquiryStatus.CANCELLED) {
+            return;
+        }
+        requireOpen(enquiry);
+        enquiry.setStatus(EnquiryStatus.CANCELLED);
+        if (enquiry.getCouponState() == CouponState.RESERVED) {
+            enquiry.setCouponState(CouponState.RELEASED);
+        }
+    }
+
+    /** "ABC123, DEF456". An airline makes one for each passenger when they are booked apart. */
+    private static String bookingCode(String typed) {
+        String code = typed.trim().toUpperCase(Locale.ROOT);
+        if (!code.matches("[A-Z0-9][A-Z0-9 ,/-]{2,119}")) {
+            throw new IllegalArgumentException("A PNR has only letters and numbers. Separate several with commas.");
+        }
+        return code;
     }
 
     public List<AgentTotalView> totals() {
@@ -242,16 +328,24 @@ public class AgentEnquiryService {
 
     // ── Shared steps ───────────────────────────────────────────────────────────
 
-    private AdminEnquiryView change(Long id, Consumer<AgentEnquiryEntity> step) {
+    private AgentEnquiryEntity change(Long id, Consumer<AgentEnquiryEntity> step) {
         AgentEnquiryEntity changed = transaction.execute(status -> {
             enquiryRepository.expire(Instant.now());
             AgentEnquiryEntity enquiry = enquiryRepository.findForChange(id)
-                    .orElseThrow(() -> new EntityNotFoundException("This request does not exist."));
+                    .orElseThrow(AgentEnquiryService::notFound);
             step.accept(enquiry);
             return enquiryRepository.saveAndFlush(enquiry);
         });
         log.info("Agent request changed | number={} status={} coupon={}", changed.getNumber(), changed.getStatus(), changed.getCouponState());
-        return adminViews(List.of(changed)).get(0);
+        return changed;
+    }
+
+    private AdminEnquiryView adminView(AgentEnquiryEntity enquiry) {
+        return adminViews(List.of(enquiry)).get(0);
+    }
+
+    private static EntityNotFoundException notFound() {
+        return new EntityNotFoundException("This request does not exist.");
     }
 
     private static void requireOpen(AgentEnquiryEntity enquiry) {
@@ -328,10 +422,15 @@ public class AgentEnquiryService {
     }
 
     private List<AgentEnquiryView> views(List<AgentEnquiryEntity> enquiries) {
-        Map<Long, List<AgentPriceChangeEntity>> changes = enquiries.isEmpty() ? Map.of()
-                : priceChangeRepository.findByEnquiryIdInOrderById(enquiries.stream().map(AgentEnquiryEntity::getId).toList())
-                        .stream().collect(Collectors.groupingBy(AgentPriceChangeEntity::getEnquiryId));
-        return enquiries.stream().map(e -> AgentEnquiryView.from(e, changes.getOrDefault(e.getId(), List.of()))).toList();
+        if (enquiries.isEmpty()) {
+            return List.of();
+        }
+        List<Long> ids = enquiries.stream().map(AgentEnquiryEntity::getId).toList();
+        Map<Long, List<AgentPriceChangeEntity>> changes = priceChangeRepository.findByEnquiryIdInOrderById(ids)
+                .stream().collect(Collectors.groupingBy(AgentPriceChangeEntity::getEnquiryId));
+        Set<Long> withTicket = ticketRepository.findEnquiryIds(ids);
+        return enquiries.stream().map(e -> AgentEnquiryView.from(e, changes.getOrDefault(e.getId(), List.of()),
+                withTicket.contains(e.getId()))).toList();
     }
 
     private List<AdminEnquiryView> adminViews(List<AgentEnquiryEntity> enquiries) {
@@ -343,7 +442,7 @@ public class AgentEnquiryService {
             AgentEnquiryEntity e = entities.get(view.id());
             AgentEntity agent = agents.get(e.getAgentId());
             return new AdminEnquiryView(view, agent.getId(), agent.getAgencyName(), agent.getContactPerson(), agent.getMobile(),
-                    e.getCost(), e.getProfit());
+                    agent.getEmail(), e.getCost(), e.getProfit());
         }).toList();
     }
 

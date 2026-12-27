@@ -1,0 +1,32 @@
+[
+ {
+  "u": "/admin/leads",
+  "v": [],
+  "bad": []
+ },
+ {
+  "u": "/admin/agents",
+  "v": [],
+  "bad": []
+ },
+ {
+  "u": "/admin/agent-bookings",
+  "v": [],
+  "bad": []
+ },
+ {
+  "u": "/admin/agent-coupons",
+  "v": [],
+  "bad": []
+ },
+ {
+  "u": "/admin/coupons",
+  "v": [],
+  "bad": []
+ },
+ {
+  "u": "/admin/settings",
+  "v": [],
+  "bad": []
+ }
+]

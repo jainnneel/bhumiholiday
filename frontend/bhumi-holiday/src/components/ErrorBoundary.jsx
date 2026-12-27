@@ -28,7 +28,7 @@ export default class ErrorBoundary extends Component {
         <div className="max-w-md">
           <img src="/logo-small.png" alt={BRAND.name} className="w-16 h-16 rounded-2xl mx-auto mb-5 object-contain" />
           <h1 className="text-2xl font-black text-gray-900 mb-2">Something went wrong</h1>
-          <p className="text-gray-500 mb-6">
+          <p className="text-gray-500 dark:text-gray-400 mb-6">
             This page couldn't be displayed. Please go back to the homepage and try again,
             or message us on WhatsApp if it keeps happening.
           </p>

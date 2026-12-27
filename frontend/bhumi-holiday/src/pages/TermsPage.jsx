@@ -121,7 +121,7 @@ export default function TermsPage(props) {
   return (
     <LegalPage
       {...props}
-      title="Terms of Use"
+      title="Terms of use"
       updated={UPDATED}
       intro={<p>These terms apply when you use this site or book a flight through {BRAND.name}.</p>}
       sections={SECTIONS}

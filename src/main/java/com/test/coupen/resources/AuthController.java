@@ -46,7 +46,7 @@ public class AuthController {
             @RequestBody @Valid SendOtpRequest request, HttpServletRequest http) {
         try {
             if (!requestLimiter.allow("send-otp", http, 30, Duration.ofMinutes(10))) {
-                throw new TooManyRequestsException("Too many codes requested. Please try again in 10 minutes.");
+                throw new TooManyRequestsException("Too many codes requested. Please try again in 10 minutes.", 600);
             }
             String otp = authService.sendOtp(request.getEmail());
 
@@ -57,7 +57,8 @@ public class AuthController {
         } catch (TooManyRequestsException ex) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of(
                 "success", false,
-                "message", ex.getMessage()
+                "message", ex.getMessage(),
+                "retryAfterSeconds", ex.getRetryAfterSeconds()
             ));
         } catch (Exception ex) {
             return ResponseEntity.badRequest().body(Map.of(

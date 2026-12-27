@@ -7,7 +7,7 @@ export default function CouponNotice({ code, children, id }) {
       className="text-left bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/60 rounded-xl px-3.5 py-3">
       <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
         <i className="fas fa-exclamation-circle text-amber-500 mr-2" />
-        <span className="font-mono break-all">{code.toUpperCase()}</span> isn&apos;t a valid coupon code
+        <span className="font-mono break-all">{code.toUpperCase()}</span> isn&apos;t valid for your account
       </p>
       <p className="text-xs text-amber-800 dark:text-amber-300 mt-1 leading-relaxed">{children}</p>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2.5">

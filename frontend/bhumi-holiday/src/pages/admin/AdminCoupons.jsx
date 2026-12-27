@@ -4,7 +4,7 @@ import FormField from '../../components/FormField'
 import { adminAPI } from '../../services/api'
 import { rupeesText } from '../../utils/enquiry'
 import usePageMeta from '../../utils/usePageMeta'
-import { showAdminError } from './adminMessages'
+import { adminErrorText, showAdminError } from './adminMessages'
 
 /** The server's names are older than these labels: its "FLAT" is a percentage. */
 const TYPES = [
@@ -14,7 +14,7 @@ const TYPES = [
 ]
 
 const NEW_RANGE = { from: '', to: '', value: '' }
-const EMPTY = { id: null, code: '', type: 'FLAT', percent: '', min: '', max: '', fee: '', ranges: [NEW_RANGE] }
+const EMPTY = { id: null, code: '', type: 'FLAT', percent: '', min: '', max: '', fee: '', ownerEmail: '', ranges: [NEW_RANGE] }
 
 const text = (value) => (value === null || value === undefined ? '' : String(value))
 const isWhole = (value) => /^\d{1,7}$/.test(value)
@@ -23,6 +23,7 @@ const toForm = (coupon) => ({
   id: coupon.coupenId,
   code: coupon.coupenCode.toUpperCase(),
   type: coupon.discountType,
+  ownerEmail: coupon.ownerEmail || '',
   percent: text(coupon.fixPercentage), min: text(coupon.minAmount), max: text(coupon.maxDiscount), fee: text(coupon.convenanceFee),
   ranges: coupon.rangeDiscounts?.length
     ? coupon.rangeDiscounts.map(({ id, from, to, value }) => ({ id, from: text(from), to: text(to), value: text(value) }))
@@ -30,8 +31,9 @@ const toForm = (coupon) => ({
 })
 
 /** What is wrong with the form, or '' when it can be saved. The server has the same rules. */
-function problemWith({ code, type, percent, min, max, fee, ranges }) {
+function problemWith({ code, type, percent, min, max, fee, ownerEmail, ranges }) {
   if (!/^\S{3,40}$/.test(code.trim())) return 'Enter a code of 3 to 40 characters, without spaces.'
+  if (ownerEmail.trim() && !/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(ownerEmail.trim())) return 'Enter the email of one customer, or leave it empty.'
   if (type === 'RANGE') {
     if (ranges.some((r) => ![r.from, r.to, r.value].every(isWhole))) return 'Fill in every fare range with whole rupees.'
     const sorted = [...ranges].sort((a, b) => a.from - b.from)
@@ -46,8 +48,9 @@ function problemWith({ code, type, percent, min, max, fee, ranges }) {
   return ''
 }
 
-const toRequest = ({ code, type, percent, min, max, fee, ranges }) => ({
+const toRequest = ({ code, type, percent, min, max, fee, ownerEmail, ranges }) => ({
   coupenCode: code.trim(),
+  ownerEmail: ownerEmail.trim(),
   discountType: type,
   rangeDiscounts: type === 'RANGE'
     ? ranges.map((r) => ({ ...(r.id ? { id: r.id } : {}), from: Number(r.from), to: Number(r.to), value: Number(r.value) }))
@@ -70,7 +73,7 @@ function summary(coupon) {
 }
 
 export default function AdminCoupons() {
-  usePageMeta({ title: 'Coupons', path: '/admin/coupons', description: 'Coupons', noindex: true })
+  usePageMeta({ title: 'Traveller coupons', path: '/admin/coupons', description: 'Coupons', noindex: true })
   const [coupons, setCoupons] = useState(null)
   const [failed, setFailed] = useState(false)
   const [search, setSearch] = useState('')
@@ -107,7 +110,7 @@ export default function AdminCoupons() {
       setForm(EMPTY)
       await load()
     } catch (err) {
-      showAdminError(err, 'Not saved. Check that no other coupon has this code.')
+      setProblem(adminErrorText(err, 'Not saved. Please try again.')) // stays until the form changes
     }
     setSaving(false)
   }
@@ -131,7 +134,7 @@ export default function AdminCoupons() {
     </FormField>
   )
 
-  const shown = (coupons || []).filter(({ coupenCode }) => coupenCode.toLowerCase().includes(search.trim().toLowerCase()))
+  const shown = (coupons || []).filter(({ coupenCode, ownerEmail }) => `${coupenCode} ${ownerEmail || ''}`.toLowerCase().includes(search.trim().toLowerCase()))
 
   return (
     <>
@@ -161,7 +164,7 @@ export default function AdminCoupons() {
                   ))}
                   <button type="button" aria-label={`Remove range ${i + 1}`} disabled={form.ranges.length === 1}
                     onClick={() => set('ranges', form.ranges.filter((_, j) => j !== i))}
-                    className="w-8 h-8 flex-shrink-0 text-gray-500 disabled:opacity-30"><i className="fas fa-times" /></button>
+                    className="w-8 h-8 flex-shrink-0 text-gray-500 dark:text-gray-400 disabled:opacity-30"><i className="fas fa-times" /></button>
                 </div>
               ))}
               <button type="button" onClick={() => set('ranges', [...form.ranges, NEW_RANGE])}
@@ -178,6 +181,11 @@ export default function AdminCoupons() {
             </>
           )}
 
+          <FormField id="coupon-ownerEmail" label="Only for one customer (optional)" help="The email of their account. Empty: every signed-in customer who knows the code can use it.">
+            <input id="coupon-ownerEmail" type="email" autoComplete="off" maxLength={150} value={form.ownerEmail} aria-describedby="coupon-ownerEmail-help"
+              onChange={(e) => set('ownerEmail', e.target.value)} className="input-premium" />
+          </FormField>
+
           {problem && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{problem}</p>}
           <div className="flex gap-2">
             <button type="submit" disabled={saving} className="btn-primary flex-1 !py-2.5 text-sm">
@@ -185,15 +193,14 @@ export default function AdminCoupons() {
             </button>
             {form.id && <button type="button" onClick={() => { setForm(EMPTY); setProblem('') }} className="btn-ghost text-sm">Cancel</button>}
           </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400">Any signed-in customer who knows a code can use it.</p>
         </form>
 
         <section aria-label="All coupons">
           <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search coupons"
-            placeholder="Search by code" className="input-premium mb-3" />
+            placeholder="Search by code or customer email" className="input-premium mb-3" />
           {failed && <p role="alert" className="text-sm text-red-700 dark:text-red-400 mb-3">Could not load the coupons. <button onClick={load} className="font-semibold underline">Try again</button></p>}
           {!coupons && !failed && <p className="text-sm text-gray-500 dark:text-gray-400">Loading</p>}
-          {coupons && !shown.length && <p className="text-sm text-gray-600 dark:text-gray-300">{coupons.length ? 'No coupon has this code.' : 'No coupons yet.'}</p>}
+          {coupons && !shown.length && <p className="text-sm text-gray-600 dark:text-gray-300">{coupons.length ? 'No coupon matches.' : 'No coupons yet.'}</p>}
           <ul className="space-y-2">
             {shown.map((coupon) => (
               <li key={coupon.coupenId} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 px-4 py-3">
@@ -201,6 +208,9 @@ export default function AdminCoupons() {
                   <div className="min-w-0">
                     <p className="font-mono font-bold text-gray-900 dark:text-white break-all">{coupon.coupenCode.toUpperCase()}</p>
                     <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">{summary(coupon)}</p>
+                    {coupon.ownerEmail
+                      ? <p className="text-sm text-gray-600 dark:text-gray-300 break-all">Only for {coupon.ownerEmail}</p>
+                      : <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">Open to every signed-in customer</p>}
                   </div>
                   <div className="flex gap-3 flex-shrink-0 text-sm font-semibold">
                     <button onClick={() => startEdit(coupon)} className="text-brand-600 dark:text-brand-400 py-1">Edit</button>

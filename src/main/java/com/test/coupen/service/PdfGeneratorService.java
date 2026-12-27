@@ -9,6 +9,7 @@ import org.xhtmlrenderer.pdf.ITextRenderer;
 
 import java.io.ByteArrayOutputStream;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -20,17 +21,28 @@ public class PdfGeneratorService {
 
     // The server runs on UTC; the ticket's booking time is printed in Indian time.
     private static final DateTimeFormatter GENERATED_AT_FORMAT =
-            DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm 'IST'", Locale.ENGLISH).withZone(ZoneId.of("Asia/Kolkata"));
+            DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm 'IST'", Locale.ENGLISH).withZone(ZoneId.of("Asia/Kolkata"));
 
     @Autowired
     private TemplateEngine templateEngine;
 
     public byte[] generateTicketPdf(TicketRequestDto request, String pnr) throws Exception {
+        return toPdf(ticketHtml(request, pnr));
+    }
+
+    String ticketHtml(TicketRequestDto request, String pnr) {
         Context context = new Context();
         request.setLogoUrl("https://res.cloudinary.com/dp4qgdivh/image/upload/v1777735815/logo_zurpen.png");
         context.setVariable("ticket", request);
         context.setVariable("pnr", pnr);
         context.setVariable("generatedAt", generatedAtLabel(Instant.now()));
+        context.setVariable("from", place(request.getFromCity(), request.getFromIata()));
+        context.setVariable("to", place(request.getToCity(), request.getToIata()));
+        context.setVariable("duration", DisplayText.flightTime(request.getDuration()));
+        LocalDate travelDate = DisplayText.ticketDate(request.getDate());
+        context.setVariable("departureDate", travelDate == null ? request.getDate() : DisplayText.day(travelDate));
+        context.setVariable("arrivalDate", travelDate == null ? request.getDate()
+                : DisplayText.day(DisplayText.arrivalDate(travelDate, request.getTime(), request.getArrivalTime())));
 
         // Build per-passenger rows with type label (A/C/I)
         List<String> names = request.getPassengerNames();
@@ -53,8 +65,10 @@ public class PdfGeneratorService {
         context.setVariable("totalPrice", totalPrice);
         context.setVariable("pricePP", price - discount);
 
-        String html = templateEngine.process("ticket-template", context);
+        return templateEngine.process("ticket-template", context);
+    }
 
+    static byte[] toPdf(String html) throws Exception {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         ITextRenderer renderer = new ITextRenderer();
         renderer.setDocumentFromString(html);
@@ -64,7 +78,16 @@ public class PdfGeneratorService {
         return outputStream.toByteArray();
     }
 
-    /** The booking time printed on the ticket, e.g. "19 Dec 2026 23:54 IST". */
+    /** "Mumbai (BOM)" */
+    private static String place(String airportLabel, String code) {
+        String city = DisplayText.city(airportLabel);
+        if (city == null || city.isEmpty()) {
+            return code;
+        }
+        return code == null || code.isBlank() ? city : city + " (" + code + ")";
+    }
+
+    /** The booking time printed on the ticket, e.g. "19 Dec 2026, 23:54 IST". */
     static String generatedAtLabel(Instant at) {
         return GENERATED_AT_FORMAT.format(at);
     }

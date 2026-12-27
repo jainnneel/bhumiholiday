@@ -193,7 +193,7 @@ export default function MyTrips() {
   return (
     <section aria-labelledby="my-trips-title">
       <h2 id="my-trips-title" className="text-lg font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-        <i className="fas fa-suitcase-rolling text-brand-500" />My Trips
+        <i className="fas fa-suitcase-rolling text-brand-500" />My trips
       </h2>
 
       {status === 'loading' && (

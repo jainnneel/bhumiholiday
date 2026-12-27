@@ -32,7 +32,7 @@ public class LeadController {
             return ResponseEntity.ok(new LeadCreatedResponse(alreadySaved.get()));
         }
         if (!requestLimiter.allow("lead", http, 20, Duration.ofMinutes(10))) {
-            throw new TooManyRequestsException("Too many enquiries at once. Please message us on WhatsApp.");
+            throw new TooManyRequestsException("We already have several enquiries from you.");
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(new LeadCreatedResponse(leadService.create(request)));
     }

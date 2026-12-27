@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import Navbar from '../../components/Navbar'
 import Footer from '../../components/Footer'
+import CodeInput from '../../components/CodeInput'
 import FormField from '../../components/FormField'
 import PageHeader from '../../components/PageHeader'
 import { agentAPI, isSignInExpired } from '../../services/api'
 import { useAuth } from '../../store/AuthContext'
 import { PHONE_ERROR, phoneDigits } from '../../utils/enquiry'
 import usePageMeta from '../../utils/usePageMeta'
+import useSignInCode from '../../utils/useSignInCode'
 
 const PAN = /^[A-Z]{5}[0-9]{4}[A-Z]$/
 const GST = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/
@@ -28,22 +30,38 @@ function problems({ agencyName, contactPerson, mobile, city, gst, pan }) {
 /** Proves the email with a code first. Someone already signed in skips that. */
 export default function AgentApply({ darkMode, setDarkMode }) {
   usePageMeta({ title: 'Apply for an agent account', path: '/agent/apply', description: 'For travel agents', noindex: true })
-  const { user, sessionRestored, sendOtp, verifyOtp, login, logout } = useAuth()
+  const { user, sessionRestored, verifyOtp, login, logout } = useAuth()
+  const sender = useSignInCode()
   const navigate = useNavigate()
 
-  const [step, setStep] = useState('EMAIL') // EMAIL, CODE, DETAILS
+  const [step, setStep] = useState('CHECKING') // CHECKING, EMAIL, CODE, DETAILS
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [form, setForm] = useState({ agencyName: null, contactPerson: null, mobile: null, city: '', gst: '', pan: '' })
   const [errors, setErrors] = useState({})
 
-  useEffect(() => {
-    if (sessionRestored && user) { setEmail(user.email); setStep('DETAILS') }
-  }, [sessionRestored, user])
+  /**
+   * Shows the form only to someone who has something to apply for. Asks the server, because the browser
+   * still has the status from the last sign-in, and applications are decided in between.
+   */
+  const continueSignedIn = async () => {
+    let status = null
+    try {
+      status = (await agentAPI.me()).data.status
+    } catch (err) {
+      if (isSignInExpired(err)) { logout(); setStep('EMAIL'); return }
+      // Never applied, or no answer: then the server refuses a second application itself.
+    }
+    if (status && status !== 'REJECTED') navigate('/agent', { replace: true }) // tells them where they stand
+    else setStep('DETAILS')
+  }
 
-  // Waiting, approved and blocked agents have nothing to apply for: /agent tells them where they stand.
-  if (user?.agentStatus && user.agentStatus !== 'REJECTED' && !busy) return <Navigate to="/agent" replace />
+  useEffect(() => {
+    if (!sessionRestored || busy) return
+    if (user) { setEmail(user.email); continueSignedIn() } else setStep((now) => (now === 'CHECKING' ? 'EMAIL' : now))
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionRestored, user?.email])
 
   const values = {
     ...form,
@@ -61,18 +79,19 @@ export default function AgentApply({ darkMode, setDarkMode }) {
   const submitEmail = async (e) => {
     e.preventDefault()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setErrors({ email: 'Enter a valid email address' }); return }
-    setBusy(true)
-    const result = await sendOtp(email.trim())
-    setBusy(false)
-    if (result.ok) { setErrors({}); setCode(''); setStep('CODE') } else setErrors({ email: result.error })
+    if (await sender.send(email)) { setErrors({}); setCode(''); setStep('CODE') }
   }
 
   const submitCode = async (e) => {
     e.preventDefault()
     setBusy(true)
     const result = await verifyOtp(email.trim(), code.trim())
+    if (!result.ok) { setErrors({ code: result.error }); setBusy(false); return }
+    setErrors({})
+    const { data } = await agentAPI.me().catch(() => ({ data: null }))
+    if (data && data.status !== 'REJECTED') { await login(email.trim()); navigate('/agent', { replace: true }); return }
     setBusy(false)
-    if (result.ok) { setErrors({}); setStep('DETAILS') } else setErrors({ code: result.error })
+    setStep('DETAILS')
   }
 
   const submitDetails = async (e) => {
@@ -114,13 +133,18 @@ export default function AgentApply({ darkMode, setDarkMode }) {
 
       <main className="max-w-xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16">
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-xl p-5 sm:p-8">
+          {step === 'CHECKING' && <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-8">Loading</p>}
           {step === 'EMAIL' && (
             <form onSubmit={submitEmail} noValidate className="space-y-5">
-              <FormField id="apply-email" label="Your work email" error={errors.email} help="We send a code to check that it is yours.">
-                <input id="apply-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                  className={`input-premium ${errors.email ? '!border-red-400' : ''}`} />
+              <FormField id="apply-email" label="Your work email" error={errors.email || sender.error} help="We send a code to check that it is yours.">
+                <input id="apply-email" type="email" autoComplete="email" value={email}
+                  onChange={(e) => { setEmail(e.target.value); setErrors({}); sender.reset() }}
+                  aria-invalid={!!(errors.email || sender.error)} aria-describedby={errors.email || sender.error ? 'apply-email-error' : 'apply-email-help'}
+                  className={`input-premium ${errors.email || sender.error ? '!border-red-400' : ''}`} />
               </FormField>
-              {button('Send code')}
+              <button type="submit" disabled={sender.sending || sender.secondsLeft > 0} className="btn-primary w-full py-3.5 text-base">
+                {sender.sending ? 'Please wait' : 'Send code'}
+              </button>
               <p className="text-sm text-gray-600 dark:text-gray-300 text-center">
                 Already an agent? <Link to="/login?next=/agent" className="font-semibold text-brand-600 dark:text-brand-400 underline">Agent login</Link>
               </p>
@@ -130,12 +154,10 @@ export default function AgentApply({ darkMode, setDarkMode }) {
           {step === 'CODE' && (
             <form onSubmit={submitCode} noValidate className="space-y-5">
               <FormField id="apply-code" label={`Code sent to ${email.trim()}`} error={errors.code}>
-                <input id="apply-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                  className={`input-premium text-center !text-xl tracking-[0.5em] ${errors.code ? '!border-red-400' : ''}`} />
+                <CodeInput id="apply-code" value={code} onChange={(digits) => { setCode(digits); setErrors({}) }} invalid={!!errors.code} />
               </FormField>
               {button('Continue')}
-              <button type="button" onClick={() => { setErrors({}); setStep('EMAIL') }} className="btn-ghost w-full justify-center text-sm">Use another email or send a new code</button>
+              <button type="button" onClick={() => { setErrors({}); sender.reset(); setStep('EMAIL') }} className="btn-ghost w-full justify-center text-sm">Use another email or send a new code</button>
             </form>
           )}
 

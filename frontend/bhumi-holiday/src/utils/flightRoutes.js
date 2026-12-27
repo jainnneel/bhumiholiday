@@ -7,8 +7,8 @@
  * same for the way back.
  *
  * Adding a route: add an entry here and its URL to public/sitemap.xml (the build
- * stops if the two do not match). `airport` must be the exact label the airport
- * search returns, because it is passed on to the flight API.
+ * stops if the two do not match). `airport` is the label the airport search shows,
+ * with the name correctAirport() gives it. The flight API reads its city and code.
  */
 export const SAMPLE_CHECKED_ON = '23 December 2026'
 export const SAMPLE_TRAVEL_DAY = 'Wednesday 20 January 2027'
@@ -16,7 +16,7 @@ export const SAMPLE_TRAVEL_DAY = 'Wednesday 20 January 2027'
 export const ORIGIN = {
   city:    'Ahmedabad',
   code:    'AMD',
-  airport: 'Ahmedabad, IN - Sardar Vallabh Bhai Patel (AMD)',
+  airport: 'Ahmedabad, IN - Sardar Vallabhbhai Patel International Airport (AMD)',
 }
 
 export const FLIGHT_ROUTES = [
@@ -24,11 +24,11 @@ export const FLIGHT_ROUTES = [
     slug: 'ahmedabad-to-mumbai',
     city: 'Mumbai',
     code: 'BOM',
-    airport: 'Mumbai, IN - Chatrapati Shivaji Airport (BOM)',
+    airport: 'Mumbai, IN - Chhatrapati Shivaji Maharaj International Airport (BOM)',
     distanceKm: 440,
     flightTime: '1 hr 15 min to 1 hr 50 min',
     description: 'Compare live Ahmedabad to Mumbai fares on IndiGo, Air India and Akasa Air. See non-stop timings and whether to land at Mumbai or Navi Mumbai airport.',
-    intro: 'Mumbai has more non-stop flights from Ahmedabad than any other city on this site. They start just after midnight and run until almost 10 pm, so you can pick nearly any time of day.',
+    intro: 'Mumbai has more non-stop flights from Ahmedabad than any other city on this site. They start just after midnight and run until almost 22:00, so you can pick nearly any time of day.',
     nonStops: [
       { airline: 'IndiGo',    to: 'BOM', times: ['00:50', '07:05', '09:10', '11:10', '17:40', '19:35', '21:15', '21:55'] },
       { airline: 'Air India', to: 'BOM', times: ['07:00', '08:30', '11:25', '17:30', '21:00'] },
@@ -49,7 +49,7 @@ export const FLIGHT_ROUTES = [
       {
         icon: 'fa-lightbulb',
         title: 'Good to know',
-        text: 'There is a quiet stretch between about 11:30 am and 5:30 pm, when the only non-stop we found went to Navi Mumbai. For an afternoon arrival in Mumbai, take one of the 11 am flights.',
+        text: 'There is a quiet stretch between about 11:30 and 17:30, when the only non-stop we found went to Navi Mumbai. For an afternoon arrival in Mumbai, take the 11:10 or the 11:25.',
       },
     ],
   },
@@ -81,7 +81,7 @@ export const FLIGHT_ROUTES = [
       {
         icon: 'fa-smog',
         title: 'Winter fog',
-        text: 'Fog often delays early flights at Delhi in December and January. If you have a connection or a fixed appointment, leave a wide gap or travel the evening before. On the day we checked, no non-stop left between 10:00 am and 5:10 pm.',
+        text: 'Fog often delays early flights at Delhi in December and January. If you have a connection or a fixed appointment, leave a wide gap or travel the evening before. On the day we checked, no non-stop left between 10:00 and 17:10.',
       },
     ],
   },
@@ -113,7 +113,7 @@ export const FLIGHT_ROUTES = [
       {
         icon: 'fa-lightbulb',
         title: 'Good to know',
-        text: 'The 5:05 am and 5:30 am departures land before 8 am, early enough for a full working day. The last flight, at 9:55 pm, lands after midnight.',
+        text: 'The 05:05 and 05:30 departures land before 08:00, early enough for a full working day. The last flight, at 21:55, lands after midnight.',
       },
     ],
   },
@@ -173,7 +173,7 @@ export const FLIGHT_ROUTES = [
       {
         icon: 'fa-lightbulb',
         title: 'Good to know',
-        text: 'The 6:10 am flight lands at about 8 am. That leaves time to reach most offices in the city by mid-morning.',
+        text: 'The 06:10 flight lands at about 08:00. That leaves time to reach most offices in the city by mid-morning.',
       },
     ],
   },
@@ -185,7 +185,7 @@ export const FLIGHT_ROUTES = [
     distanceKm: 520,
     flightTime: '1 hr 10 min to 1 hr 30 min',
     description: 'Compare live Ahmedabad to Pune fares on IndiGo and Akasa Air. See non-stop timings, why mornings are difficult and how far the airport is from the city.',
-    intro: 'Ahmedabad to Pune is one of the shortest flights from the city, at not much over an hour. The catch is the timing: on the day we checked, the first non-stop left at 11:20 am.',
+    intro: 'Ahmedabad to Pune is one of the shortest flights from the city, at not much over an hour. The catch is the timing: on the day we checked, the first non-stop left at 11:20.',
     nonStops: [
       { airline: 'IndiGo',    to: 'PNQ', times: ['11:20', '17:30', '20:50', '23:15'] },
       { airline: 'Akasa Air', to: 'PNQ', times: ['11:45', '15:55'] },
@@ -194,7 +194,7 @@ export const FLIGHT_ROUTES = [
       {
         icon: 'fa-moon',
         title: 'Need to be there in the morning?',
-        text: 'We found no non-stop before 11:20 am. For a morning meeting in Pune, travel the evening before. The 8:50 pm and 11:15 pm flights make that possible after a full day in Ahmedabad.',
+        text: 'We found no non-stop before 11:20. For a morning meeting in Pune, travel the evening before. The 20:50 and 23:15 flights make that possible after a full day in Ahmedabad.',
       },
       {
         icon: 'fa-taxi',
@@ -239,7 +239,7 @@ export const FLIGHT_ROUTES = [
       {
         icon: 'fa-calendar-day',
         title: 'There and back in a day',
-        text: 'It can be done. IndiGo\'s 06:30 lands at 8:55 am, and its last flight back leaves at 9:30 pm. That gives you about 12 hours in Kolkata. You are home just after midnight.',
+        text: 'It can be done. IndiGo\'s 06:30 lands at 08:55, and its last flight back leaves at 21:30. That gives you about 12 hours in Kolkata. You are home just after midnight.',
       },
       {
         icon: 'fa-wind',
@@ -282,12 +282,12 @@ export const FLIGHT_ROUTES = [
       {
         icon: 'fa-moon',
         title: 'The late flight',
-        text: 'The 11:50 pm departure lands at about 2:15 am, when the metro is closed. Book a cab or a hotel near the airport in advance.',
+        text: 'The 23:50 departure lands at about 02:15, when the metro is closed. Book a cab or a hotel near the airport in advance.',
       },
       {
         icon: 'fa-calendar-day',
         title: 'There and back in a day',
-        text: 'Take the 09:00 and you land at 11:25 am. The last non-stop back leaves at 8:45 pm and reaches Ahmedabad at 11:10 pm. That leaves about nine hours between flights, enough for a meeting but not for much sightseeing.',
+        text: 'Take the 09:00 and you land at 11:25. The last non-stop back leaves at 20:45 and reaches Ahmedabad at 23:10. That leaves about nine hours between flights, enough for a meeting but not for much sightseeing.',
       },
       {
         icon: 'fa-building',

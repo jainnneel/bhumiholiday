@@ -1,6 +1,7 @@
 package com.test.coupen.service;
 
 import com.test.coupen.auth.TooManyRequestsException;
+import com.test.coupen.dto.LeadBilling;
 import com.test.coupen.dto.LeadPage;
 import com.test.coupen.dto.LeadRequest;
 import com.test.coupen.dto.LeadUpdateRequest;
@@ -8,6 +9,8 @@ import com.test.coupen.dto.LeadView;
 import com.test.coupen.entity.LeadEntity;
 import com.test.coupen.entity.LeadStatus;
 import com.test.coupen.repository.LeadRepository;
+import com.test.coupen.repository.LeadRepository.PhoneUse;
+import com.test.coupen.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Predicate;
 import org.slf4j.Logger;
@@ -25,7 +28,12 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** Saves enquiries and lets the admin work through them. */
 @Service
@@ -37,10 +45,12 @@ public class LeadService {
     private static final Logger log = LoggerFactory.getLogger(LeadService.class);
 
     private final LeadRepository leadRepository;
+    private final UserRepository userRepository;
     private final LeadAlertService leadAlertService;
 
-    public LeadService(LeadRepository leadRepository, LeadAlertService leadAlertService) {
+    public LeadService(LeadRepository leadRepository, UserRepository userRepository, LeadAlertService leadAlertService) {
         this.leadRepository = leadRepository;
+        this.userRepository = userRepository;
         this.leadAlertService = leadAlertService;
     }
 
@@ -61,7 +71,7 @@ public class LeadService {
         LeadEntity lead = toEntity(request);
         if (leadRepository.countByPhoneAndCreatedAtAfter(lead.getPhone(), Instant.now().minus(Duration.ofHours(1)))
                 >= MAX_PER_PHONE_PER_HOUR) {
-            throw new TooManyRequestsException("We already have several enquiries from this number. Please message us on WhatsApp.");
+            throw new TooManyRequestsException("We already have several enquiries from this number.");
         }
         try {
             lead = leadRepository.saveAndFlush(lead);
@@ -70,19 +80,19 @@ public class LeadService {
             return findNumber(request.requestId()).orElseThrow(() -> e);
         }
         log.info("Lead saved | number={} source={}", lead.getEnquiryNumber(), lead.getSource());
-        leadAlertService.send(LeadView.from(lead));
+        leadAlertService.send(views(List.of(lead)).get(0));
         return lead.getEnquiryNumber();
     }
 
     public LeadPage list(LeadStatus status, Boolean hasQuote, String search, int page, int size) {
         Page<LeadEntity> found = leadRepository.findAll(matching(status, hasQuote, search),
                 PageRequest.of(page, size, NEWEST_FIRST));
-        return new LeadPage(found.map(LeadView::from).getContent(), page, found.getTotalPages(), found.getTotalElements());
+        return new LeadPage(views(found.getContent()), page, found.getTotalPages(), found.getTotalElements());
     }
 
     public List<LeadView> export(LeadStatus status, Boolean hasQuote, String search) {
-        return leadRepository.findAll(matching(status, hasQuote, search),
-                PageRequest.of(0, MAX_EXPORT_ROWS, NEWEST_FIRST)).map(LeadView::from).getContent();
+        return views(leadRepository.findAll(matching(status, hasQuote, search),
+                PageRequest.of(0, MAX_EXPORT_ROWS, NEWEST_FIRST)).getContent());
     }
 
     @Transactional
@@ -98,7 +108,38 @@ public class LeadService {
         if (change.notes() != null) {
             lead.setNotes(textOrNull(change.notes()));
         }
-        return LeadView.from(lead);
+        return views(List.of(lead)).get(0);
+    }
+
+    /**
+     * Billing details of the customer account with this lead's email. Customers do not send them on
+     * WhatsApp, so this is where staff find them for an invoice.
+     */
+    public LeadBilling billing(Long id) {
+        LeadBilling billing = leadRepository.findById(id).map(LeadEntity::getEmail)
+                .flatMap(email -> userRepository.findByEmail(email.toLowerCase(Locale.ROOT)))
+                .map(user -> new LeadBilling(Stream.of(user.getFirstName(), user.getLastName())
+                        .map(LeadService::textOrNull).filter(Objects::nonNull).collect(Collectors.joining(" ")),
+                        user.getEmail(), textOrNull(user.getPhone()), textOrNull(user.getCompany()), textOrNull(user.getPan()),
+                        textOrNull(user.getGst()), textOrNull(user.getAddress())))
+                .orElseThrow(() -> new EntityNotFoundException("No customer account has the email of this enquiry."));
+        log.info("Billing details shown to an admin | leadId={}", id);
+        return billing;
+    }
+
+    /** With the earlier lead of the same phone number, so that two people do not answer one customer. */
+    private List<LeadView> views(List<LeadEntity> leads) {
+        if (leads.isEmpty()) {
+            return List.of();
+        }
+        Map<String, TreeSet<Long>> idsByPhone = leadRepository
+                .findByPhones(leads.stream().map(LeadEntity::getPhone).distinct().toList()).stream()
+                .collect(Collectors.groupingBy(PhoneUse::getPhone, Collectors.mapping(PhoneUse::getId, Collectors.toCollection(TreeSet::new))));
+        return leads.stream().map(lead -> {
+            TreeSet<Long> ids = idsByPhone.get(lead.getPhone());
+            Long earlier = ids == null ? null : ids.lower(lead.getId());
+            return LeadView.from(lead, earlier == null ? null : LeadEntity.numberOf(earlier));
+        }).toList();
     }
 
     /** Removes a lead for good, for a customer who asks us to. Doing it twice is not an error. */
@@ -112,8 +153,11 @@ public class LeadService {
         if (asksAboutTrip && request.hasQuote() == null) {
             throw new IllegalArgumentException("Please tell us whether you already have a quote.");
         }
-        if (asksAboutTrip && (textOrNull(request.from()) == null || textOrNull(request.to()) == null)) {
+        if (asksAboutTrip && !(hasLetter(request.from()) && hasLetter(request.to()))) {
             throw new IllegalArgumentException("Please tell us where you travel from and to.");
+        }
+        if (!hasLetter(request.name())) {
+            throw new IllegalArgumentException("Please enter your name.");
         }
         String phone = PhoneNumberParser.parse(request.phone()).orElseThrow(() -> new IllegalArgumentException(
                 "Please enter a 10-digit mobile number, or + and the country code for a number outside India."));
@@ -136,6 +180,7 @@ public class LeadService {
         lead.setEmail(textOrNull(request.email()));
         lead.setDetails(textOrNull(request.details()));
         lead.setReplyPromise(textOrNull(request.replyPromise()));
+        lead.setReplyBy(request.replyBy());
         lead.setConsentText(request.consentText().trim());
         lead.setConsentAt(now);
         lead.setCreatedAt(now);
@@ -173,6 +218,11 @@ public class LeadService {
 
     private static String escapeLike(String text) {
         return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    }
+
+    /** In any script: "Zoë" and "श्री" have letters, "123" and "@@" do not. */
+    private static boolean hasLetter(String text) {
+        return text != null && text.codePoints().anyMatch(Character::isLetter);
     }
 
     private static String textOrNull(String text) {

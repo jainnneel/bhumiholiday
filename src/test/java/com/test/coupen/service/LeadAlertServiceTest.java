@@ -28,7 +28,8 @@ class LeadAlertServiceTest {
     static LeadView lead(String name, String phone, String details) {
         return new LeadView(234L, "ENQ-10234", LeadSource.HOMEPAGE, null, LeadStatus.NEW, true, "Ahmedabad", "Vietnam",
                 "2027-03", new BigDecimal("185000"), null, 4, true, name, phone, null, details, "Within 30 minutes",
-                "You can contact me.", Instant.parse("2026-12-26T10:00:00Z"), Instant.parse("2026-12-26T10:00:00Z"), null, null);
+                "You can contact me.", Instant.parse("2026-12-26T10:00:00Z"), Instant.parse("2026-12-26T10:00:00Z"), null, null,
+                Instant.parse("2026-12-26T10:30:00Z"), "ENQ-10003");
     }
 
     @Test
@@ -44,5 +45,7 @@ class LeadAlertServiceTest {
         assertTrue(text.contains("https://wa.me/919876543210"));
         assertTrue(text.contains("/login?next=/admin/leads"));
         assertFalse(text.contains("\nWhatsApp: fake"));
+        assertTrue(text.contains("\nTravel month: March 2027\nHas a quote: Yes"), text);
+        assertTrue(text.contains("\nForm: Homepage\nWe promised to reply by: 26 Dec 2026, 4:00 pm\nSame number as: ENQ-10003\n"), text);
     }
 }

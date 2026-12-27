@@ -40,6 +40,9 @@ class AuthServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private BackgroundMailer mailer;
+
     @InjectMocks
     private AuthService service;
 
@@ -61,6 +64,11 @@ class AuthServiceTest {
         verify(otpRepository).save(saved.capture());
         assertEquals(EMAIL, saved.getValue().getEmail());
         assertEquals(code, saved.getValue().getOtpCode());
+        // Handed to the background mailer, so that the visitor does not wait for the mail server.
+        ArgumentCaptor<BackgroundMailer.Mail> mail = ArgumentCaptor.forClass(BackgroundMailer.Mail.class);
+        verify(mailer).send(eq("sign-in code"), mail.capture());
+        assertEquals(EMAIL, mail.getValue().to()[0]);
+        assertTrue(mail.getValue().text().contains(code));
     }
 
     @Test
@@ -77,7 +85,7 @@ class AuthServiceTest {
         when(otpRepository.countByEmailAndCreatedAtAfter(eq(EMAIL), any()))
                 .thenReturn(0L, (long) AuthService.MAX_CODES_PER_HOUR);
 
-        assertThrows(TooManyRequestsException.class, () -> service.sendOtp(EMAIL));
+        assertEquals(3600, assertThrows(TooManyRequestsException.class, () -> service.sendOtp(EMAIL)).getRetryAfterSeconds());
         verify(otpRepository, never()).save(any());
     }
 

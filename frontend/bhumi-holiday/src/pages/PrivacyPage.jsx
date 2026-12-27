@@ -15,14 +15,14 @@ const SECTIONS = [
     body: (
       <ul>
         <li><strong>When you search:</strong> the cities, travel date and number of passengers, and your coupon code if you have one.</li>
-        <li><strong>When you send an enquiry:</strong> your name, phone number, where and when you want to travel, and anything else you fill in, such as your email, number of travellers, budget, the price you were quoted, or a message. We also save the flight and fare you asked about, the time, the words you agreed to, and the reply time we showed you. This applies to the enquiry form, group booking form, contact form and flight inquiry.</li>
+        <li><strong>When you send an enquiry:</strong> your name, phone number, where and when you want to travel, and anything else you fill in, such as your email, number of travellers, budget, the price you were quoted, or a message. We also save the flight and fare you asked about, the time, the words you agreed to, and the reply time we showed you. This applies to the enquiry form, group booking form, contact form and flight enquiry.</li>
         <li><strong>When you sign up:</strong> your name, email, phone number, company name, PAN, billing address and, if you give it, your GST number. If we gave you a coupon in the past, we keep it with your account.</li>
         <li><strong>When you sign in:</strong> your email and a one-time code. The code stops working after 10 minutes. We do not use passwords.</li>
         <li><strong>When you ask us to book on WhatsApp:</strong> passenger names, contact and billing details and the flight you chose.</li>
         <li><strong>When we issue a ticket:</strong> the airline, route, PNR, your email and a copy of the e-ticket.</li>
         <li><strong>When you message us on WhatsApp:</strong> your number, the messages and the travel details in them.</li>
         <li><strong>When you apply for a travel agent account:</strong> your agency name, contact person, email, mobile number, city, and your GST number or PAN. We also save when you applied and what we decided.</li>
-        <li><strong>When you use an agent account:</strong> the fares we showed you, your booking requests, the prices and coupons used, and the changes our team made to them.</li>
+        <li><strong>When you use an agent account:</strong> the fares we showed you, your booking requests, the prices and coupons used, and the changes our team made to them. For agent bookings we also keep the passenger names, the booking code and the ticket.</li>
         <li><strong>To stop misuse:</strong> we use your internet address for a short time to limit repeated requests. It is not saved with your enquiry.</li>
       </ul>
     ),
@@ -109,7 +109,7 @@ export default function PrivacyPage(props) {
   return (
     <LegalPage
       {...props}
-      title="Privacy Policy"
+      title="Privacy policy"
       updated={UPDATED}
       intro={<p>{BRAND.name} is a travel agency in {BRAND.city}, {BRAND.state}. This page explains what personal details we collect, why, and who receives them.</p>}
       sections={SECTIONS}

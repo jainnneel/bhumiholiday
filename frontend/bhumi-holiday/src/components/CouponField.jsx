@@ -73,7 +73,7 @@ export default function CouponField({ entry }) {
 
         {check.status === 'invalid' && (
           <CouponNotice id="coupon-message" code={check.code}>
-            Please check the spelling and try again. {without}
+            Check the spelling. A coupon given to another customer does not work here. {without}
           </CouponNotice>
         )}
         {check.status === 'failed' && (
@@ -108,7 +108,7 @@ export default function CouponField({ entry }) {
                            tracking-wide truncate max-w-[120px]">
             {activeCode.toUpperCase()}
           </span>
-          <span className="text-xs text-emerald-600 dark:text-emerald-400 flex-shrink-0 hidden sm:inline">applied</span>
+          <span className="text-xs text-emerald-800 dark:text-emerald-300 flex-shrink-0 hidden sm:inline">applied</span>
         </div>
 
         <div className="flex items-center gap-0.5 flex-shrink-0">
@@ -124,7 +124,7 @@ export default function CouponField({ entry }) {
           <button
             type="button"
             onClick={removeCode}
-            className="text-xs text-red-500 hover:text-red-700 font-semibold
+            className="text-xs text-red-700 dark:text-red-400 hover:text-red-800 font-semibold
                        px-2.5 py-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20
                        transition-all whitespace-nowrap"
           >

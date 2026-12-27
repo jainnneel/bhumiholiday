@@ -17,11 +17,13 @@ import com.test.coupen.agency.service.AgentAccountService.Decision;
 import com.test.coupen.agency.service.AgentCouponService;
 import com.test.coupen.agency.service.AgentEnquiryService;
 import com.test.coupen.service.AdminAccessService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,6 +35,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.io.IOException;
 import java.util.List;
 
 /** Travel agents, their coupons and their bookings. Every method starts with {@link AdminAccessService#requireAdmin}. */
@@ -147,6 +150,25 @@ public class AdminAgencyController {
             @PathVariable("id") Long id, @RequestBody @Valid IssueRequest request) {
         adminAccessService.requireAdmin(authorization);
         return privately(enquiryService.issue(id, request));
+    }
+
+    /** The PDF itself is the body. Read only after the admin check, and never more than we accept. */
+    @PostMapping(value = "/agent-enquiries/{id}/ticket", consumes = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<AdminEnquiryView> saveTicket(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @PathVariable("id") Long id, HttpServletRequest http) throws IOException {
+        adminAccessService.requireAdmin(authorization);
+        byte[] pdf = http.getInputStream().readNBytes(AgentEnquiryService.MAX_TICKET_BYTES + 1);
+        return privately(enquiryService.saveTicket(id, pdf));
+    }
+
+    @GetMapping("/agent-enquiries/{id}/ticket")
+    public ResponseEntity<byte[]> ticket(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @PathVariable("id") Long id) {
+        adminAccessService.requireAdmin(authorization);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.APPLICATION_PDF)
+                .body(enquiryService.ticket(id));
     }
 
     @PutMapping("/agent-enquiries/{id}/cancel")

@@ -6,7 +6,7 @@ import { monthText, rupeesText } from '../../utils/enquiry'
 import { officeMinutesBetween } from '../../utils/officeHours'
 import { saveFile } from '../../utils/saveFile'
 import usePageMeta from '../../utils/usePageMeta'
-import { showAdminError } from './adminMessages'
+import { adminErrorText, showAdminError } from './adminMessages'
 
 const STATUSES = [
   { value: 'NEW',       label: 'New' },
@@ -18,7 +18,7 @@ const STATUSES = [
 
 const SOURCES = {
   HOMEPAGE: 'Homepage', CHECK_MY_QUOTE: 'Check my quote', PACKAGE: 'Package page',
-  GROUP_BOOKING: 'Group booking', CONTACT: 'Contact page', FLIGHT: 'Flight inquiry',
+  GROUP_BOOKING: 'Group booking', CONTACT: 'Contact page', FLIGHT: 'Flight enquiry',
 }
 
 /** Office minutes after which a new lead stands out. */
@@ -40,6 +40,53 @@ function customerLink(lead) {
   return `https://wa.me/${lead.phone}?text=${encodeURIComponent(text)}`
 }
 
+/** When we promised to answer, with its date. Older leads have only the words the visitor saw. */
+function promiseText({ replyBy, replyPromise, createdAt }) {
+  if (replyBy) return `by ${timeText(replyBy)}`
+  return replyPromise ? `${replyPromise}, as seen on ${timeText(createdAt)}` : 'No time shown'
+}
+
+/** For the invoice. Customers do not send these details on WhatsApp. */
+function BillingDetails({ lead }) {
+  const [state, setState] = useState({ status: 'closed' }) // or loading, shown, failed
+
+  const show = async () => {
+    setState({ status: 'loading' })
+    try {
+      const { data } = await adminAPI.leadBilling(lead.id)
+      setState({ status: 'shown', data })
+    } catch (err) {
+      setState({ status: 'failed', text: adminErrorText(err, 'Could not load the billing details. Please try again.') })
+    }
+  }
+
+  if (state.status !== 'shown') {
+    return (
+      <p className="text-sm mt-3">
+        <button onClick={show} disabled={state.status === 'loading'} className="font-semibold text-brand-600 dark:text-brand-400 underline">
+          {state.status === 'loading' ? 'Loading' : 'Billing details'}
+        </button>
+        {state.status === 'failed' && <span role="alert" className="ml-3 text-gray-700 dark:text-gray-200">{state.text}</span>}
+      </p>
+    )
+  }
+  const { name, email, company, pan, gst, address } = state.data
+  return (
+    <div className="mt-3 rounded-xl border border-gray-200 dark:border-gray-700 px-4 py-3">
+      <p className="text-sm text-gray-700 dark:text-gray-200 mb-2">From the account of <strong>{name}</strong>, {email}. Check that this is the same customer.</p>
+      <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        {[['Company', company], ['PAN', pan], ['GST number', gst], ['Address', address]].map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-xs text-gray-500 dark:text-gray-400">{label}</dt>
+            <dd className="font-medium text-gray-900 dark:text-gray-100 whitespace-pre-line break-words">{value || 'Not given'}</dd>
+          </div>
+        ))}
+      </dl>
+      <button onClick={() => setState({ status: 'closed' })} className="text-sm font-semibold text-brand-600 dark:text-brand-400 underline mt-2">Hide</button>
+    </div>
+  )
+}
+
 function LeadCard({ lead, now, holidays, onChange, onDelete }) {
   const [draft, setDraft] = useState(null) // null: the saved notes, so a refresh does not undo typing
   const [saving, setSaving] = useState(false)
@@ -50,11 +97,31 @@ function LeadCard({ lead, now, holidays, onChange, onDelete }) {
   const waited = officeMinutesBetween(received, isNew || !lead.contactedAt ? now : Date.parse(lead.contactedAt), holidays)
   const late = isNew && waited >= LATE_AFTER_MINUTES
 
-  const save = async (change) => {
+  const changeStatus = async (status) => {
     setSaving(true)
-    if (await onChange(lead.id, change) && 'notes' in change) setDraft(null)
+    await onChange(lead, { status })
     setSaving(false)
   }
+
+  // Notes save themselves when the field is left, by a click elsewhere or because the card goes away.
+  const unsaved = draft !== null && draft !== (lead.notes ?? '') ? draft : null
+  const sending = useRef(null) // the text on its way to the server
+  const saveNotes = async () => {
+    if (unsaved === null || sending.current === unsaved) return
+    sending.current = unsaved
+    const saved = await onChange(lead, { notes: unsaved })
+    sending.current = null
+    if (saved) setDraft((now) => (now === unsaved ? null : now)) // typing may have gone on meanwhile
+  }
+  const saveNow = useRef(saveNotes)
+  useEffect(() => { saveNow.current = saveNotes })
+  useEffect(() => () => { saveNow.current() }, [])
+  useEffect(() => {
+    if (unsaved === null) return undefined
+    const warn = (e) => e.preventDefault() // closing or reloading the tab leaves no time to save
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [unsaved === null])
 
   const remove = async () => {
     setSaving(true)
@@ -69,7 +136,7 @@ function LeadCard({ lead, now, holidays, onChange, onDelete }) {
     lead.budget && ['Budget', rupeesText(lead.budget)],
     lead.checkTrains && ['Trains', 'Check too'],
     ['Came from', SOURCES[lead.source] + (lead.packageSlug ? ` (${lead.packageSlug})` : '')],
-    ['Reply promised', lead.replyPromise || 'No time shown'],
+    ['Reply promised', promiseText(lead)],
   ].filter(Boolean)
 
   return (
@@ -81,6 +148,11 @@ function LeadCard({ lead, now, holidays, onChange, onDelete }) {
           <p className="text-sm text-gray-600 dark:text-gray-300">
             <span className="font-mono">{lead.enquiryNumber}</span> · {timeText(lead.createdAt)}
           </p>
+          {lead.sameNumberAs && (
+            <p className="text-sm font-semibold text-amber-800 dark:text-amber-300 mt-1">
+              <i className="fas fa-clone text-xs mr-1.5" />Same number as {lead.sameNumberAs}
+            </p>
+          )}
           {isNew ? (
             <p className={`text-sm font-semibold mt-1 ${late ? 'text-red-700 dark:text-red-400' : 'text-gray-700 dark:text-gray-200'}`}>
               {late && <i className="fas fa-clock mr-1.5" />}Waiting {durationText(waited)} of office time
@@ -94,11 +166,11 @@ function LeadCard({ lead, now, holidays, onChange, onDelete }) {
         <div className="flex items-center gap-2">
           <label className="sr-only" htmlFor={`status-${lead.id}`}>Status of {lead.enquiryNumber}</label>
           <select id={`status-${lead.id}`} value={lead.status} disabled={saving}
-            onChange={(e) => save({ status: e.target.value })} className="input-premium !w-auto !py-2">
+            onChange={(e) => changeStatus(e.target.value)} className="input-premium !w-auto !py-2">
             {STATUSES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
           </select>
           <a href={customerLink(lead)} target="_blank" rel="noopener noreferrer"
-            className="btn-whatsapp !bg-[#0f7a41] hover:!bg-[#0c6636] !py-2">
+            className="btn-whatsapp !py-2">
             <i className="fab fa-whatsapp" />WhatsApp
           </a>
         </div>
@@ -126,16 +198,12 @@ function LeadCard({ lead, now, holidays, onChange, onDelete }) {
           {lead.details}
         </p>
       )}
+      {lead.email && <BillingDetails lead={lead} />}
 
       <label htmlFor={`notes-${lead.id}`} className="block text-xs text-gray-500 dark:text-gray-400 mt-4 mb-1">Notes</label>
       <textarea id={`notes-${lead.id}`} rows={2} maxLength={4000} value={notes} onChange={(e) => setDraft(e.target.value)}
-        className="input-premium !py-2" />
-      {draft !== null && draft !== (lead.notes ?? '') && (
-        <div className="flex gap-2 mt-2">
-          <button onClick={() => save({ notes: draft })} disabled={saving} className="btn-primary !py-2 !px-4 text-sm">Save notes</button>
-          <button onClick={() => setDraft(null)} className="btn-ghost text-sm">Undo</button>
-        </div>
-      )}
+        onBlur={saveNotes} className="input-premium !py-2" />
+      {unsaved !== null && <button onClick={saveNotes} className="btn-primary !py-2 !px-4 text-sm mt-2">Save notes</button>}
 
       {asking ? (
         <div className="flex flex-wrap items-center gap-3 mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
@@ -198,11 +266,12 @@ export default function AdminLeads() {
     return () => clearTimeout(timer)
   }, [typed])
 
-  const change = async (id, update) => {
+  const change = async ({ id, enquiryNumber }, update) => {
     try {
       const { data } = await adminAPI.updateLead(id, update)
       latest.current += 1 // a refresh already on its way would bring the old values back
       setResult((r) => ({ ...r, leads: r.leads.map((lead) => (lead.id === id ? data : lead)) }))
+      toast.success('notes' in update ? `${enquiryNumber}: notes saved` : `${enquiryNumber}: ${STATUSES.find(({ value }) => value === data.status).label.toLowerCase()}`)
       return true
     } catch (err) {
       showAdminError(err, 'Not saved. Please try again.')

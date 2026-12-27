@@ -72,7 +72,7 @@ export const PAGES = {
   search: {
     path: '/search',
     title: 'Search Domestic Flights',
-    description: 'Compare live domestic flight fares across major Indian airlines, filter by stops, airline and price, and send a booking inquiry on WhatsApp.',
+    description: 'Compare live domestic flight fares across major Indian airlines, filter by stops, airline and price, and send a booking enquiry on WhatsApp.',
   },
   signup: {
     path: '/signup',

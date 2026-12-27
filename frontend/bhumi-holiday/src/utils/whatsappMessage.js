@@ -1,5 +1,5 @@
 import { monthText, rupeesText } from './enquiry'
-import { formatIsoDate, travellersText } from './flightUtils'
+import { formatIsoDate, stopsText, travellersText } from './flightUtils'
 
 /**
  * Extracts flight numbers (e.g. "6E-123 → 6E-456") from the sectorKey.
@@ -16,84 +16,64 @@ function getFlightNumbers(sectorKeys) {
   return codes.length ? codes.join(' → ') : 'N/A'
 }
 
+/** "Adult 1: Asha Patel" for everyone on the flight, adults first. */
+function passengerLines(flight, passengers) {
+  const adults = Number(flight.adult) || 0
+  return passengers.map(({ first, last }, i) =>
+    `${i < adults ? `Adult ${i + 1}` : `Child ${i - adults + 1}`}: ${first.trim()} ${last.trim()}`)
+}
+
+const travellersOf = (flight) => travellersText(Number(flight.adult) || 0, Number(flight.child) || 0)
+
 /**
- * Generates the WhatsApp booking inquiry message (domestic flight).
+ * The WhatsApp message about a flight. PAN, GST number and address stay out of the chat: staff
+ * read them in the admin area when an invoice is needed.
  *
- * @param {object} opts
- * @param {object}   opts.flight      – normalised flight object
- * @param {Array}    opts.passengers  – [{ first, last }]
- * @param {string}   opts.email
- * @param {string}   opts.mobile
- * @param {string}   opts.coupon
- * @param {string}   opts.company     – company name
- * @param {string}   opts.pan         – PAN card number
- * @param {string}   opts.gst         – GST number
- * @param {string}   opts.address     – billing address
+ * @param {object} flight      normalised flight
+ * @param {Array}  passengers  [{ first, last }], adults first
  */
-export function buildWhatsAppMessage({ flight, passengers, email, mobile, coupon, company, pan, gst, address }) {
-  const now = new Date()
-  const pad = (n) => n.toString().padStart(2, '0')
-  const formatted = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`
-
-  const adults   = parseInt(flight.adult)    || 0
-  const children = parseInt(flight.child)    || 0
-  const infants  = parseInt(flight.infrants) || 0
-
-  let paxLines = ''
-  let pIdx = 0
-  const addLines = (count, type) => {
-    for (let i = 1; i <= count; i++) {
-      paxLines += `${type} ${i}: ${passengers[pIdx].first} ${passengers[pIdx].last}\n`
-      pIdx++
-    }
-  }
-  addLines(adults,   'Adult')
-  addLines(children, 'Child')
-  addLines(infants,  'Infant')
-
-  const couponDisplay = coupon && coupon.trim() ? coupon.trim() : 'None'
-
-  const flightNumbers = getFlightNumbers(flight.sectorKey)
+export function buildWhatsAppMessage({ flight, passengers, email, mobile, coupon }) {
+  const now = new Date().toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  })
 
   return `
 FLIGHT DETAILS
 --------------------------------------
 Airline: ${flight.flightName}
-Flight No: ${flightNumbers}
+Flight No: ${getFlightNumbers(flight.sectorKey)}
 Route: ${flight.fromc} → ${flight.toc}
-Date: ${flight.date}
+Date: ${flight.formattedDate}
 Departure: ${flight.fromTime}  |  Arrival: ${flight.toTime}
-Duration: ${flight.duration}  |  Stops: ${flight.stops}
+Duration: ${flight.duration}, ${stopsText(flight.stops)}
 
 PRICING
 --------------------------------------
-Gross Price/Person: Rs.${Number(flight.perPerson).toLocaleString()}
-Net Price/Person:   Rs.${Number(flight.dicPerPerson).toLocaleString()}
-Total Net Price:    Rs.${Number(flight.dicPrice).toLocaleString()}
-Coupon Code: ${couponDisplay}
+Normal price per person: ${rupeesText(flight.perPerson)}
+Price per person: ${rupeesText(flight.dicPerPerson)}
+Total price: ${rupeesText(flight.dicPrice)}
+Coupon code: ${coupon?.trim() ? coupon.trim().toUpperCase() : 'None'}
 
-CONTACT & BILLING DETAILS
+CONTACT DETAILS
 --------------------------------------
-Name/Company: ${company || 'N/A'}
 Email: ${email}
 Mobile: ${mobile}
-Address: ${address || 'N/A'}
-PAN Card: ${pan || 'N/A'}
-GST Number: ${gst || 'N/A'}
 
-PASSENGER DETAILS (${adults} Adult, ${children} Child, ${infants} Infant)
+PASSENGERS (${travellersOf(flight)})
 --------------------------------------
-${paxLines}
-Note: Fares quoted as of ${formatted}. Please confirm availability.`
+${passengerLines(flight, passengers).join('\n')}
+
+Note: Fares seen on ${now}. Please confirm availability.`
 }
 
-/** The chosen flight and its price, for the saved lead. No names or billing details. */
-export function buildFlightDetails({ flight, coupon }) {
+/** The chosen flight, its price and who flies, for the saved lead. No billing details. */
+export function buildFlightDetails({ flight, coupon, passengers }) {
   return [
     `Flight: ${flight.airlineInfo}`,
     `Route: ${flight.fromc} to ${flight.toc}`,
-    `Date: ${flight.formattedDate}, ${flight.fromTime} to ${flight.toTime} (${flight.duration})`,
-    `Travellers: ${travellersText(Number(flight.adult) || 0, Number(flight.child) || 0)}`,
+    `Date: ${flight.formattedDate}, ${flight.fromTime} to ${flight.toTime} (${flight.duration}, ${stopsText(flight.stops).toLowerCase()})`,
+    `Travellers: ${travellersOf(flight)}`,
+    ...passengerLines(flight, passengers),
     `Fare shown: ${rupeesText(flight.dicPerPerson)} per person, ${rupeesText(flight.dicPrice)} in total`,
     ...(coupon?.trim() ? [`Coupon: ${coupon.trim().toUpperCase()}`] : []),
   ].join('\n')

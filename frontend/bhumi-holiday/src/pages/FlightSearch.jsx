@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { useSearchParams, Link } from 'react-router-dom'
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { useAuth } from '../store/AuthContext'
@@ -9,15 +9,17 @@ import CouponCard from '../components/CouponCard'
 import CouponNotice from '../components/CouponNotice'
 import FlightCard from '../components/FlightCard'
 import FlightSearchWidget from '../components/FlightSearchWidget'
-import InternationalInquiry from '../components/InternationalInquiry'
+import InternationalEnquiry from '../components/InternationalEnquiry'
 import LeadResult from '../components/LeadResult'
 import SkeletonCard from '../components/SkeletonCard'
 import { flightAPI, isSignInExpired } from '../services/api'
 import {
   normaliseFlights, applyFlightFilters, validateSearch, isInternationalSearch, clampCount, formatIsoDate, searchPath, airportCity,
+  stopsText, travellersText,
 } from '../utils/flightUtils'
 import { shareFlight } from '../utils/shareFlight'
-import { PHONE_ERROR, SEND_NOTICE, phoneDigits } from '../utils/enquiry'
+import { PHONE_ERROR, SEND_NOTICE, hasLetter, phoneDigits, rupeesText } from '../utils/enquiry'
+import useDialog from '../utils/useDialog'
 import useSaveLead from '../utils/useSaveLead'
 import { buildFlightDetails, buildWhatsAppMessage, enquiryIntro } from '../utils/whatsappMessage'
 import { waLink, WA_MSG_INTERNATIONAL } from '../utils/constants'
@@ -25,61 +27,48 @@ import TicketModal from '../components/TicketModal'
 import usePageMeta from '../utils/usePageMeta'
 import { PAGES } from '../utils/pageMeta'
 
-// ── Booking / WhatsApp modal ─────────────────────────────────────────────────
-function BookingModal({ flight, search, couponCode, user, onClose }) {
+// ── Enquiry dialog ───────────────────────────────────────────────────────────
+function EnquiryDialog({ flight, search, couponCode, user, onClose }) {
   const lead = useSaveLead()
-  const adults   = parseInt(flight.adult)    || 0
-  const children = parseInt(flight.child)    || 0
-  const infants  = parseInt(flight.infrants) || 0
-  const total    = adults + children + infants
+  const dialogRef = useDialog(onClose)
+  const adults   = parseInt(flight.adult) || 0
+  const children = parseInt(flight.child) || 0
+  const total    = adults + children
 
   const [passengers, setPassengers] = useState(() =>
     Array.from({ length: total }, () => ({ first: '', last: '' }))
   )
   const [email,  setEmail]  = useState(user?.email || '')
   const [mobile, setMobile] = useState(user?.phone || '')
-  const [error,  setError]  = useState('')
+  const [error,  setError]  = useState(null) // { field, text }: the first thing to correct
 
   const updatePax = (i, field, val) => {
     const u = [...passengers]; u[i] = { ...u[i], [field]: val }; setPassengers(u)
+    setError(null)
   }
 
-  const buildLabel = (idx) => {
-    if (idx < adults)            return `Adult ${idx + 1}`
-    if (idx < adults + children) return `Child ${idx - adults + 1}`
-    return `Infant ${idx - adults - children + 1}`
-  }
+  const buildLabel = (idx) => (idx < adults ? `Adult ${idx + 1}` : `Child ${idx - adults + 1}`)
 
-  // Close on Escape, like the backdrop click.
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose() }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
-
-  const validate = () => {
-    if (!email.trim() || !mobile.trim()) { setError('Please fill email and mobile'); return false }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setError('Enter a valid email address'); return false }
-    if (!phoneDigits(mobile)) { setError(PHONE_ERROR); return false }
+  const findProblem = () => {
     for (let i = 0; i < total; i++) {
-      if (!passengers[i]?.first.trim() || !passengers[i]?.last.trim()) {
-        setError('Please fill all passenger names'); return false
+      for (const [part, words] of [['first', 'first name'], ['last', 'last name']]) {
+        if (!hasLetter(passengers[i][part])) return { field: `enquiry-${part}-${i}`, text: `Enter the ${words} of ${buildLabel(i).toLowerCase()}, as on the photo ID` }
       }
     }
-    setError(''); return true
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return { field: 'enquiry-email', text: 'Enter a valid email address' }
+    if (!phoneDigits(mobile)) return { field: 'enquiry-mobile', text: PHONE_ERROR }
+    return null
   }
 
-  const billingFields = {
-    company: user?.company || '',
-    pan:     user?.pan     || '',
-    gst:     user?.gst     || '',
-    address: user?.address || '',
+  const validate = () => {
+    const found = findProblem()
+    setError(found)
+    if (found) document.getElementById(found.field)?.focus()
+    return !found
   }
 
-  const buildMessage = () =>
-    buildWhatsAppMessage({ flight, passengers, email, mobile, coupon: couponCode, ...billingFields })
+  const buildMessage = () => buildWhatsAppMessage({ flight, passengers, email, mobile, coupon: couponCode })
 
-  // Passenger names and billing details go to WhatsApp only: the lead needs just enough to call back.
   const send = () => lead.save({
     source: 'FLIGHT',
     from: airportCity(flight.from),
@@ -87,15 +76,15 @@ function BookingModal({ flight, search, couponCode, user, onClose }) {
     travelMonth: search.date.slice(0, 7),
     travellers: total,
     checkTrains: false,
-    name: [user?.firstName, user?.lastName].filter(Boolean).join(' ') || `${passengers[0].first.trim()} ${passengers[0].last.trim()}`,
+    name: ([user?.firstName, user?.lastName].filter(Boolean).join(' ') || `${passengers[0].first.trim()} ${passengers[0].last.trim()}`).slice(0, 100),
     phone: mobile.trim(),
     email: email.trim(),
-    details: buildFlightDetails({ flight, coupon: couponCode }),
+    details: buildFlightDetails({ flight, coupon: couponCode, passengers }),
     consent: true,
     consentText: SEND_NOTICE,
   })
 
-  const handleSubmit = () => { if (validate()) send() }
+  const handleSubmit = (e) => { e.preventDefault(); if (validate()) send() }
 
   const handleCopy = () => {
     if (!validate()) return
@@ -110,30 +99,40 @@ function BookingModal({ flight, search, couponCode, user, onClose }) {
     }
   }
 
+  const field = (id) => ({
+    id,
+    'aria-invalid': error?.field === id,
+    'aria-describedby': error?.field === id ? 'enquiry-problem' : undefined,
+    className: `input-premium text-sm py-2 dark:bg-gray-600 dark:border-gray-500 dark:text-white ${error?.field === id ? '!border-red-400' : ''}`,
+  })
+  const labelCls = 'block text-xs text-gray-600 dark:text-gray-300 mb-1'
+
   return (
     <div
       className="fixed inset-0 bg-black/60 z-[200] flex items-center justify-center p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <motion.div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="inquiry-title"
+        aria-labelledby="enquiry-title"
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+        className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto overscroll-contain outline-none"
       >
         <div className="p-6">
           <div className="flex items-start justify-between mb-4">
             <div>
-              <h2 id="inquiry-title" className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                <i className="fab fa-whatsapp text-[#25d366] text-xl" />Send Flight Inquiry
+              <h2 id="enquiry-title" className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <i className="fab fa-whatsapp text-[#25d366] text-xl" />Send flight enquiry
               </h2>
-              <p className="text-xs text-gray-400 mt-0.5">{flight.flightName} · {flight.fromc} → {flight.toc} · {flight.date}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">{flight.flightName} · {flight.fromc} → {flight.toc} · {flight.formattedDate}</p>
             </div>
-            <button onClick={onClose} aria-label="Close inquiry form"
-              className="w-9 h-9 -mr-2 -mt-1 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+            <button type="button" onClick={onClose} aria-label="Close enquiry form"
+              className="w-9 h-9 -mr-2 -mt-1 flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
               <i className="fas fa-times text-lg" />
             </button>
           </div>
@@ -146,85 +145,112 @@ function BookingModal({ flight, search, couponCode, user, onClose }) {
               message={(number) => `${enquiryIntro(number)}\n${buildMessage()}`}
             />
           ) : (
-          <>
+          <form onSubmit={handleSubmit} noValidate>
           {/* Flight summary strip */}
-          <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-3 mb-4 flex flex-wrap gap-4 text-sm">
-            <span className="flex items-center gap-1.5 text-brand-600 dark:text-brand-400 font-semibold">
+          <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-3 mb-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            <span className="flex items-center gap-1.5 text-brand-600 dark:text-brand-300 font-semibold">
               <i className="fas fa-plane-departure text-xs" />{flight.fromTime}
             </span>
-            <span className="text-gray-300">→</span>
-            <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+            <span className="text-gray-500 dark:text-gray-400">→</span>
+            <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold">
               <i className="fas fa-plane-arrival text-xs" />{flight.toTime}
             </span>
-            <span className="text-gray-300">|</span>
-            <span className="text-gray-500 dark:text-gray-400"><i className="fas fa-clock mr-1 text-xs" />{flight.duration}</span>
+            <span className="text-gray-600 dark:text-gray-300"><i className="fas fa-clock mr-1 text-xs" />{flight.duration}, {stopsText(flight.stops)}</span>
           </div>
 
           {/* Passengers */}
           <div className="space-y-3 mb-4">
-            {Array.from({ length: total }, (_, i) => (
-              <div key={i} className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4">
-                <p className="text-xs font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wide mb-3">
+            {passengers.map((passenger, i) => (
+              <fieldset key={i} className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4">
+                <legend className="float-left w-full text-xs font-semibold text-brand-700 dark:text-brand-300 uppercase tracking-wide mb-3">
                   <i className="fas fa-user mr-1" />{buildLabel(i)}
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  {['First Name', 'Last Name'].map((lbl, j) => (
-                    <div key={j}>
-                      <label className="block text-xs text-gray-400 mb-1">{lbl}</label>
-                      <input type="text"
-                        value={passengers[i]?.[j === 0 ? 'first' : 'last'] || ''}
-                        onChange={(e) => updatePax(i, j === 0 ? 'first' : 'last', e.target.value)}
-                        placeholder={lbl}
-                        className="input-premium text-sm py-2 dark:bg-gray-600 dark:border-gray-500 dark:text-white"
-                      />
+                </legend>
+                <div className="grid grid-cols-2 gap-2 clear-both">
+                  {[['first', 'First name'], ['last', 'Last name']].map(([part, lbl]) => (
+                    <div key={part}>
+                      <label htmlFor={`enquiry-${part}-${i}`} className={labelCls}>{lbl}</label>
+                      <input type="text" maxLength={50} autoComplete="off" value={passenger[part]}
+                        onChange={(e) => updatePax(i, part, e.target.value)} {...field(`enquiry-${part}-${i}`)} />
                     </div>
                   ))}
                 </div>
-              </div>
+              </fieldset>
             ))}
           </div>
 
           {/* Contact */}
-          <div className="bg-sky-50 dark:bg-sky-900/20 border border-sky-100 dark:border-sky-800 rounded-xl p-4 mb-4">
-            <p className="text-xs font-semibold text-sky-700 dark:text-sky-400 uppercase tracking-wide mb-3">
-              <i className="fas fa-address-book mr-1" />Contact Details
-            </p>
-            <div className="grid grid-cols-2 gap-3">
+          <fieldset className="bg-sky-50 dark:bg-sky-900/20 border border-sky-100 dark:border-sky-800 rounded-xl p-4 mb-4">
+            <legend className="float-left w-full text-xs font-semibold text-sky-800 dark:text-sky-300 uppercase tracking-wide mb-3">
+              <i className="fas fa-address-book mr-1" />Contact details
+            </legend>
+            <div className="grid grid-cols-2 gap-3 clear-both">
               <div>
-                <label htmlFor="inquiry-email" className="block text-xs text-gray-400 mb-1">Email</label>
-                <input id="inquiry-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@email.com" autoComplete="email"
-                  className="input-premium text-sm py-2 dark:bg-gray-600 dark:border-gray-500 dark:text-white" />
+                <label htmlFor="enquiry-email" className={labelCls}>Email</label>
+                <input type="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(null) }} maxLength={150}
+                  placeholder="you@email.com" autoComplete="email" {...field('enquiry-email')} />
               </div>
               <div>
-                <label htmlFor="inquiry-mobile" className="block text-xs text-gray-400 mb-1">Mobile</label>
+                <label htmlFor="enquiry-mobile" className={labelCls}>Mobile</label>
                 {/* Placeholder used to be our own WhatsApp number, which read as pre-filled. */}
-                <input id="inquiry-mobile" type="tel" value={mobile} onChange={(e) => setMobile(e.target.value)}
-                  placeholder="10-digit mobile number" autoComplete="tel"
-                  className="input-premium text-sm py-2 dark:bg-gray-600 dark:border-gray-500 dark:text-white" />
+                <input type="tel" value={mobile} onChange={(e) => { setMobile(e.target.value); setError(null) }} maxLength={25}
+                  placeholder="10-digit mobile number" autoComplete="tel" {...field('enquiry-mobile')} />
               </div>
             </div>
-          </div>
+          </fieldset>
 
-          {error && <p className="text-red-500 text-sm mb-3 flex items-center gap-1.5"><i className="fas fa-exclamation-circle" />{error}</p>}
+          {error && (
+            <p id="enquiry-problem" role="alert" className="text-red-600 dark:text-red-400 text-sm mb-3 flex items-center gap-1.5">
+              <i className="fas fa-exclamation-circle" />{error.text}
+            </p>
+          )}
 
           <div className="flex gap-2 flex-wrap" data-avoid-fab>
-            <button onClick={onClose} className="btn-secondary flex-1 py-3 text-sm min-w-[80px]">Cancel</button>
-            <button onClick={handleCopy} className="btn-secondary flex-shrink-0 py-3 px-4 text-sm">
+            <button type="button" onClick={onClose} className="btn-secondary flex-1 py-3 text-sm min-w-[80px]">Cancel</button>
+            <button type="button" onClick={handleCopy} className="btn-secondary flex-shrink-0 py-3 px-4 text-sm">
               <i className="far fa-copy text-sm" />Copy
             </button>
-            <button onClick={handleSubmit} disabled={lead.state.status === 'saving'}
+            <button type="submit" disabled={lead.state.status === 'saving'}
               className="btn-primary flex-1 !px-4 text-sm min-w-[150px]">
-              {lead.state.status === 'saving' ? <><i className="fas fa-circle-notch fa-spin" />Sending</> : 'Send inquiry'}
+              {lead.state.status === 'saving' ? <><i className="fas fa-circle-notch fa-spin" />Sending</> : 'Send enquiry'}
             </button>
           </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-3">
+          <p className="text-xs text-gray-600 dark:text-gray-300 text-center mt-3">
             {SEND_NOTICE} <Link to="/privacy" target="_blank" className="underline">Privacy policy</Link>
           </p>
-          </>
+          </form>
           )}
         </div>
       </motion.div>
+    </div>
+  )
+}
+
+/**
+ * The search, kept in view while the results scroll. Phones and tablets show the trip on two short
+ * lines, with the whole form behind Edit; wide screens have room for the form itself.
+ */
+function StickySearch({ search, onSearch, loading }) {
+  const [editing, setEditing] = useState(false)
+
+  return (
+    <div className="max-w-7xl mx-auto">
+      <div className={editing ? 'hidden' : 'lg:hidden flex items-center justify-between gap-3 px-4 py-1.5'}>
+        <p className="min-w-0 leading-tight">
+          <span className="block text-sm font-bold text-gray-900 dark:text-white truncate">
+            {airportCity(search.from)} → {airportCity(search.to)}
+          </span>
+          <span className="block text-xs text-gray-600 dark:text-gray-300 mt-0.5">
+            {formatIsoDate(search.date)}, {travellersText(search.adults, search.children)}
+          </span>
+        </p>
+        <button type="button" onClick={() => setEditing(true)} aria-label="Edit search" className="btn-secondary !py-1.5 !px-4 text-sm flex-shrink-0">
+          <i className="fas fa-pen text-xs" />Edit
+        </button>
+      </div>
+      <div className={editing ? '' : 'hidden lg:block'}>
+        <FlightSearchWidget compact loading={loading} initial={search}
+          onSearch={(params) => { setEditing(false); onSearch(params) }} />
+      </div>
     </div>
   )
 }
@@ -238,35 +264,35 @@ function FarePrice({ flight }) {
 
   return (
     <>
-      <p className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 leading-none">
-        ₹{Number(flight.dicPerPerson).toLocaleString()}
+      <p className="text-2xl sm:text-3xl font-black text-emerald-700 dark:text-emerald-400 leading-none">
+        {rupeesText(flight.dicPerPerson)}
       </p>
-      <p className="text-xs text-gray-400 mt-0.5">per person</p>
+      <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">per person</p>
       {flight.hasPersonDiscount && (
-        <p className="text-xs text-gray-400 line-through mt-0.5">₹{Number(flight.perPerson).toLocaleString()}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300 line-through mt-0.5">{rupeesText(flight.perPerson)}</p>
       )}
       {savings > 0 && (
-        <span className="inline-block bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400 text-xs font-bold px-2 py-0.5 rounded-full mt-1">
-          Save ₹{savings.toLocaleString()}
+        <span className="inline-block bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 text-xs font-bold px-2 py-0.5 rounded-full mt-1">
+          Save {rupeesText(savings)}
         </span>
       )}
-      <p className="text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400 mt-1">
-        Total ₹{Number(flight.dicPrice).toLocaleString()}
+      <p className="text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-300 mt-1">
+        Total {rupeesText(flight.dicPrice)}
       </p>
     </>
   )
 }
 
-function FlightActions({ flight, onInquiry, onTicket, onShare, canMakeTicket }) {
+function FlightActions({ flight, onEnquiry, onTicket, onShare, canMakeTicket }) {
   return (
     <>
-      <button onClick={() => onInquiry(flight)} className="btn-whatsapp w-full justify-center text-sm py-2">
-        <i className="fab fa-whatsapp text-base" />Inquiry
+      <button onClick={() => onEnquiry(flight)} className="btn-whatsapp w-full justify-center text-sm py-2">
+        <i className="fab fa-whatsapp text-base" />Enquire
       </button>
       {canMakeTicket && (
         <button onClick={() => onTicket(flight)}
           className="w-full inline-flex items-center justify-center gap-1.5 bg-white dark:bg-gray-700 text-brand-600 dark:text-brand-400 font-semibold text-sm py-2 rounded-xl border-2 border-brand-200 dark:border-brand-700 hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-all duration-200">
-          <i className="fas fa-ticket-alt text-xs" />Get Ticket
+          <i className="fas fa-ticket-alt text-xs" />Get ticket
         </button>
       )}
       <button onClick={() => onShare(flight)}
@@ -282,6 +308,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
   usePageMeta(PAGES.search)
   const { coupon, activeCode, applyCode, removeCode, user, logout, sessionRestored } = useAuth()
   const [searchParams]      = useSearchParams()
+  const navigate = useNavigate()
 
   const [loading,     setLoading]     = useState(false)
   const [allFlights,  setAllFlights]  = useState([])
@@ -305,7 +332,6 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
 
   const headingRef = useRef(null)
   const internationalRef = useRef(null)
-  const stickyRef  = useRef(null)
 
   // Auto-search from URL params (coming from landing page), once we know who is signed in
   useEffect(() => {
@@ -330,7 +356,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
     return () => window.removeEventListener('scroll', fn)
   }, [])
 
-  // New results: stop at the "Flights Found" heading, with the cheapest flight right below it.
+  // New results: stop at the "flights found" heading, with the cheapest flight right below it.
   // Runs after the loading placeholders have left the page; measuring earlier overshoots by
   // their height. The heading's scroll-mt-* keeps it clear of the fixed bars.
   useEffect(() => {
@@ -377,9 +403,12 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
     setRejectedCoupon(null)
     setLockedCoupon(null)
     setLastSearch({ ...params, coupon: cp })
+    // In the address, so that a refresh or a bookmark brings the same search back. Without the coupon:
+    // the browser remembers that one, and a removed coupon must not come back from an old address.
+    navigate(searchPath({ from, to, date, adults, children }), { replace: true })
     // Reset filters
     setFilterAirline(''); setFilterSearch(''); setFilterStops('All'); setFilterMin(''); setFilterMax('')
-    if (abroad) return // the supplier has no flights outside India, so InternationalInquiry takes over
+    if (abroad) return // the supplier has no flights outside India, so InternationalEnquiry takes over
 
     try {
       const res  = await flightAPI.search(from, to, date, adults, children, 0, cp || null)
@@ -428,7 +457,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
       setSearchError(msg)
       toast.error(msg)
     }
-  }, [applyCode, removeCode, user, logout])
+  }, [applyCode, removeCode, user, logout, navigate])
 
   const clearFilters = () => {
     setFilterAirline(''); setFilterSearch(''); setFilterStops('All'); setFilterMin(''); setFilterMax('')
@@ -439,7 +468,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
     (lowest, flight) => (!lowest || Number(flight.dicPerPerson) < Number(lowest.dicPerPerson) ? flight : lowest), null,
   )?.rowId
 
-  const activeFilterCount = [filterAirline, filterSearch, filterStops !== 'All' ? 'x' : '', filterMin, filterMax].filter(Boolean).length
+  const activeFilterCount = [filterAirline.trim(), filterSearch.trim(), filterStops !== 'All' ? 'x' : '', filterMin, filterMax].filter(Boolean).length
 
   const initialParams = {
     from:     searchParams.get('from')     || '',
@@ -457,40 +486,35 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
           z-40 keeps it under the navbar (z-50), whose account and mobile menus drop down over it,
           and above the result cards (z-10/z-20). */}
       <AnimatePresence>
-        {stickySearch && searched && (
+        {stickySearch && lastSearch && (
           <motion.div
             initial={{ opacity: 0, y: -60 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -60 }}
-            ref={stickyRef}
+            role="search"
+            aria-label="Change your search"
             className="fixed top-16 left-0 right-0 z-40 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 shadow-lg"
           >
-            <div className="max-w-7xl mx-auto">
-              <FlightSearchWidget
-                compact
-                onSearch={doSearch}
-                loading={loading}
-                initial={lastSearch || initialParams}
-              />
-            </div>
+            <StickySearch search={lastSearch} onSearch={doSearch} loading={loading} />
           </motion.div>
         )}
       </AnimatePresence>
 
+      <main className="flex-1 flex flex-col">
       {/* ── Page header ── */}
       <div className="bg-hero pt-16 sm:pt-20 pb-8 sm:pb-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-2">
-            <h1 className="text-2xl sm:text-3xl font-black text-white">Search Domestic Flights</h1>
-            <p className="text-white/65 mt-1 text-xs sm:text-sm">Live fares · No account needed</p>
-            {/* International inquiry pill */}
+            <h1 className="text-2xl sm:text-3xl font-black text-white">Search domestic flights</h1>
+            <p className="text-white/80 mt-1 text-xs sm:text-sm">Live fares · No account needed</p>
+            {/* International enquiry pill */}
             <a
               href={waLink(WA_MSG_INTERNATIONAL)}
               target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center gap-2 mt-3 bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-semibold px-4 py-1.5 rounded-full transition-all"
             >
               <i className="fab fa-whatsapp text-[#25d366] text-sm" />
-              Looking for International Flights? Inquire on WhatsApp →
+              Looking for international flights? Enquire on WhatsApp →
             </a>
           </motion.div>
         </div>
@@ -533,16 +557,16 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
             {/* Filters bar */}
             <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-4 sm:p-5 mb-4 sm:mb-5">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-bold text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                <h2 className="text-sm font-bold text-gray-700 dark:text-gray-300 flex items-center gap-2">
                   <i className="fas fa-sliders-h text-brand-500" />Filters
                   {activeFilterCount > 0 && (
                     <span className="w-5 h-5 rounded-full bg-brand-600 text-white text-xs flex items-center justify-center">
                       {activeFilterCount}
                     </span>
                   )}
-                </h3>
+                </h2>
                 {activeFilterCount > 0 && (
-                  <button onClick={clearFilters} className="text-xs text-red-500 hover:text-red-700 font-semibold">
+                  <button onClick={clearFilters} className="text-xs text-red-600 dark:text-red-400 hover:text-red-700 font-semibold">
                     Clear all
                   </button>
                 )}
@@ -550,11 +574,11 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {/* Airline */}
                 <div>
-                  <label className="block text-xs text-gray-400 mb-1.5 font-medium">Airline</label>
+                  <label htmlFor="filter-airline" className="block text-xs text-gray-600 dark:text-gray-300 mb-1.5 font-medium">Airline</label>
                   <div className="relative">
-                    <i className="fas fa-filter absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
-                    <input type="text" value={filterAirline}
-                      onChange={(e) => setFilterAirline(e.target.value.toUpperCase())}
+                    <i className="fas fa-filter absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-xs" />
+                    <input id="filter-airline" type="text" value={filterAirline}
+                      onChange={(e) => setFilterAirline(e.target.value)}
                       placeholder="e.g. IndiGo"
                       className="input-premium pl-8 py-2 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
                   </div>
@@ -562,10 +586,10 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
 
                 {/* Search */}
                 <div>
-                  <label className="block text-xs text-gray-400 mb-1.5 font-medium">Search</label>
+                  <label htmlFor="filter-search" className="block text-xs text-gray-600 dark:text-gray-300 mb-1.5 font-medium">Search</label>
                   <div className="relative">
-                    <i className="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
-                    <input type="text" value={filterSearch}
+                    <i className="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-xs" />
+                    <input id="filter-search" type="text" value={filterSearch}
                       onChange={(e) => setFilterSearch(e.target.value)}
                       placeholder="Search anything"
                       className="input-premium pl-8 py-2 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
@@ -574,56 +598,56 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
 
                 {/* Stops */}
                 <div>
-                  <label className="block text-xs text-gray-400 mb-1.5 font-medium">Stops</label>
-                  <select value={filterStops} onChange={(e) => setFilterStops(e.target.value)}
+                  <label htmlFor="filter-stops" className="block text-xs text-gray-600 dark:text-gray-300 mb-1.5 font-medium">Stops</label>
+                  <select id="filter-stops" value={filterStops} onChange={(e) => setFilterStops(e.target.value)}
                     className="input-premium py-2 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                    <option value="All">All Stops</option>
+                    <option value="All">All stops</option>
                     <option value="0">Non-stop</option>
-                    <option value="1">1 Stop</option>
-                    <option value="2">2 Stops</option>
-                    <option value="3">3+ Stops</option>
+                    <option value="1">1 stop</option>
+                    <option value="2">2 stops</option>
+                    <option value="3">3+ stops</option>
                   </select>
                 </div>
 
                 {/* Price range */}
                 <div>
-                  <label className="block text-xs text-gray-400 mb-1.5 font-medium">Price/Person (₹)</label>
+                  <p className="text-xs text-gray-600 dark:text-gray-300 mb-1.5 font-medium">Price per person, ₹</p>
                   <div className="flex gap-2">
                     <input type="number" value={filterMin}
                       onChange={(e) => setFilterMin(e.target.value)}
-                      placeholder="Min"
+                      placeholder="Min" aria-label="Lowest price per person"
                       className="input-premium py-2 text-sm w-1/2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
                     <input type="number" value={filterMax}
                       onChange={(e) => setFilterMax(e.target.value)}
-                      placeholder="Max"
+                      placeholder="Max" aria-label="Highest price per person"
                       className="input-premium py-2 text-sm w-1/2 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Results header. scroll-mt = navbar (64px) + sticky search bar (171, 123 or 75px,
-                depending on how its fields wrap) + a 16px gap. */}
+            {/* Results header. scroll-mt = navbar (64px) + sticky search (53px, or 75px on wide
+                screens, where it is the whole form) + a 16px gap. */}
             <div ref={headingRef}
               className="flex items-center justify-between mb-4 flex-wrap gap-2
-                         scroll-mt-[251px] min-[412px]:scroll-mt-[203px] min-[720px]:scroll-mt-[155px]">
+                         scroll-mt-[133px] lg:scroll-mt-[155px]">
               <div>
                 <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-                  {filtered.length} Flight{filtered.length !== 1 ? 's' : ''} Found
+                  {filtered.length} {filtered.length === 1 ? 'flight' : 'flights'} found
                 </h2>
                 {lastSearch?.from && (
-                  <p className="text-xs text-gray-400 mt-0.5">
-                    {lastSearch.from.split('(')[0]?.trim()} → {lastSearch.to.split('(')[0]?.trim()} · {formatIsoDate(lastSearch.date)}
+                  <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
+                    {airportCity(lastSearch.from)} → {airportCity(lastSearch.to)} · {formatIsoDate(lastSearch.date)} · {travellersText(lastSearch.adults, lastSearch.children)}
                   </p>
                 )}
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 {lastSearch?.coupon && (
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-                    <i className="fas fa-tag" />Coupon: {lastSearch.coupon}
+                  <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                    <i className="fas fa-tag" />Coupon: {lastSearch.coupon.toUpperCase()}
                   </span>
                 )}
-                <span className="text-xs text-gray-400 bg-gray-100 dark:bg-gray-700 px-3 py-1.5 rounded-full">
+                <span className="text-xs text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 px-3 py-1.5 rounded-full">
                   Sorted by price
                 </span>
               </div>
@@ -646,16 +670,17 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
             {filtered.length === 0 ? (
               <div className="text-center py-16 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700">
                 <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <i className="fas fa-plane text-gray-400 text-2xl" />
+                  <i className="fas fa-plane text-gray-500 dark:text-gray-400 text-2xl" />
                 </div>
                 <p className="text-gray-600 dark:text-gray-300 font-semibold mb-1">No flights match your filters</p>
-                <p className="text-sm text-gray-400 mb-4">Try adjusting your filter criteria.</p>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">Try adjusting your filter criteria.</p>
                 <button onClick={clearFilters} className="btn-primary px-6 py-2.5 text-sm">
-                  <i className="fas fa-times mr-1.5" />Clear Filters
+                  <i className="fas fa-times mr-1.5" />Clear filters
                 </button>
               </div>
             ) : (
-              <div className="space-y-3">
+              /* The round WhatsApp button would lie on top of the buttons of these cards. */
+              <div className="space-y-3" data-avoid-fab>
                 <AnimatePresence>
                   {filtered.map((flight) => (
                     <FlightCard
@@ -666,7 +691,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
                     >
                       <FlightActions
                         flight={flight}
-                        onInquiry={setModalFlight}
+                        onEnquiry={setModalFlight}
                         onTicket={setTicketFlight}
                         onShare={(f) => shareFlight(f, lastSearch)}
                         canMakeTicket={!!user?.admin}
@@ -678,7 +703,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
             )}
 
             {/* Disclaimer */}
-            <div className="mt-6 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4 text-sm text-amber-700 dark:text-amber-300">
+            <div className="mt-6 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4 text-sm text-amber-900 dark:text-amber-200">
               <i className="fas fa-info-circle mr-2" />
               <strong>Note:</strong> Airline fares are dynamic. Prices are valid as of search time and may change at issuance. Separate PNRs per person at quoted fare; contact us for a single PNR.
             </div>
@@ -701,8 +726,8 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
         {/* An airport outside India */}
         {international && (
           <div ref={internationalRef}
-            className="scroll-mt-[251px] min-[412px]:scroll-mt-[203px] min-[720px]:scroll-mt-[155px]">
-            <InternationalInquiry search={lastSearch} />
+            className="scroll-mt-[133px] lg:scroll-mt-[155px]">
+            <InternationalEnquiry search={lastSearch} />
           </div>
         )}
 
@@ -711,11 +736,11 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             className="text-center py-16 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700">
             <div className="w-20 h-20 bg-gray-100 dark:bg-gray-700 rounded-3xl flex items-center justify-center mx-auto mb-4">
-              <i className="fas fa-plane-slash text-gray-400 text-3xl" />
+              <i className="fas fa-plane-slash text-gray-500 dark:text-gray-400 text-3xl" />
             </div>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-              {searchError ? 'Search Failed' : 'No Flights Found'}
-            </h3>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+              {searchError ? 'The search did not work' : 'No flights found'}
+            </h2>
             <p className="text-gray-500 dark:text-gray-400 max-w-xs mx-auto text-sm">
               {searchError || 'No flights available for this route and date. Try a different date or route.'}
             </p>
@@ -723,10 +748,10 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
         )}
       </div>
 
-      {/* Booking Modal */}
+      {/* Enquiry dialog */}
       <AnimatePresence>
         {modalFlight && (
-          <BookingModal
+          <EnquiryDialog
             flight={modalFlight}
             search={lastSearch}
             couponCode={lastSearch?.coupon || ''}
@@ -736,7 +761,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
         )}
       </AnimatePresence>
 
-      {/* Ticket Modal */}
+      {/* Ticket dialog */}
       <AnimatePresence>
         {ticketFlight && user?.admin && (
           <TicketModal
@@ -749,6 +774,7 @@ export default function FlightSearch({ darkMode, setDarkMode }) {
         )}
       </AnimatePresence>
 
+      </main>
       <Footer />
     </div>
   )

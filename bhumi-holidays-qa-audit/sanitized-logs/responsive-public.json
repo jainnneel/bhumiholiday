@@ -1,0 +1,3149 @@
+[
+ {
+  "path": "/search",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/signup",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/contact",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/check-my-quote",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [
+   "div.absolute bottom-1/4 -right-32 w-[400px]  \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/search",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/signup",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/contact",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/check-my-quote",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\"",
+   "div.absolute bottom-1/4 -right-32 w-[400px]  \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/search",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/signup",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/contact",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/check-my-quote",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\"",
+   "div.absolute bottom-1/4 -right-32 w-[400px]  \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/signup",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/search",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/contact",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/signup",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/check-my-quote",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/search",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/contact",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/signup",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/search",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/check-my-quote",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/contact",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [
+   "div.absolute bottom-1/4 -right-32 w-[400px]  \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/signup",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/check-my-quote",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [],
+  "clip": [],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16"
+  ]
+ },
+ {
+  "path": "/",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [
+   "div.absolute bottom-1/4 -right-32 w-[400px]  \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/signup",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/search",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/search",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/signup",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/contact",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [
+   "div.absolute bottom-1/4 -right-32 w-[400px]  \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16",
+   "a.inline-block mt-3 text-sm font-semibold  \"Search flights →\" 109x20",
+   "a.inline-block mt-3 text-sm font-semibold  \"Check my quote →\" 126x20",
+   "a.inline-block mt-3 text-sm font-semibold  \"Get a group quote →\" 137x20"
+  ]
+ },
+ {
+  "path": "/check-my-quote",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/signup",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/check-my-quote",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/search",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/contact",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/signup",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/check-my-quote",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [],
+  "clip": [],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16"
+  ]
+ },
+ {
+  "path": "/",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [
+   "div.absolute bottom-1/4 -right-32 w-[400px]  \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/contact",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/search",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/signup",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [
+   "div.absolute bottom-1/4 -right-32 w-[400px]  \"\""
+  ],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/search",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/check-my-quote",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [],
+  "clip": [],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16"
+  ]
+ },
+ {
+  "path": "/contact",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\"",
+   "div.absolute top-1/4 -left-32 w-[500px] h-[5 \"\"",
+   "div.absolute bottom-1/4 -right-32 w-[400px]  \"\"",
+   "div.absolute top-0 left-1/2 -translate-x-1/2 \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16",
+   "a.inline-block mt-3 text-sm font-semibold  \"Search flights →\" 109x20",
+   "a.inline-block mt-3 text-sm font-semibold  \"Check my quote →\" 126x20",
+   "a.inline-block mt-3 text-sm font-semibold  \"Get a group quote →\" 137x20"
+  ]
+ },
+ {
+  "path": "/signup",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/search",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/check-my-quote",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16"
+  ]
+ },
+ {
+  "path": "/check-my-quote",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16"
+  ]
+ },
+ {
+  "path": "/signup",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/contact",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/search",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/contact",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [
+   "div.absolute top-1/4 -left-32 w-[500px] h-[5 \"\"",
+   "div.absolute bottom-1/4 -right-32 w-[400px]  \"\"",
+   "div.absolute top-0 left-1/2 -translate-x-1/2 \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16",
+   "a.inline-block mt-3 text-sm font-semibold  \"Search flights →\" 109x20",
+   "a.inline-block mt-3 text-sm font-semibold  \"Check my quote →\" 126x20",
+   "a.inline-block mt-3 text-sm font-semibold  \"Get a group quote →\" 137x20"
+  ]
+ },
+ {
+  "path": "/check-my-quote",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [],
+  "clip": [],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16"
+  ]
+ },
+ {
+  "path": "/search",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [
+   "div.absolute bottom-1/4 -right-32 w-[400px]  \"\"",
+   "div.absolute top-0 left-1/2 -translate-x-1/2 \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16",
+   "a.inline-block mt-3 text-sm font-semibold  \"Search flights →\" 109x20",
+   "a.inline-block mt-3 text-sm font-semibold  \"Check my quote →\" 126x20",
+   "a.inline-block mt-3 text-sm font-semibold  \"Get a group quote →\" 137x20"
+  ]
+ },
+ {
+  "path": "/check-my-quote",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [],
+  "clip": [],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16"
+  ]
+ },
+ {
+  "path": "/contact",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\"",
+   "div.absolute bottom-1/4 -right-32 w-[400px]  \"\"",
+   "div.absolute top-0 left-1/2 -translate-x-1/2 \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16",
+   "a.inline-block mt-3 text-sm font-semibold  \"Search flights →\" 109x20",
+   "a.inline-block mt-3 text-sm font-semibold  \"Check my quote →\" 126x20",
+   "a.inline-block mt-3 text-sm font-semibold  \"Get a group quote →\" 137x20"
+  ]
+ },
+ {
+  "path": "/contact",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\"",
+   "div.absolute bottom-1/4 -right-32 w-[400px]  \"\"",
+   "div.absolute top-0 left-1/2 -translate-x-1/2 \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16",
+   "a.inline-block mt-3 text-sm font-semibold  \"Search flights →\" 109x20",
+   "a.inline-block mt-3 text-sm font-semibold  \"Check my quote →\" 126x20",
+   "a.inline-block mt-3 text-sm font-semibold  \"Get a group quote →\" 137x20"
+  ]
+ },
+ {
+  "path": "/",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [
+   "div.absolute bottom-1/4 -right-32 w-[400px]  \"\"",
+   "div.absolute top-0 left-1/2 -translate-x-1/2 \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16",
+   "a.inline-block mt-3 text-sm font-semibold  \"Search flights →\" 109x20",
+   "a.inline-block mt-3 text-sm font-semibold  \"Check my quote →\" 126x20",
+   "a.inline-block mt-3 text-sm font-semibold  \"Get a group quote →\" 137x20"
+  ]
+ },
+ {
+  "path": "/flights/ahmedabad-to-mumbai",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-mumbai",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-delhi",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-mumbai",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-delhi",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-bengaluru",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-mumbai",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-bengaluru",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-delhi",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-goa",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-mumbai",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-goa",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-bengaluru",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-hyderabad",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-mumbai",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-hyderabad",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-goa",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-delhi",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-hyderabad",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-bengaluru",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-delhi",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-goa",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-mumbai",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-bengaluru",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-delhi",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-hyderabad",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-goa",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-bengaluru",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-mumbai",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-hyderabad",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-delhi",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-mumbai",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-goa",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-bengaluru",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-delhi",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-hyderabad",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-goa",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-bengaluru",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-delhi",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-mumbai",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-hyderabad",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-mumbai",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-goa",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-bengaluru",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-delhi",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-mumbai",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-goa",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-hyderabad",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-delhi",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-bengaluru",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-hyderabad",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-mumbai",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-goa",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-delhi",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-bengaluru",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-hyderabad",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-bengaluru",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-mumbai",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-goa",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-hyderabad",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-delhi",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-goa",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-hyderabad",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-bengaluru",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-delhi",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-bengaluru",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-goa",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-hyderabad",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-goa",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-hyderabad",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-pune",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-pune",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-pune",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-kolkata",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-kolkata",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-chennai",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-chennai",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-pune",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-kolkata",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/about",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/how-payment-works",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-chennai",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-pune",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/about",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/how-payment-works",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/about",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/how-payment-works",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-kolkata",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-pune",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-kolkata",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-chennai",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-chennai",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/about",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/how-payment-works",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-pune",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-kolkata",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/how-payment-works",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/about",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-chennai",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-pune",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/how-payment-works",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/about",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [],
+  "clip": [],
+  "small": [
+   "a.font-semibold text-brand-600 dark:text-b \"Search flights\" 94x20",
+   "a.font-semibold text-brand-600 dark:text-b \"Check my quote\" 110x20",
+   "a.font-semibold text-brand-600 dark:text-b \"Get a group quote\" 121x20"
+  ]
+ },
+ {
+  "path": "/flights/ahmedabad-to-kolkata",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-pune",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-chennai",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-kolkata",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/about",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-kolkata",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/how-payment-works",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-pune",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-chennai",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-pune",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/how-payment-works",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/about",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-chennai",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-kolkata",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/how-payment-works",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/about",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [],
+  "clip": [],
+  "small": [
+   "a.font-semibold text-brand-600 dark:text-b \"Search flights\" 94x20",
+   "a.font-semibold text-brand-600 dark:text-b \"Check my quote\" 110x20",
+   "a.font-semibold text-brand-600 dark:text-b \"Get a group quote\" 121x20"
+  ]
+ },
+ {
+  "path": "/flights/ahmedabad-to-pune",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-kolkata",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-chennai",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-chennai",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/how-payment-works",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-kolkata",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/about",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [],
+  "clip": [],
+  "small": [
+   "a.font-semibold text-brand-600 dark:text-b \"Search flights\" 94x20",
+   "a.font-semibold text-brand-600 dark:text-b \"Check my quote\" 110x20",
+   "a.font-semibold text-brand-600 dark:text-b \"Get a group quote\" 121x20"
+  ]
+ },
+ {
+  "path": "/flights/ahmedabad-to-pune",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/how-payment-works",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-chennai",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/about",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": [
+   "a.font-semibold text-brand-600 dark:text-b \"Search flights\" 94x20",
+   "a.font-semibold text-brand-600 dark:text-b \"Check my quote\" 110x20",
+   "a.font-semibold text-brand-600 dark:text-b \"Get a group quote\" 121x20"
+  ]
+ },
+ {
+  "path": "/flights/ahmedabad-to-pune",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/how-payment-works",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-kolkata",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/about",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": [
+   "a.font-semibold text-brand-600 dark:text-b \"Search flights\" 94x20",
+   "a.font-semibold text-brand-600 dark:text-b \"Check my quote\" 110x20",
+   "a.font-semibold text-brand-600 dark:text-b \"Get a group quote\" 121x20"
+  ]
+ },
+ {
+  "path": "/flights/ahmedabad-to-chennai",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-kolkata",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\"",
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/flights/ahmedabad-to-chennai",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [
+   "input.w-full pl-10 pr-10 py-3.5 rounded-xl bor \"\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/about",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [],
+  "clip": [],
+  "small": [
+   "a.font-semibold text-brand-600 dark:text-b \"Search flights\" 94x20",
+   "a.font-semibold text-brand-600 dark:text-b \"Check my quote\" 110x20",
+   "a.font-semibold text-brand-600 dark:text-b \"Get a group quote\" 121x20"
+  ]
+ },
+ {
+  "path": "/how-payment-works",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/about",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [],
+  "clip": [],
+  "small": [
+   "a.font-semibold text-brand-600 dark:text-b \"Search flights\" 94x20",
+   "a.font-semibold text-brand-600 dark:text-b \"Check my quote\" 110x20",
+   "a.font-semibold text-brand-600 dark:text-b \"Get a group quote\" 121x20"
+  ]
+ },
+ {
+  "path": "/how-payment-works",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/group-booking",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/group-booking",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/privacy",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/group-booking",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/login",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/privacy",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/login",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/this-page-does-not-exist",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/terms",
+  "vp": "1920x1080",
+  "sw": 1920,
+  "cw": 1920,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/privacy",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/login",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/this-page-does-not-exist",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/group-booking",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/terms",
+  "vp": "1536x864",
+  "sw": 1536,
+  "cw": 1536,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/terms",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/this-page-does-not-exist",
+  "vp": "1440x900",
+  "sw": 1440,
+  "cw": 1440,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/group-booking",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/privacy",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/group-booking",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16"
+  ]
+ },
+ {
+  "path": "/login",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/this-page-does-not-exist",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/login",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/terms",
+  "vp": "1366x768",
+  "sw": 1366,
+  "cw": 1366,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/privacy",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/this-page-does-not-exist",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/login",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/terms",
+  "vp": "1280x720",
+  "sw": 1280,
+  "cw": 1280,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/privacy",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/group-booking",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/group-booking",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/terms",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/this-page-does-not-exist",
+  "vp": "768x1024",
+  "sw": 768,
+  "cw": 768,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/privacy",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/login",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/group-booking",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16"
+  ]
+ },
+ {
+  "path": "/this-page-does-not-exist",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/terms",
+  "vp": "820x1180",
+  "sw": 820,
+  "cw": 820,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/login",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/privacy",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/group-booking",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [],
+  "clip": [],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16"
+  ]
+ },
+ {
+  "path": "/this-page-does-not-exist",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/terms",
+  "vp": "1024x768",
+  "sw": 1024,
+  "cw": 1024,
+  "off": [],
+  "clip": [
+   "span.font-extrabold tracking-tight block trun \"Bhumi Holidays\""
+  ],
+  "small": []
+ },
+ {
+  "path": "/login",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/privacy",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/group-booking",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [],
+  "clip": [],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16"
+  ]
+ },
+ {
+  "path": "/this-page-does-not-exist",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/terms",
+  "vp": "320x568",
+  "sw": 320,
+  "cw": 320,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/login",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/privacy",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/group-booking",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [],
+  "clip": [],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16"
+  ]
+ },
+ {
+  "path": "/login",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/this-page-does-not-exist",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/terms",
+  "vp": "360x800",
+  "sw": 360,
+  "cw": 360,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/privacy",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/this-page-does-not-exist",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/group-booking",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16"
+  ]
+ },
+ {
+  "path": "/login",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/privacy",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/terms",
+  "vp": "375x667",
+  "sw": 375,
+  "cw": 375,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/group-booking",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": [
+   "input.w-4 h-4 accent-brand-600 \"\" 16x16"
+  ]
+ },
+ {
+  "path": "/this-page-does-not-exist",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/terms",
+  "vp": "390x844",
+  "sw": 390,
+  "cw": 390,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/login",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/privacy",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/this-page-does-not-exist",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/login",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/terms",
+  "vp": "412x915",
+  "sw": 412,
+  "cw": 412,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/privacy",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/this-page-does-not-exist",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [
+   "span.absolute bottom-0 right-0 w-14 h-14 roun \"\""
+  ],
+  "clip": [],
+  "small": []
+ },
+ {
+  "path": "/terms",
+  "vp": "430x932",
+  "sw": 430,
+  "cw": 430,
+  "off": [],
+  "clip": [],
+  "small": []
+ }
+]

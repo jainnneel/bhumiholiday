@@ -15,6 +15,7 @@ import com.test.coupen.agency.service.AgencyConflictException.Code;
 import com.test.coupen.agency.service.AgentPricing.Booking;
 import com.test.coupen.agency.service.AgentPricing.Option;
 import com.test.coupen.agency.service.AgentPricing.Price;
+import com.test.coupen.service.DisplayText;
 import com.test.coupen.service.FlightSearchValidator;
 import com.test.coupen.service.FlightService;
 import com.test.coupen.service.ResponseDto;
@@ -27,10 +28,8 @@ import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -40,7 +39,6 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 public class AgentFareService {
 
-    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
     private static final TypeReference<List<RememberedFare>> FARES = new TypeReference<>() {
     };
 
@@ -70,7 +68,7 @@ public class AgentFareService {
             Price price = AgentPricing.best(coupons, ServiceType.FLIGHT, booking, settings.maxPercent(ServiceType.FLIGHT));
             String code = price.coupon() == null ? null : price.coupon().getCode();
             shown.add(new Fare(searchId + "-" + remembered.size(), flight, total, price.discount(), price.agentPrice(), code, price.reason()));
-            remembered.add(new RememberedFare(city(request.from()) + " to " + city(request.to()), details(flight, request),
+            remembered.add(new RememberedFare(DisplayText.city(request.from()) + " to " + DisplayText.city(request.to()), details(flight, request),
                     booking.passengers(), total, booking.infantFare(), price.discount(), price.agentPrice(),
                     price.coupon() == null ? null : price.coupon().getId(), code));
         }
@@ -122,17 +120,13 @@ public class AgentFareService {
         String to = flight.getToCode() == null ? flight.getTo() : flight.getToCode();
         return String.join("\n",
                 (flight.getFlightName() + " " + numbers).trim(),
-                from + " " + flight.getFromTime() + " to " + to + " " + flight.getToTime() + ", " + flight.getDuration(),
-                DAY.format(LocalDate.parse(request.date())),
+                from + " " + flight.getFromTime() + " to " + to + " " + flight.getToTime() + ", " + DisplayText.flightTime(flight.getDuration()),
+                DisplayText.day(LocalDate.parse(request.date())),
                 count(request.adults(), "adult", "adults")
                         + (request.children() > 0 ? ", " + count(request.children(), "child", "children") : ""));
     }
 
     private static String count(int number, String one, String many) {
         return number + " " + (number == 1 ? one : many);
-    }
-
-    private static String city(String airportLabel) {
-        return airportLabel.split(",", 2)[0].trim();
     }
 }

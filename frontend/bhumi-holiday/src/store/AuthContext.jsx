@@ -5,6 +5,8 @@ const AuthContext = createContext(null)
 
 const SESSION_KEY = 'bh_session'
 const COUPON_KEY  = 'bh_coupon'
+/** { own, typed } when the visitor removed their coupon or typed another one. */
+const COUPON_CHOICE_KEY = 'bh_coupon_choice'
 /** Last search in the agent area. Cleared on sign-out: agencies share computers. */
 export const AGENT_SEARCH_KEY = 'bh_agent_search'
 
@@ -48,6 +50,8 @@ export function AuthProvider({ children, prerendered = false }) {
       const rawC = localStorage.getItem(COUPON_KEY)
       if (raw)  setUser(JSON.parse(raw))
       if (rawC) setCoupon(JSON.parse(rawC))
+      const choice = JSON.parse(localStorage.getItem(COUPON_CHOICE_KEY))
+      if (choice) { setOwnApplied(choice.own === true); setTypedCode(choice.typed || '') }
     } catch { /* ignore */ }
     setLoading(false)
     setSessionRestored(true)
@@ -65,6 +69,13 @@ export function AuthProvider({ children, prerendered = false }) {
     else        localStorage.removeItem(COUPON_KEY)
   }, [coupon])
 
+  // ── Persist whether that coupon is applied ───────────────────────────────────
+  useEffect(() => {
+    if (!sessionRestored) return
+    if (couponApplied && !typedCode) localStorage.removeItem(COUPON_CHOICE_KEY)
+    else localStorage.setItem(COUPON_CHOICE_KEY, JSON.stringify({ own: couponApplied, typed: typedCode }))
+  }, [sessionRestored, couponApplied, typedCode])
+
   // ── Helper: normalise coupon from different API shapes ───────────────────────
   const normaliseCoupon = (raw) => {
     if (!raw) return null
@@ -80,9 +91,7 @@ export function AuthProvider({ children, prerendered = false }) {
   // ── sendOtp ──────────────────────────────────────────────────────────────────
   const sendOtp = useCallback(async (email) => {
     try {
-      const res = await authAPI.sendOtp(email)
-      // Backend returns { success, message, otp } — otp is present for dev mode
-      const data = res.data || {}
+      await authAPI.sendOtp(email)
       return { ok: true }
     } catch (err) {
       // Graceful local fallback when backend is unreachable
@@ -91,7 +100,12 @@ export function AuthProvider({ children, prerendered = false }) {
         sessionStorage.setItem('__mock_otp__' + email.toLowerCase(), mockOtp)
         return { ok: true }
       }
-      return { ok: false, error: err?.response?.data?.message || 'Failed to send OTP' }
+      const data = err?.response?.data
+      return {
+        ok: false,
+        error: data?.message || (err?.response ? 'We could not send a code. Please try again.' : 'No connection. Check your internet and try again.'),
+        retryAfter: data?.retryAfterSeconds || 0,
+      }
     }
   }, [])
 

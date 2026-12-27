@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { useAuth } from '../store/AuthContext'
 import { ticketAPI, isSignInExpired } from '../services/api'
+import { stopsText } from '../utils/flightUtils'
+import useDialog from '../utils/useDialog'
 
 function Toggle({ id, label, checked, onChange }) {
   return (
@@ -55,6 +57,9 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
   const [loadingDownload,        setLoadingDownload]        = useState(false)
   const [loadingEmail,           setLoadingEmail]           = useState(false)
 
+  const isbusy = loadingDownload || loadingEmail
+  const dialogRef = useDialog(() => { if (!isbusy) onClose() })
+
   const paxLabel = (idx) => {
     if (idx < adults)            return `Adult ${idx + 1}`
     if (idx < adults + children) return `Child ${idx - adults + 1}`
@@ -68,10 +73,10 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
     flightName:            flight.flightName,
     flightLabel:           flight.airlineInfo,
     route:                 `${flight.fromc} \u2192 ${flight.toc}`,
-    date:                  flight.formattedDate || flight.date,
+    date:                  flight.ticketDate,
     time:                  flight.fromTime,
     arrivalTime:           flight.toTime || '',
-    duration:              flight.duration,
+    duration:              `${flight.duration}, ${stopsText(flight.stops).toLowerCase()}`,
     fromCity:              flight.from  || '',
     toCity:                flight.to    || '',
     fromIata:              flight.fromc || '',
@@ -139,7 +144,6 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
     }
   }
 
-  const isbusy = loadingDownload || loadingEmail
 
   return (
     <div
@@ -147,26 +151,32 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
       onClick={(e) => { if (e.target === e.currentTarget && !isbusy) onClose() }}
     >
       <motion.div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ticket-title"
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col"
+        className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col outline-none"
       >
         {/* Header */}
         <div className="flex items-start justify-between p-6 border-b border-gray-100 dark:border-gray-700">
           <div>
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <h2 id="ticket-title" className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
               <i className="fas fa-ticket-alt text-brand-500" />
-              Download Ticket
+              Download ticket
             </h2>
-            <p className="text-xs text-gray-400 mt-0.5">
-              {flight.flightName} · {flight.fromc} → {flight.toc} · {flight.formattedDate || flight.date}
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              {flight.flightName} · {flight.fromc} → {flight.toc} · {flight.formattedDate}
             </p>
           </div>
           <button
             onClick={onClose}
             disabled={isbusy}
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 disabled:opacity-40"
+            aria-label="Close ticket form"
+            className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 disabled:opacity-40"
           >
             <i className="fas fa-times text-lg" />
           </button>
@@ -186,7 +196,7 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
             <i className="fas fa-clock mr-1 text-xs" />{flight.duration}
           </span>
           <span className="text-gray-500 dark:text-gray-400">
-            <i className="fas fa-users mr-1 text-xs" />{totalPassengers} pax
+            <i className="fas fa-users mr-1 text-xs" />{totalPassengers} {totalPassengers === 1 ? 'passenger' : 'passengers'}
           </span>
         </div>
 
@@ -195,16 +205,17 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
 
           {/* Passenger Names */}
           <div className="space-y-2">
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1.5">
-              Passenger Names
-            </label>
+            <p className="block text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-1.5">
+              Passenger names
+            </p>
             {passengerNames.map((name, idx) => (
               <div key={idx} className="flex items-center gap-2">
-                <span className="text-xs font-medium text-gray-400 dark:text-gray-500 w-20 flex-shrink-0">
+                <span className="text-xs font-medium text-gray-500 dark:text-gray-400 w-20 flex-shrink-0">
                   {paxLabel(idx)}
                 </span>
                 <input
                   type="text"
+                  aria-label={`Name of ${paxLabel(idx).toLowerCase()}`}
                   value={name}
                   onChange={(e) => updateName(idx, e.target.value)}
                   placeholder={`e.g. Rahul Sharma`}
@@ -216,10 +227,11 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
 
           {/* Email */}
           <div>
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1.5">
-              Email <span className="text-red-400">*</span>
+            <label htmlFor="ticket-email" className="block text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-1.5">
+              Email <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <input
+              id="ticket-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -230,10 +242,11 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
 
           {/* PNR */}
           <div>
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1.5">
-              PNR Number <span className="text-red-400">*</span>
+            <label htmlFor="ticket-pnr" className="block text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-1.5">
+              PNR <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <input
+              id="ticket-pnr"
               type="text"
               value={pnr}
               onChange={(e) => setPnr(e.target.value.toUpperCase())}
@@ -245,12 +258,13 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
 
           {/* Price per Person */}
           <div>
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1.5">
-              Price per Person <span className="text-red-400">*</span>
+            <label htmlFor="ticket-price" className="block text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-1.5">
+              Price per person <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">₹</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-sm font-medium">₹</span>
               <input
+                id="ticket-price"
                 type="number"
                 min="0"
                 value={pricePerPerson}
@@ -263,12 +277,13 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
 
           {/* Discount Amount */}
           <div>
-            <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1.5">
-              Discount Amount (per person)
+            <label htmlFor="ticket-discount" className="block text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-1.5">
+              Discount per person
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">₹</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-sm font-medium">₹</span>
               <input
+                id="ticket-discount"
                 type="number"
                 min="0"
                 value={discountAmount}
@@ -283,14 +298,14 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
           <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 space-y-3">
             <Toggle
               id="company"
-              label="Include Company Details"
+              label="Include company details"
               checked={includeCompanyDetails}
               onChange={setIncludeCompanyDetails}
             />
             <div className="h-px bg-gray-200 dark:bg-gray-600" />
             <Toggle
               id="pricing"
-              label="Show Pricing Information"
+              label="Show pricing information"
               checked={showPricingInformation}
               onChange={setShowPricingInformation}
             />
@@ -304,13 +319,13 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
                 <span>₹{Number(parseFloat(pricePerPerson) || 0).toLocaleString()}</span>
               </div>
               {parseFloat(discountAmount) > 0 && (
-                <div className="flex justify-between text-gray-500 dark:text-gray-500 text-xs mt-1">
+                <div className="flex justify-between text-gray-500 dark:text-gray-400 text-xs mt-1">
                   <span>Discount applied</span>
                   <span>− ₹{Number(discountAmount).toLocaleString()}</span>
                 </div>
               )}
               <div className="flex justify-between font-bold text-emerald-700 dark:text-emerald-400 mt-2 pt-2 border-t border-emerald-200 dark:border-emerald-700">
-                <span>Total ({totalPassengers} pax)</span>
+                <span>Total for {totalPassengers}</span>
                 <span>
                   ₹{(((parseFloat(pricePerPerson) || 0) - (parseFloat(discountAmount) || 0)) * totalPassengers).toLocaleString()}
                 </span>
@@ -338,7 +353,7 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
           >
             {loadingEmail
               ? <><i className="fas fa-circle-notch fa-spin" />Sending…</>
-              : <><i className="fas fa-envelope" />Email Ticket</>
+              : <><i className="fas fa-envelope" />Email ticket</>
             }
           </button>
         </div>

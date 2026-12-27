@@ -51,9 +51,9 @@ export function countdown(departure, now) {
 export const formatDay = (date) =>
   date.toLocaleDateString('en-IN', { timeZone: INDIA, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 
-/** "Tue, 22 Dec, 7:40 am" */
+/** "Tue, 22 Dec, 07:40", like the times on the ticket */
 export const formatMoment = (date) =>
-  date.toLocaleString('en-IN', { timeZone: INDIA, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+  date.toLocaleString('en-IN', { timeZone: INDIA, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 
 export function checkIn(departure, now) {
   const opensAt  = new Date(departure.getTime() - CHECK_IN_OPENS_BEFORE)

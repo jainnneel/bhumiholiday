@@ -44,7 +44,19 @@ export function formatIsoDate(str) {
   return new Date(y, m - 1, d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-/** IATA code from an airport label such as "Mumbai, IN - Chatrapati Shivaji Airport (BOM)". */
+/** Official names of airports that our supplier's list spells wrongly. */
+const AIRPORT_NAMES = {
+  AMD: 'Sardar Vallabhbhai Patel International Airport',
+  BOM: 'Chhatrapati Shivaji Maharaj International Airport',
+}
+
+/** The airport label with the right name. The server reads only the city and the code. */
+export function correctAirport(label) {
+  const name = AIRPORT_NAMES[airportCode(label)]
+  return name ? label.replace(/ - .*(?=\s\([A-Z]{3}\)\s*$)/i, () => ` - ${name}`) : label
+}
+
+/** IATA code from an airport label such as "Mumbai, IN - Chhatrapati Shivaji Maharaj International Airport (BOM)". */
 export function airportCode(label) {
   const match = typeof label === 'string' ? label.match(/\(([A-Z0-9]{3})\)\s*$/i) : null
   return match ? match[1].toUpperCase() : ''
@@ -61,7 +73,7 @@ export function isInternationalSearch({ from, to }) {
   return [from, to].map(airportCountry).some((country) => country && country !== 'IN')
 }
 
-/** "Mumbai" from "Mumbai, IN - Chatrapati Shivaji Airport (BOM)". */
+/** "Mumbai" from "Mumbai, IN - Chhatrapati Shivaji Maharaj International Airport (BOM)". */
 export function airportCity(label) {
   return typeof label === 'string' ? label.split(',')[0].trim() : ''
 }
@@ -164,6 +176,18 @@ export function getActualEndpoints(sectorKeys, fallbackFrom, fallbackTo) {
   }
 }
 
+/** "1 hr 40 min" */
+const hoursText = (hours, minutes) =>
+  [hours > 0 && `${hours} hr`, (minutes > 0 || !hours) && `${minutes} min`].filter(Boolean).join(' ')
+
+/** "1 hr 40 min" from the server's "01:40 hrs (Non stop)". The stops are shown on their own. */
+function flightTime(supplied) {
+  const match = /^(\d{1,2}):(\d{2})/.exec(supplied)
+  return match ? hoursText(Number(match[1]), Number(match[2])) : supplied
+}
+
+export const stopsText = (stops) => (stops === 0 ? 'Non-stop' : `${stops} ${stops === 1 ? 'stop' : 'stops'}`)
+
 export function calculateDuration(fromTime, toTime) {
   if (!fromTime || !toTime) return 'N/A'
   const [fh, fm] = fromTime.split(':').map(Number)
@@ -179,15 +203,12 @@ export function calculateDuration(fromTime, toTime) {
   const diffMs   = to - from
   const diffHrs  = Math.floor(diffMs / 3600000)
   const diffMins = Math.round((diffMs % 3600000) / 60000)
-  return `${diffHrs}h ${diffMins}m`
+  return hoursText(diffHrs, diffMins)
 }
 
+/** "28 Dec 2026" from the backend's "28/12/2026". */
 export function formatDisplayDate(dateStr) {
-  // dateStr comes from backend as DD/MM/YYYY or similar
-  if (!dateStr) return ''
-  const parts = dateStr.split('/')
-  if (parts.length === 3) return `${parts[0]}/${parts[1]}/${parts[2]}`
-  return dateStr
+  return formatIsoDate((dateStr || '').split('/').reverse().join('-')) || dateStr || ''
 }
 
 export function normaliseFlights(apiResults, from, to, adults, children) {
@@ -210,10 +231,10 @@ export function normaliseFlights(apiResults, from, to, adults, children) {
     searchedToCode:   airportCode(to),
     date:            obj.date,
     formattedDate:   formatDisplayDate(obj.fromDate),
+    ticketDate:      obj.fromDate, // "28/12/2026", the only form the ticket service reads
     time:            obj.fTime,
-    // Older API builds label a single stop "(1 stops)"; fix the grammar here too.
     duration:        obj.duration
-                       ? String(obj.duration).replace(/\(1 stops\)/, '(1 stop)')
+                       ? flightTime(String(obj.duration))
                        : calculateDuration(obj.fromTime, obj.toTime),
     adult:           adults,
     child:           children,
@@ -237,10 +258,12 @@ export function normaliseFlights(apiResults, from, to, adults, children) {
 }
 
 export function applyFlightFilters(flights, { airline, search, stops, minPrice, maxPrice }) {
+  // Phone keyboards add a space after a suggestion.
+  const wantedAirline = up(airline).trim()
+  const q = up(search).trim()
   return flights.filter((f) => {
-    if (airline && !up(f.airlineInfo).includes(up(airline))) return false
-    if (search) {
-      const q = up(search)
+    if (wantedAirline && !up(f.airlineInfo).includes(wantedAirline)) return false
+    if (q) {
       const match =
         up(f.flightName).includes(q) ||
         up(f.from).includes(q) ||

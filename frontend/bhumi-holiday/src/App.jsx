@@ -46,7 +46,7 @@ function GuestRoute({ children }) {
 
 /** Start a newly opened page at its top; Back and Forward keep the browser's position. */
 function useScrollToTop() {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, key } = useLocation()
   const navigationType = useNavigationType()
   useEffect(() => {
     if (navigationType === 'POP') return
@@ -55,7 +55,8 @@ function useScrollToTop() {
     if (target) target.scrollIntoView({ behavior: 'instant' })
     else        window.scrollTo({ top: 0, behavior: 'instant' })
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, hash])
+  // key: a second click on a link to a part of this same page scrolls there again
+  }, [pathname, hash, hash && key])
 }
 
 export default function App({ prerendered = false }) {

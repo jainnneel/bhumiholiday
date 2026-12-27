@@ -19,7 +19,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Sends emails about something that is already saved. Runs on its own thread: a slow or broken mail
+ * Sends emails about something that is already saved. Runs on its own threads: a slow or broken mail
  * server must not keep anyone waiting or undo the saved work.
  */
 @Component
@@ -29,12 +29,14 @@ public class BackgroundMailer {
     public record Mail(String[] to, String subject, String text, String html) {
     }
 
+    /** A few at once: someone waiting for a sign-in code should not wait for our other emails too. */
+    private static final int SENDERS = 3;
     private static final Logger log = LoggerFactory.getLogger(BackgroundMailer.class);
 
     private final ObjectProvider<JavaMailSender> mailSender;
     private final String from;
     private final ExecutorService worker =
-            new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, new LinkedBlockingQueue<>(200),
+            new ThreadPoolExecutor(SENDERS, SENDERS, 0, TimeUnit.SECONDS, new LinkedBlockingQueue<>(200),
                     task -> new Thread(task, "background-mail"));
 
     public BackgroundMailer(ObjectProvider<JavaMailSender> mailSender, @Value("${spring.mail.username:}") String from) {

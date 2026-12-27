@@ -6,7 +6,7 @@ import { useAuth } from '../store/AuthContext'
 import { useReplyTime, useSiteSettings } from '../store/SiteSettingsContext'
 import useHydrated from '../utils/useHydrated'
 import useSaveLead from '../utils/useSaveLead'
-import { CONSENT_TEXT, PHONE_ERROR, monthText, nextMonths, phoneDigits, rupees } from '../utils/enquiry'
+import { CONSENT_TEXT, PHONE_ERROR, SAME_PLACE_ERROR, hasLetter, monthText, nextMonths, phoneDigits, rupees, samePlace } from '../utils/enquiry'
 import { buildEnquiryMessage } from '../utils/whatsappMessage'
 
 const NOT_SURE = 'not-sure'
@@ -20,8 +20,9 @@ const EMPTY = {
 function tripErrors({ hasQuote, from, to, month, quotedPrice, travellers, budget }) {
   const errors = {}
   if (hasQuote === null)  errors.hasQuote = 'Choose Yes or No'
-  if (!from.trim())       errors.from = 'Enter the city you leave from'
-  if (!to.trim())         errors.to = 'Enter where you want to go'
+  if (!hasLetter(from))   errors.from = 'Enter the city you leave from'
+  if (!hasLetter(to))     errors.to = 'Enter where you want to go'
+  else if (samePlace(from, to)) errors.to = SAME_PLACE_ERROR
   if (!month)             errors.month = 'Choose a month, or "Not sure yet"'
   if (hasQuote === true && Number.isNaN(rupees(quotedPrice)))  errors.quotedPrice = AMOUNT_ERROR
   if (hasQuote === false && Number.isNaN(rupees(budget)))      errors.budget = AMOUNT_ERROR
@@ -33,7 +34,7 @@ function tripErrors({ hasQuote, from, to, month, quotedPrice, travellers, budget
 
 function contactErrors({ name, phone, consent }) {
   const errors = {}
-  if (!name.trim())         errors.name = 'Enter your name'
+  if (!hasLetter(name))     errors.name = 'Enter your name'
   if (!phoneDigits(phone))  errors.phone = PHONE_ERROR
   if (!consent)             errors.consent = 'Tick this so that we can reply to you'
   return errors

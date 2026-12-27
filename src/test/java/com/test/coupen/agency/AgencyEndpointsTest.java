@@ -38,6 +38,7 @@ import java.util.Optional;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -101,6 +102,8 @@ class AgencyEndpointsTest {
             GET  | /agent/coupons        | {}
             GET  | /agent/enquiries      | {}
             POST | /agent/enquiries      | BOOKING
+            POST | /agent/enquiries/1/cancel | {}
+            GET  | /agent/enquiries/1/ticket | {}
             """)
     @DisplayName("only an approved agent reaches agent prices, whatever session they already have")
     void agentEndpoints(String method, String path, String body) throws Exception {
@@ -128,6 +131,7 @@ class AgencyEndpointsTest {
             PUT  | /admin/agent-enquiries/1/confirm   | {}
             PUT  | /admin/agent-enquiries/1/issue     | {}
             PUT  | /admin/agent-enquiries/1/cancel    | {}
+            GET  | /admin/agent-enquiries/1/ticket    | {}
             GET  | /admin/agent-totals                | {}
             GET  | /admin/agency-settings             | {}
             PUT  | /admin/agency-settings             | SETTINGS
@@ -140,6 +144,20 @@ class AgencyEndpointsTest {
             expect(method, path, json, who, 403);
         }
         verifyNoInteractions(couponService, enquiryService, settingsService, groupRepository);
+    }
+
+    @Test
+    @DisplayName("only the admin can add a ticket to a booking")
+    void saveTicket_adminOnly() throws Exception {
+        byte[] pdf = "%PDF-1.7".getBytes();
+        for (String who : List.of("traveller", "blocked", "approved")) {
+            mockMvc.perform(post("/admin/agent-enquiries/1/ticket").contentType(MediaType.APPLICATION_PDF).content(pdf)
+                    .header("Authorization", "Bearer " + who)).andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(enquiryService);
+        mockMvc.perform(post("/admin/agent-enquiries/1/ticket").contentType(MediaType.APPLICATION_PDF).content(pdf)
+                .header("Authorization", "Bearer owner")).andExpect(status().isOk());
+        verify(enquiryService).saveTicket(1L, pdf);
     }
 
     @Test

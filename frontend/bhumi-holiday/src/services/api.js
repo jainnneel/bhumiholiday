@@ -140,8 +140,11 @@ export const agentAPI = {
   coupons: () => http.get('/agent/coupons'),
   /** @param {object} params { page, size } */
   enquiries: (params) => http.get('/agent/enquiries', { params }),
-  /** @param {object} request { requestId, fareRef } or { requestId, service, trip, details, travellers } */
+  /** @param {object} request { requestId, fareRef, passengerNames } or { requestId, service, trip, details, travellers } */
   book: (request) => http.post('/agent/enquiries', request),
+  /** Only while the request still waits for our answer. */
+  cancel: (id) => http.post(`/agent/enquiries/${id}/cancel`),
+  ticket: (id) => http.get(`/agent/enquiries/${id}/ticket`, { responseType: 'blob' }),
 }
 
 // ─── Admin API ────────────────────────────────────────────────────────────────
@@ -153,6 +156,8 @@ export const adminAPI = {
   leads:       (filters)    => http.get('/admin/leads', { params: filters }),
   updateLead:  (id, change) => http.put(`/admin/leads/${id}`, change),
   deleteLead:  (id)         => http.delete(`/admin/leads/${id}`),
+  /** { name, email, phone, company, pan, gst, address } of the customer account with the lead's email, or 404 */
+  leadBilling: (id)         => http.get(`/admin/leads/${id}/billing`),
   exportLeads: (filters)    => http.get('/admin/leads/export', { params: filters, responseType: 'blob' }),
 
   saveSettings: (settings) => http.put('/admin/settings', settings),
@@ -180,6 +185,9 @@ export const adminAPI = {
   agentBookings:      (filters)      => http.get('/admin/agent-enquiries', { params: filters }),
   /** @param {'confirm'|'issue'|'cancel'} step */
   changeAgentBooking: (id, step, body = {}) => http.put(`/admin/agent-enquiries/${id}/${step}`, body),
+  /** @param {File} pdf */
+  saveAgentTicket:    (id, pdf)      => http.post(`/admin/agent-enquiries/${id}/ticket`, pdf, { headers: { 'Content-Type': 'application/pdf' } }),
+  agentTicket:        (id)           => http.get(`/admin/agent-enquiries/${id}/ticket`, { responseType: 'blob' }),
   agentTotals:        ()             => http.get('/admin/agent-totals'),
 
   agencySettings:     ()             => http.get('/admin/agency-settings'),

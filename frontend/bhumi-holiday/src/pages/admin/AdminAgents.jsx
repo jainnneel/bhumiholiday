@@ -61,6 +61,7 @@ export function AdminAgents() {
                   <StatusChip status={agent.status} />
                 </div>
                 <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">{agent.contactPerson}, {agent.city}. Applied {momentText(agent.appliedAt)}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-300 break-all">{agent.email}, +{agent.mobile}</p>
                 {total && (
                   <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm mt-2">
                     {[
@@ -84,7 +85,6 @@ export function AdminAgents() {
 
 /** One application. The approval email's buttons lead here with ?action=, which only opens the question. */
 export function AdminAgent() {
-  usePageMeta({ title: 'Agent', path: '/admin/agents', description: 'Agent', noindex: true })
   const { id } = useParams()
   const [params] = useSearchParams()
   const navigate = useNavigate()
@@ -92,6 +92,7 @@ export function AdminAgent() {
   const [failed, setFailed] = useState(false)
   const [asking, setAsking] = useState((params.get('action') || '').toUpperCase())
   const [busy, setBusy] = useState(false)
+  usePageMeta({ title: agent?.agencyName || 'Agent', path: '/admin/agents', description: 'Agent', noindex: true })
 
   const load = useCallback(() => adminAPI.agent(id).then(({ data }) => setAgent(data)).catch(() => setFailed(true)), [id])
   useEffect(() => { load() }, [load])

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import BrandLogo from '../../components/Logo'
 import LoadingScreen from '../../components/LoadingScreen'
 import { agentAPI, isSignInExpired } from '../../services/api'
@@ -11,7 +11,7 @@ import AgentHome from './AgentHome'
 import AgentProfile from './AgentProfile'
 
 const TABS = [
-  { to: '/agent',           label: 'Search', end: true },
+  { to: '/agent',           label: 'Search', title: 'Search flights', end: true },
   { to: '/agent/enquiries', label: 'My enquiries' },
   { to: '/agent/coupons',   label: 'My coupons' },
   { to: '/agent/profile',   label: 'Profile' },
@@ -29,11 +29,15 @@ const MESSAGES = {
  * The server checks on every request that the agent is still approved; this only picks what to show.
  */
 export default function AgentArea({ darkMode, setDarkMode }) {
-  usePageMeta({ title: 'Agent area', path: '/agent', description: 'For travel agents', noindex: true })
   const { user, logout, sessionRestored } = useAuth()
   const navigate = useNavigate()
   const [agent, setAgent] = useState(null)
   const [state, setState] = useState('LOADING') // or SIGN_IN, APPLY, FAILED, or an agent status
+  const { pathname } = useLocation()
+  const tab = state === 'APPROVED' && TABS.find(({ to }) => to === pathname)
+  usePageMeta({
+    title: tab ? `${tab.title || tab.label} | Agent area` : 'Agent area', path: '/agent', description: 'For travel agents', noindex: true,
+  })
 
   useEffect(() => {
     if (!sessionRestored) return undefined

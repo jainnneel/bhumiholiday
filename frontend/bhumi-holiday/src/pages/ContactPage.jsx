@@ -4,10 +4,11 @@ import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import FormField from '../components/FormField'
 import LeadResult from '../components/LeadResult'
 import { useReplyTime, useSiteSettings } from '../store/SiteSettingsContext'
 import { BRAND, BUSINESS_HOURS, FULL_ADDRESS, waLink, WA_MSG_GENERAL, WA_MSG_INTERNATIONAL } from '../utils/constants'
-import { PHONE_ERROR, SEND_NOTICE, phoneDigits } from '../utils/enquiry'
+import { PHONE_ERROR, SEND_NOTICE, hasLetter, phoneDigits } from '../utils/enquiry'
 import useSaveLead from '../utils/useSaveLead'
 import { buildContactMessage } from '../utils/whatsappMessage'
 import usePageMeta from '../utils/usePageMeta'
@@ -73,7 +74,7 @@ function CopyField({ label, value }) {
   return (
     <div className="flex items-center justify-between gap-2 py-2 border-b border-gray-100 dark:border-gray-700 last:border-0">
       <div className="min-w-0">
-        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{label}</p>
+        <p className="text-xs font-semibold text-gray-600 dark:text-gray-300">{label}</p>
         <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{value}</p>
       </div>
       <button
@@ -82,7 +83,7 @@ function CopyField({ label, value }) {
         aria-label={`Copy ${label}`}
         className={`flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-all text-sm
           ${copied
-            ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
+            ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
             : 'bg-gray-100 text-gray-500 hover:bg-brand-100 hover:text-brand-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-brand-900/30 dark:hover:text-brand-400'
           }`}
       >
@@ -103,22 +104,22 @@ function BankCard({ bank }) {
         </div>
         <div>
           <p className="font-bold text-white text-base leading-tight">{bank.bank}</p>
-          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${bank.badge}`}>{bank.type} A/C</span>
+          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${bank.badge}`}>{bank.type} A/C</span>
         </div>
       </div>
 
       {/* Fields */}
       <div className="px-5 py-3">
-        <CopyField label="Account Holder"  value={bank.name}    />
-        <CopyField label="Account Number"  value={bank.account} />
-        <CopyField label="IFSC Code"       value={bank.ifsc}    />
+        <CopyField label="Account holder"  value={bank.name}    />
+        <CopyField label="Account number"  value={bank.account} />
+        <CopyField label="IFSC code"       value={bank.ifsc}    />
         <CopyField label="Branch"          value={bank.branch}  />
         {bank.upi && <CopyField label="UPI ID" value={bank.upi} />}
       </div>
 
       {/* NEFT/RTGS hint */}
       <div className="px-5 pb-4">
-        <p className="text-[11px] text-gray-400 dark:text-gray-500 flex items-center gap-1.5">
+        <p className="text-xs text-gray-600 dark:text-gray-300 flex items-center gap-1.5">
           <i className="fas fa-info-circle text-brand-400" />
           {bank.upi
             ? 'NEFT · RTGS · IMPS accepted. For UPI, pay to the UPI ID above.'
@@ -158,11 +159,11 @@ export default function ContactPage({ darkMode, setDarkMode }) {
 
   const validateForm = () => {
     const e = {}
-    if (!form.name.trim())    e.name    = 'Name is required'
-    if (!form.email.trim())   e.email   = 'Email is required'
+    if (!hasLetter(form.name)) e.name   = 'Enter your name'
+    if (!form.email.trim())   e.email   = 'Enter your email'
     else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = 'Enter a valid email'
     if (!phoneDigits(form.phone)) e.phone = PHONE_ERROR
-    if (!form.message.trim()) e.message = 'Message is required'
+    if (!form.message.trim()) e.message = 'Write a message'
     return e
   }
 
@@ -170,7 +171,9 @@ export default function ContactPage({ darkMode, setDarkMode }) {
     e.preventDefault()
     const errs = validateForm()
     setErrors(errs)
-    if (Object.keys(errs).length === 0) send()
+    const first = Object.keys(errs)[0]
+    if (first) document.getElementById(`contact-${first}`)?.focus()
+    else send()
   }
 
   const send = () => lead.save({
@@ -184,18 +187,22 @@ export default function ContactPage({ darkMode, setDarkMode }) {
     consentText: SEND_NOTICE,
   })
 
-  const inputCls = (key) =>
-    `w-full px-4 py-3 rounded-xl border text-sm text-gray-900 dark:text-white placeholder-gray-400 bg-gray-50 dark:bg-gray-700/60
-     focus:outline-none focus:ring-2 transition-all
-     ${errors[key]
-       ? 'border-red-400 focus:ring-red-300 dark:border-red-600'
-       : 'border-gray-200 dark:border-gray-600 focus:ring-brand-400 focus:border-transparent'
-     }`
+  const field = (name) => ({
+    id: `contact-${name}`,
+    name,
+    value: form[name],
+    onChange: handleChange,
+    'aria-invalid': !!errors[name],
+    'aria-describedby': errors[name] ? `contact-${name}-error` : undefined,
+    className: `input-premium ${errors[name] ? '!border-red-400' : ''}`,
+  })
+  const required = <span className="text-red-600 dark:text-red-400">*</span>
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
       <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
 
+      <main className="flex-1 flex flex-col">
       {/* ── Hero ── */}
       <div className="bg-hero pt-20 pb-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 text-center">
@@ -203,7 +210,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
             <span className="inline-flex items-center gap-2 bg-white/15 text-white text-xs font-bold px-4 py-1.5 rounded-full border border-white/25 mb-4">
               <i className="fas fa-headset" />We're here to help
             </span>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white mb-3">Get In Touch</h1>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white mb-3">Get in touch</h1>
             <p className="text-white/70 text-sm sm:text-base max-w-xl mx-auto">
               Questions about flights, bookings, or payments? Message us on WhatsApp or fill in the form below.
             </p>
@@ -220,28 +227,28 @@ export default function ContactPage({ darkMode, setDarkMode }) {
               icon: 'fa-whatsapp', fab: true,
               color: 'from-[#25d366] to-[#128c7e]',
               bg: 'bg-green-50 dark:bg-green-900/20', border: 'border-green-200 dark:border-green-800',
-              title: 'WhatsApp Us',
-              desc: '+91 ' + BRAND.phone + ' · Fastest reply',
-              cta: 'Chat Now →',
+              title: 'WhatsApp us',
+              desc: BRAND.phoneIntl + ' · Fastest reply',
+              cta: 'Chat now →',
               href: waLink(WA_MSG_GENERAL),
             },
             {
               icon: 'fa-phone-alt', fab: false,
               color: 'from-brand-500 to-brand-700',
               bg: 'bg-brand-50 dark:bg-brand-900/20', border: 'border-brand-200 dark:border-brand-800',
-              title: 'Call Us',
+              title: 'Call us',
               // Hours live in the Business Hours table below; a second copy here drifted out of sync.
-              desc: '+91 ' + BRAND.phone + ' · Open 7 days, see hours below',
-              cta: 'Call Now →',
+              desc: BRAND.phoneIntl + ' · Open 7 days, see hours below',
+              cta: 'Call now →',
               href: BRAND.phoneTel,
             },
             {
               icon: 'fa-envelope', fab: false,
               color: 'from-purple-500 to-purple-700',
               bg: 'bg-purple-50 dark:bg-purple-900/20', border: 'border-purple-200 dark:border-purple-800',
-              title: 'Email Us',
+              title: 'Email us',
               desc: BRAND.email,
-              cta: 'Send Email →',
+              cta: 'Send an email →',
               href: BRAND.emailHref,
             },
           ].map((card, i) => (
@@ -258,7 +265,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
               </div>
               <div>
                 <p className="font-bold text-gray-900 dark:text-white text-base">{card.title}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{card.desc}</p>
+                <p className="text-xs text-gray-700 dark:text-gray-200 mt-0.5">{card.desc}</p>
               </div>
               <span className={`text-xs font-bold px-4 py-1.5 rounded-full bg-gradient-to-r ${card.color} text-white mt-auto`}>
                 {card.cta}
@@ -278,16 +285,16 @@ export default function ContactPage({ darkMode, setDarkMode }) {
             <i className="fas fa-globe text-white text-xl" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-bold text-white text-base leading-tight">International Flights Inquiry</p>
+            <p className="font-bold text-white text-base leading-tight">International flight enquiry</p>
             <p className="text-white/75 text-xs mt-0.5">Looking to fly abroad? Send us your cities and dates on WhatsApp and we'll reply with the options.</p>
           </div>
           <div className="hidden sm:flex items-center gap-2 bg-white/20 text-white text-sm font-bold px-5 py-2.5 rounded-xl flex-shrink-0 hover:bg-white/30 transition-all">
-            <i className="fab fa-whatsapp text-[#25d366] text-lg" />Inquire Now
+            <i className="fab fa-whatsapp text-[#25d366] text-lg" />Enquire now
           </div>
         </motion.a>
 
         {/* ── Form + Sidebar ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-12 items-start">
 
           {/* Contact form */}
           <motion.div {...fadeUp(0.1)} className="lg:col-span-3 bg-white dark:bg-gray-800 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700 p-6 sm:p-8">
@@ -301,60 +308,38 @@ export default function ContactPage({ darkMode, setDarkMode }) {
             ) : (
               <>
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
-                  <i className="fas fa-paper-plane text-brand-500" />Send Us a Message
+                  <i className="fas fa-paper-plane text-brand-500" />Send us a message
                 </h2>
-                <p className="text-xs text-gray-400 dark:text-gray-500 mb-6">All fields except the subject are required.</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mb-6">All fields except the subject are required.</p>
 
                 <form onSubmit={handleSubmit} noValidate className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">
-                        Full Name <span className="text-red-400">*</span>
-                      </label>
-                      <input name="name" value={form.name} onChange={handleChange} placeholder="Rahul Sharma" autoComplete="name" maxLength={100} className={inputCls('name')} />
-                      {errors.name && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><i className="fas fa-exclamation-circle text-[10px]" />{errors.name}</p>}
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">
-                        Email <span className="text-red-400">*</span>
-                      </label>
-                      <input name="email" type="email" value={form.email} onChange={handleChange} placeholder="rahul@email.com" autoComplete="email" maxLength={150} className={inputCls('email')} />
-                      {errors.email && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><i className="fas fa-exclamation-circle text-[10px]" />{errors.email}</p>}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">
-                        Phone <span className="text-red-400">*</span>
-                      </label>
-                      <input name="phone" type="tel" value={form.phone} onChange={handleChange} placeholder="10-digit mobile number" autoComplete="tel" maxLength={25} className={inputCls('phone')} />
-                      {errors.phone && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><i className="fas fa-exclamation-circle text-[10px]" />{errors.phone}</p>}
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">Subject</label>
-                      <select name="subject" value={form.subject} onChange={handleChange}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/60 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent transition-all"
-                      >
-                        <option value="">Select topic…</option>
-                        <option>Flight Booking</option>
-                        <option>International Flights</option>
-                        <option>Price Query</option>
-                        <option>Cancellation / Refund</option>
-                        <option>Group Booking</option>
-                        <option>Payment / Bank Transfer</option>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                    <FormField id="contact-name" label={<>Full name {required}</>} error={errors.name}>
+                      <input {...field('name')} placeholder="Rahul Sharma" autoComplete="name" maxLength={100} />
+                    </FormField>
+                    <FormField id="contact-email" label={<>Email {required}</>} error={errors.email}>
+                      <input {...field('email')} type="email" placeholder="rahul@email.com" autoComplete="email" maxLength={150} />
+                    </FormField>
+                    <FormField id="contact-phone" label={<>Phone {required}</>} error={errors.phone}>
+                      <input {...field('phone')} type="tel" placeholder="10-digit mobile number" autoComplete="tel" maxLength={25} />
+                    </FormField>
+                    <FormField id="contact-subject" label="Subject">
+                      <select {...field('subject')}>
+                        <option value="">Select a topic…</option>
+                        <option>Flight booking</option>
+                        <option>International flights</option>
+                        <option>Price question</option>
+                        <option>Cancellation or refund</option>
+                        <option>Group booking</option>
+                        <option>Payment or bank transfer</option>
                         <option>Other</option>
                       </select>
-                    </div>
+                    </FormField>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">
-                      Message <span className="text-red-400">*</span>
-                    </label>
-                    <textarea name="message" value={form.message} onChange={handleChange} rows={5} maxLength={2500} placeholder="Tell us your travel dates, route, number of passengers…" className={`${inputCls('message')} resize-none`} />
-                    {errors.message && <p className="text-xs text-red-500 mt-1 flex items-center gap-1"><i className="fas fa-exclamation-circle text-[10px]" />{errors.message}</p>}
-                  </div>
+                  <FormField id="contact-message" label={<>Message {required}</>} error={errors.message}>
+                    <textarea {...field('message')} rows={5} maxLength={2500} placeholder="Tell us your travel dates, route, number of passengers…" />
+                  </FormField>
 
                   {Object.keys(errors).length > 0 && (
                     <div className="flex items-center gap-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl px-3.5 py-2.5">
@@ -390,7 +375,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                 <span className="w-7 h-7 rounded-lg bg-brand-100 dark:bg-brand-900/40 flex items-center justify-center">
                   <i className="fas fa-clock text-brand-600 dark:text-brand-400 text-xs" />
                 </span>
-                Business Hours
+                Business hours
               </h3>
               <div className="space-y-2.5 text-sm">
                 {BUSINESS_HOURS.map(({ label, text }) => (
@@ -414,7 +399,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                 <span className="w-7 h-7 rounded-lg bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center">
                   <i className="fas fa-phone-alt text-purple-600 dark:text-purple-400 text-xs" />
                 </span>
-                Direct Contact
+                Direct contact
               </h3>
               <div className="space-y-3">
                 <a href={BRAND.phoneTel} className="flex items-center gap-3 text-sm group">
@@ -422,7 +407,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                     <i className="fas fa-phone-alt text-brand-600 dark:text-brand-400 text-xs" />
                   </span>
                   <div>
-                    <p className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">Call / WhatsApp</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 font-semibold">Call / WhatsApp</p>
                     <p className="font-semibold text-gray-900 dark:text-white">{BRAND.phoneIntl}</p>
                   </div>
                 </a>
@@ -431,7 +416,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                     <i className="fas fa-envelope text-purple-600 dark:text-purple-400 text-xs" />
                   </span>
                   <div>
-                    <p className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">Email</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 font-semibold">Email</p>
                     <p className="font-semibold text-gray-900 dark:text-white">{BRAND.email}</p>
                   </div>
                 </a>
@@ -440,7 +425,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                     <i className="fas fa-map-marker-alt text-amber-600 dark:text-amber-400 text-xs" />
                   </span>
                   <div>
-                    <p className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">Address</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 font-semibold">Address</p>
                     <p className="font-semibold text-gray-900 dark:text-white">{FULL_ADDRESS}</p>
                   </div>
                 </div>
@@ -452,7 +437,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
               <div className="flex items-center gap-3 mb-3">
                 <i className="fab fa-whatsapp text-4xl opacity-90" />
                 <div>
-                  <p className="font-bold text-lg leading-tight">Book via WhatsApp</p>
+                  <p className="font-bold text-lg leading-tight">Book on WhatsApp</p>
                   <p className="text-white/75 text-xs">Confirmed after we verify your payment</p>
                 </div>
               </div>
@@ -462,19 +447,19 @@ export default function ContactPage({ darkMode, setDarkMode }) {
                 target="_blank" rel="noopener noreferrer"
                 className="block text-center bg-white text-[#075e54] font-bold text-sm py-2.5 rounded-xl hover:bg-white/90 transition-all"
               >
-                <i className="fab fa-whatsapp mr-2" />Start Chat
+                <i className="fab fa-whatsapp mr-2" />Start a chat
               </a>
             </div>
           </motion.div>
         </div>
 
         {/* ── Bank Details ──────────────────────────────────────────────────── */}
-        <motion.div {...fadeUp(0.1)} id="bank-details" className="mb-14">
+        <motion.div {...fadeUp(0.1)} id="bank-details" className="mb-14 scroll-mt-24">
           <div className="text-center mb-8">
             <span className="inline-flex items-center gap-2 bg-brand-50 dark:bg-brand-900/20 text-brand-600 dark:text-brand-400 text-xs font-bold px-4 py-1.5 rounded-full border border-brand-100 dark:border-brand-800 mb-3">
-              <i className="fas fa-university" />Bank Transfer
+              <i className="fas fa-university" />Bank transfer
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-2">Our Bank Details</h2>
+            <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-2">Our bank details</h2>
             <p className="text-gray-500 dark:text-gray-400 text-sm max-w-xl mx-auto">
               Transfer payment directly to our account. Tap the copy icon to copy any detail instantly.
               New to us? <Link to="/about" className="font-semibold text-brand-600 dark:text-brand-400 underline">Read who we are</Link> and{' '}
@@ -502,7 +487,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
         {/* ── FAQ ── */}
         <motion.div {...fadeUp(0.1)}>
           <div className="text-center mb-8">
-            <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-2">Frequently Asked Questions</h2>
+            <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-2">Frequently asked questions</h2>
             <p className="text-gray-500 dark:text-gray-400 text-sm">Can't find your answer? Just WhatsApp us.</p>
           </div>
           <div className="max-w-3xl mx-auto space-y-3">
@@ -537,7 +522,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link to="/search"
                 className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-brand-600 text-white font-semibold text-sm hover:bg-brand-700 transition-all shadow">
-                <i className="fas fa-search" />Search Flights
+                <i className="fas fa-search" />Search flights
               </Link>
               <Link to="/check-my-quote"
                 className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl border border-brand-200 dark:border-brand-700 text-brand-600 dark:text-brand-400 font-semibold text-sm hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-all">
@@ -548,6 +533,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
         </motion.div>
 
       </div>
+      </main>
       <Footer />
     </div>
   )

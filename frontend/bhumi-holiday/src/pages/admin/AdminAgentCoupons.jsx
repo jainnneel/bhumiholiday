@@ -97,7 +97,7 @@ function GroupForm({ groups, agents, onSaved }) {
               {agents.map((agent) => (
                 <label key={agent.id} className="flex items-center gap-2.5 text-sm text-gray-800 dark:text-gray-100 cursor-pointer">
                   <input type="checkbox" checked={form.agentIds.includes(agent.id)} onChange={() => toggle(agent.id)} className="w-4 h-4 accent-brand-600" />
-                  {agent.agencyName}
+                  <span className="min-w-0 break-words">{agent.agencyName} <span className="text-gray-600 dark:text-gray-300">({agent.email})</span></span>
                 </label>
               ))}
               {!agents.length && <p className="text-sm text-gray-600 dark:text-gray-300">No approved agents yet.</p>}
@@ -179,7 +179,9 @@ export default function AdminAgentCoupons() {
   if (failed) return <p role="alert" className="text-sm text-red-700 dark:text-red-400">Could not load the agent coupons. Reload the page to try again.</p>
   if (!coupons) return <p className="text-sm text-gray-500 dark:text-gray-400">Loading</p>
 
-  const cap = { FLIGHT: settings.maxFlightPercent, HOTEL: settings.maxHotelPercent, PACKAGE: settings.maxPackagePercent }[form.service]
+  const caps = { FLIGHT: settings.maxFlightPercent, HOTEL: settings.maxHotelPercent, PACKAGE: settings.maxPackagePercent }
+  const cap = caps[form.service]
+  const isCapped = (c) => c.percentage && Number(c.value) > Number(caps[c.service])
   const today = localIsoDate()
   const stateOf = (c) => (!c.active ? 'Stopped' : c.endDate < today ? 'Expired' : c.startDate > today ? `Starts ${dayText(c.startDate)}` : 'Active')
   const input = (key, label, props = {}) => (
@@ -198,7 +200,7 @@ export default function AdminAgentCoupons() {
             <FormField id="ac-holder" label="For">
               <select id="ac-holder" value={form.holder} onChange={set('holder')} className="input-premium">
                 <option value="">Choose an agent or group</option>
-                {agents.length > 0 && <optgroup label="Agents">{agents.map((a) => <option key={a.id} value={`agent:${a.id}`}>{a.agencyName}</option>)}</optgroup>}
+                {agents.length > 0 && <optgroup label="Agents">{agents.map((a) => <option key={a.id} value={`agent:${a.id}`}>{a.agencyName} ({a.email})</option>)}</optgroup>}
                 {groups.length > 0 && <optgroup label="Groups">{groups.map((g) => <option key={g.id} value={`group:${g.id}`}>{g.name}</option>)}</optgroup>}
               </select>
             </FormField>
@@ -239,8 +241,13 @@ export default function AdminAgentCoupons() {
             {coupons.map((c) => (
               <li key={c.id} className={`${cardCls} p-4 flex items-start justify-between gap-4`}>
                 <div className="min-w-0">
-                  <p className="font-bold text-gray-900 dark:text-white break-words">{discountText(c)}, {SERVICE_NAMES[c.service].toLowerCase()}</p>
-                  <p className="text-sm text-gray-700 dark:text-gray-200">For {c.holder}. <span className="font-mono">{c.code}</span></p>
+                  <p className="font-bold text-gray-900 dark:text-white break-words">
+                    {discountText(isCapped(c) ? { ...c, value: caps[c.service] } : c)}, {SERVICE_NAMES[c.service].toLowerCase()}
+                  </p>
+                  {isCapped(c) && (
+                    <p className="text-sm text-amber-800 dark:text-amber-300">Entered as {Number(c.value)}%, limited to {Number(caps[c.service])}% in Settings.</p>
+                  )}
+                  <p className="text-sm text-gray-700 dark:text-gray-200 break-words">For {c.holder}. <span className="font-mono">{c.code}</span></p>
                   <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
                     {[
                       `${dayText(c.startDate)} to ${dayText(c.endDate)}`,

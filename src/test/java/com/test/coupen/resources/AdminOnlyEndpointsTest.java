@@ -77,6 +77,7 @@ class AdminOnlyEndpointsTest {
             GET    | /admin/leads          | {}
             GET    | /admin/leads/export   | {}
             PUT    | /admin/leads/1        | {"status":"LOST"}
+            GET    | /admin/leads/1/billing | {}
             DELETE | /admin/leads/1        | {}
             PUT    | /admin/settings       | {"replyMinutes":30,"holidays":[],"trainsEnabled":true}
             GET    | /coupen               | {}

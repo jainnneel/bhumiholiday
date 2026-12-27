@@ -24,6 +24,17 @@ public class CoupenUpdateRequestDto {
 
     private Integer convenanceFee;
 
+    /** Email of the one customer who can use this coupon. Null: leave as it is. Empty: every signed-in customer can use it. */
+    private String ownerEmail;
+
+    public String getOwnerEmail() {
+        return ownerEmail;
+    }
+
+    public void setOwnerEmail(String ownerEmail) {
+        this.ownerEmail = ownerEmail;
+    }
+
     public Integer getConvenanceFee() {
         return convenanceFee;
     }

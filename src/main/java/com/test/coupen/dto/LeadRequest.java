@@ -13,11 +13,13 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 /**
  * Sent by every form that asks us about a trip. Money is in rupees.
  *
  * @param requestId     made by the browser, the same on every retry of one enquiry
+ * @param replyPromise  the reply time the visitor saw, in words, and {@code replyBy} as a moment
  * @param tripReference hidden from people. Filled in means a program filled in the form.
  */
 public record LeadRequest(
@@ -39,5 +41,6 @@ public record LeadRequest(
         @AssertTrue(message = "is needed before we can contact you") boolean consent,
         @NotBlank @Size(max = 300) String consentText,
         @Size(max = 120) String replyPromise,
-        @Size(max = 0, message = "must be empty") String tripReference) {
+        @Size(max = 0, message = "must be empty") String tripReference,
+        Instant replyBy) {
 }

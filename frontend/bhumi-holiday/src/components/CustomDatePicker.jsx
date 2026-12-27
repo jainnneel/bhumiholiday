@@ -33,7 +33,15 @@ function formatDisplay(date) {
   return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+/**
+ * @param {string} [label]  what the date is for, read out by screen readers
+ * @param {string} [id]     id of the button, for its label and for moving the focus to it
+ */
 export default function CustomDatePicker({
+  id,
+  label = 'Travel date',
+  invalid = false,
+  describedBy,
   value,
   onChange,
   min,
@@ -44,11 +52,14 @@ export default function CustomDatePicker({
   const selected = value ? toLocalDate(value) : null
   const minDate  = min   ? toLocalDate(min)   : null
 
-  const [open, setOpen] = useState(false)
-  const [view, setView] = useState(() => {
-    const base = selected || minDate || new Date()
+  /** The month with the chosen date, or the first one with a day that can be chosen. */
+  const startMonth = () => {
+    const base = selected && !(minDate && selected < minDate) ? selected : minDate || new Date()
     return new Date(base.getFullYear(), base.getMonth(), 1)
-  })
+  }
+
+  const [open, setOpen] = useState(false)
+  const [view, setView] = useState(startMonth)
   const [pos, setPos] = useState({ top: 200, left: 0, width: 280 })
 
   const triggerRef = useRef(null)
@@ -154,7 +165,7 @@ export default function CustomDatePicker({
         <button type="button"
           aria-label="Previous month"
           onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))}
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
           <i className="fas fa-chevron-left text-xs" />
         </button>
         <span className="text-sm font-bold text-gray-900 dark:text-white select-none">
@@ -163,7 +174,7 @@ export default function CustomDatePicker({
         <button type="button"
           aria-label="Next month"
           onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))}
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
           <i className="fas fa-chevron-right text-xs" />
         </button>
       </div>
@@ -171,7 +182,7 @@ export default function CustomDatePicker({
       {/* Day headers */}
       <div className="grid grid-cols-7 mb-1">
         {DAY_LABELS.map((d) => (
-          <div key={d} className="text-center text-[10px] font-bold text-gray-400 py-1 select-none">{d}</div>
+          <div key={d} className="text-center text-xs font-bold text-gray-500 dark:text-gray-400 py-1 select-none">{d}</div>
         ))}
       </div>
 
@@ -218,20 +229,22 @@ export default function CustomDatePicker({
     <div className={`relative w-full ${className}`}>
       <button
         ref={triggerRef}
+        id={id}
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={selected ? `Travel date, ${formatDisplay(selected)}` : placeholder}
-        onClick={() => setOpen((o) => !o)}
-        className={`${triggerCls} flex items-center text-left ${selected ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}`}
+        aria-label={`${label}, ${selected ? formatDisplay(selected) : placeholder}`}
+        aria-describedby={describedBy}
+        onClick={() => { if (!open) setView(startMonth()); setOpen(!open) }}
+        className={`${triggerCls} flex items-center text-left ${invalid ? '!border-red-400' : ''} ${selected ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}
       >
-        <span className={`absolute ${compact ? 'left-3' : 'left-3.5'} top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none`}>
+        <span className={`absolute ${compact ? 'left-3' : 'left-3.5'} top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 pointer-events-none`}>
           <i className={`far fa-calendar-alt ${compact ? 'text-xs' : 'text-sm'}`} />
         </span>
         <span className="flex-1 truncate">
           {selected ? formatDisplay(selected) : placeholder}
         </span>
-        <span className="ml-2 text-gray-400 text-xs pointer-events-none">
+        <span className="ml-2 text-gray-500 dark:text-gray-400 text-xs pointer-events-none">
           <i className={`fas fa-chevron-${open ? 'up' : 'down'}`} />
         </span>
       </button>

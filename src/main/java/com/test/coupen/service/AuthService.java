@@ -31,14 +31,13 @@ public class AuthService {
     @Autowired
     private UserRepository userRepository;
 
-    @Autowired(required = false)
-    private EmailService emailService;
+    @Autowired
+    private BackgroundMailer mailer;
 
     // ── Send OTP ───────────────────────────────────────────────────────────────
 
     /**
-     * Generates a 6-digit OTP, persists it, and (if mail is configured) sends it
-     * to the user. Returns the OTP string so the controller can expose it in dev
+     * Generates a 6-digit OTP, persists it, and emails it to the user. Returns the OTP string so the controller can expose it in dev
      * environments.
      *
      * @throws TooManyRequestsException when this email was sent too many codes
@@ -52,10 +51,10 @@ public class AuthService {
 
         LocalDateTime now = LocalDateTime.now();
         if (otpRepository.countByEmailAndCreatedAtAfter(normalised, now.minusSeconds(SECONDS_BETWEEN_CODES)) > 0) {
-            throw new TooManyRequestsException("We just sent you a code. Please wait a moment before asking for another.");
+            throw new TooManyRequestsException("We just sent you a code. Please wait a moment before asking for another.", SECONDS_BETWEEN_CODES);
         }
         if (otpRepository.countByEmailAndCreatedAtAfter(normalised, now.minusHours(1)) >= MAX_CODES_PER_HOUR) {
-            throw new TooManyRequestsException("Too many codes were sent to this email. Please try again in an hour.");
+            throw new TooManyRequestsException("Too many codes were sent to this email. Please try again in an hour.", 3600);
         }
 
         // Invalidate any existing unused OTPs for this email
@@ -70,8 +69,7 @@ public class AuthService {
         otp.setExpiresAt(LocalDateTime.now().plusMinutes(10));
         otpRepository.save(otp);
 
-        // Attempt email delivery (gracefully skipped if mail is not configured)
-        trySendOtpEmail(normalised, otpCode);
+        emailCode(normalised, otpCode);
 
         // OTP logged only to server console for debugging — not exposed to client
         return otpCode;
@@ -160,14 +158,11 @@ public class AuthService {
 
     // ── Helpers ────────────────────────────────────────────────────────────────
 
-    private void trySendOtpEmail(String email, String otpCode) {
-        if (emailService == null) {
-            System.out.println("[AUTH] Email service not configured — OTP not emailed.");
-            return;
-        }
-        try {
-            String subject = "Your Bhumi Holidays OTP";
-            String html = "<html><body style='font-family:Arial,sans-serif;'>"
+    /** Sent in the background: the mail server takes seconds, and the visitor should see the next step at once. */
+    private void emailCode(String email, String otpCode) {
+        String text = "Your Bhumi Holidays code is " + otpCode + ".\n\n"
+                + "It expires in 10 minutes. Do not share it with anyone.\n\nBhumi Holidays\n";
+        String html = "<html><body style='font-family:Arial,sans-serif;'>"
                 + "<h2 style='color:#1a4feb;'>Bhumi Holidays — Verification Code</h2>"
                 + "<p>Your one-time password is:</p>"
                 + "<div style='font-size:36px;font-weight:bold;letter-spacing:8px;"
@@ -178,44 +173,6 @@ public class AuthService {
                 + "Do not share it with anyone.</p>"
                 + "<p>— Bhumi Holidays Team</p>"
                 + "</body></html>";
-
-            // Reuse EmailService's JavaMailSender via reflection-free helper
-            sendSimpleHtml(email, subject, html);
-        } catch (Exception ex) {
-            // Spring reports every SMTP login problem as just "Authentication failed"; Gmail's own
-            // reply is in the root cause, e.g. "535-5.7.8 Username and Password not accepted"
-            // (wrong or revoked app password) or "no password specified" (MAIL_PASSWORD not set).
-            Throwable root = ex;
-            while (root.getCause() != null && root.getCause() != root) {
-                root = root.getCause();
-            }
-            System.err.println("[AUTH] Failed to send OTP email: " + ex.getMessage()
-                    + (root != ex ? " | cause: " + root.getMessage() : ""));
-        }
-    }
-
-    private void sendSimpleHtml(String to, String subject, String html) throws Exception {
-        // Delegate to EmailService only if it has a mailSender. We call its
-        // internal sender directly to avoid creating a TicketRequestDto.
-        // Instead we create a minimal mail via JavaMailSender injected here.
-        if (emailService == null) return;
-
-        // Use reflection-free approach: build our own mail via the injected sender
-        jakarta.mail.internet.MimeMessage msg =
-            getMailSender().createMimeMessage();
-        org.springframework.mail.javamail.MimeMessageHelper helper =
-            new org.springframework.mail.javamail.MimeMessageHelper(msg, false, "UTF-8");
-        helper.setFrom("neeljain9933@gmail.com");
-        helper.setTo(to);
-        helper.setSubject(subject);
-        helper.setText(html, true);
-        getMailSender().send(msg);
-    }
-
-    @Autowired(required = false)
-    private org.springframework.mail.javamail.JavaMailSender mailSender;
-
-    private org.springframework.mail.javamail.JavaMailSender getMailSender() {
-        return mailSender;
+        mailer.send("sign-in code", new BackgroundMailer.Mail(new String[]{email}, "Your Bhumi Holidays OTP", text, html));
     }
 }

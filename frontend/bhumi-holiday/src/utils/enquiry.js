@@ -33,6 +33,17 @@ export function phoneDigits(typed) {
 
 export const PHONE_ERROR = 'Enter a 10-digit mobile number, or + and the country code'
 
+/** A name or place needs a letter, in any script: "Zoë" and "श्री" have one, "123" and "@@" do not. */
+export const hasLetter = (text) => /\p{L}/u.test(text ?? '')
+
+/** "Ahmedabad", " ahmedabad" and "Ahmedabad, India" are the same place. */
+export function samePlace(a, b) {
+  const plain = (text) => (text ?? '').split(',')[0].toLocaleLowerCase().replace(/[\s.-]/g, '')
+  return plain(a) !== '' && plain(a) === plain(b)
+}
+
+export const SAME_PLACE_ERROR = 'Choose a different destination'
+
 /** "185000" from "₹1,85,000" or "1,85,000". Null when empty, NaN when it is not an amount. */
 export function rupees(typed) {
   const text = String(typed ?? '').replace(/[₹,\s]/g, '').replace(/^rs\.?/i, '')

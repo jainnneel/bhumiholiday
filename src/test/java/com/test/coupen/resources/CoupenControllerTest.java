@@ -36,6 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class CoupenControllerTest {
 
     private static final String SIGNED_IN = "Bearer good-token";
+    private static final String EMAIL = "asha@example.com";
     private static final String SEARCH = "/find/{from}/{to}/{date}/1/0/0/{coupon}";
     private static final String FROM = "Ahmedabad, IN - Sardar Vallabh Bhai Patel (AMD)";
     private static final String TO = "Mumbai, IN - Chatrapati Shivaji Airport (BOM)";
@@ -59,7 +60,7 @@ class CoupenControllerTest {
     @BeforeEach
     void setUp() {
         when(loginSessionService.requireEmail(any())).thenThrow(new LoginRequiredException());
-        doReturn("asha@example.com").when(loginSessionService).requireEmail(SIGNED_IN);
+        doReturn(EMAIL).when(loginSessionService).requireEmail(SIGNED_IN);
     }
 
     @Test
@@ -85,10 +86,22 @@ class CoupenControllerTest {
     @Test
     @DisplayName("a signed-in customer can search with a coupon")
     void searchWithCoupon_signedIn_isOk() throws Exception {
+        when(coupenService.isUsableBy(EMAIL, "BHX3K9A")).thenReturn(true);
+
         mockMvc.perform(get(SEARCH, FROM, TO, DATE, "BHX3K9A").header("Authorization", SIGNED_IN))
                 .andExpect(status().isOk());
 
         verify(flightService).getData(anyString(), anyString(), eq(FROM), eq(TO), eq(DATE), eq(1), eq(0), eq(0), eq("BHX3K9A"));
+    }
+
+    @Test
+    @DisplayName("another customer's personal coupon is refused, and the supplier is not called")
+    void searchWithCoupon_ofSomeoneElse_is400() throws Exception {
+        mockMvc.perform(get(SEARCH, FROM, TO, DATE, "BHGAJ50").header("Authorization", SIGNED_IN))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json("{\"error\":\"Coupon code is not valid.\"}"));
+
+        verifyNoInteractions(flightService);
     }
 
     @Test
@@ -102,7 +115,7 @@ class CoupenControllerTest {
     @Test
     @DisplayName("a usable code answers valid: true and nothing else about the coupon")
     void validCode() throws Exception {
-        when(coupenService.isValidCoupenCode("BHX3K9A")).thenReturn(true);
+        when(coupenService.isUsableBy(EMAIL, "BHX3K9A")).thenReturn(true);
 
         mockMvc.perform(get("/coupen/validate").param("code", "BHX3K9A")
                         .header("Authorization", SIGNED_IN).header("Origin", "https://www.bhumiholidays.in"))
@@ -117,7 +130,7 @@ class CoupenControllerTest {
     @Test
     @DisplayName("an unknown code is a normal answer, not an error")
     void unknownCode() throws Exception {
-        when(coupenService.isValidCoupenCode("50% OFF/NOW")).thenReturn(false);
+        when(coupenService.isUsableBy(EMAIL, "50% OFF/NOW")).thenReturn(false);
 
         mockMvc.perform(get("/coupen/validate").param("code", "50% OFF/NOW").header("Authorization", SIGNED_IN))
                 .andExpect(status().isOk())

@@ -22,8 +22,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -99,6 +101,23 @@ public class AgentController {
             @RequestBody @Valid AgentBookingRequest request) {
         AgentEntity agent = accountService.requireApproved(authorization);
         return privately(enquiryService.create(agent, request));
+    }
+
+    @PostMapping("/enquiries/{id}/cancel")
+    public ResponseEntity<AgentEnquiryView> cancel(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @PathVariable("id") Long id) {
+        AgentEntity agent = accountService.requireApproved(authorization);
+        return privately(enquiryService.cancelByAgent(agent.getId(), id));
+    }
+
+    @GetMapping("/enquiries/{id}/ticket")
+    public ResponseEntity<byte[]> ticket(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @PathVariable("id") Long id) {
+        AgentEntity agent = accountService.requireApproved(authorization);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.APPLICATION_PDF)
+                .body(enquiryService.ticketForAgent(agent.getId(), id));
     }
 
     private static <T> ResponseEntity<T> privately(T body) {

@@ -5,6 +5,7 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import CouponCard from '../components/CouponCard'
 import MyTrips from '../components/MyTrips'
+import { BRAND, waLink } from '../utils/constants'
 import usePageMeta from '../utils/usePageMeta'
 
 const fadeUp = (delay = 0) => ({
@@ -15,12 +16,12 @@ const fadeUp = (delay = 0) => ({
 
 export default function Dashboard({ darkMode, setDarkMode }) {
   usePageMeta({
-    title: 'My Trips',
+    title: 'My trips',
     path: '/dashboard',
     description: 'Your Bhumi Holidays trips and tickets.',
     noindex: true,
   })
-  const { user, coupon, couponApplied } = useAuth()
+  const { user, coupon, couponApplied, activeCode } = useAuth()
   const navigate = useNavigate()
 
   const firstName = user?.firstName || user?.email?.split('@')[0] || 'Traveller'
@@ -30,14 +31,15 @@ export default function Dashboard({ darkMode, setDarkMode }) {
       <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
 
       {/* Hero */}
-      <div className="bg-hero pt-24 pb-16 px-4">
-        <div className="max-w-7xl mx-auto">
+      <main className="flex-1 flex flex-col">
+      <div className="bg-hero pt-24 pb-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div {...fadeUp(0)}>
-            <p className="text-white/60 text-sm font-medium uppercase tracking-widest mb-1">My account</p>
+            <p className="text-white/80 text-sm font-medium uppercase tracking-widest mb-1">My account</p>
             <h1 className="text-3xl md:text-4xl font-black text-white mb-2">
               Hi, {firstName} 👋
             </h1>
-            <p className="text-white/70 text-lg">
+            <p className="text-white/85 text-lg">
               {coupon ? 'Your trips, tickets and coupon.' : 'Your trips and tickets.'}
             </p>
           </motion.div>
@@ -57,10 +59,10 @@ export default function Dashboard({ darkMode, setDarkMode }) {
             {coupon && (
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-lg font-bold text-gray-900 dark:text-white">Your Coupon</h2>
+                  <h2 className="text-lg font-bold text-gray-900 dark:text-white">Your coupon</h2>
                   {couponApplied && (
-                    <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1 rounded-full">
-                      <i className="fas fa-check-circle" />Applied by default
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1 rounded-full">
+                      <i className="fas fa-check-circle" />Applied
                     </span>
                   )}
                 </div>
@@ -72,13 +74,13 @@ export default function Dashboard({ darkMode, setDarkMode }) {
             <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-6">
               <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Ready to fly?</h2>
               <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-                {coupon ? 'Search domestic flights with your coupon applied.' : 'Search live fares for flights within India.'}
+                {activeCode ? 'Search domestic flights with your coupon applied.' : 'Search live fares for flights within India.'}
               </p>
               <button
                 onClick={() => navigate('/search')}
                 className="btn-primary w-full py-3.5 text-base"
               >
-                <i className="fas fa-search mr-2" />Search Flights
+                <i className="fas fa-search mr-2" />Search flights
               </button>
             </div>
 
@@ -92,11 +94,11 @@ export default function Dashboard({ darkMode, setDarkMode }) {
                 <div className="w-14 h-14 rounded-2xl bg-brand-600 flex items-center justify-center text-white text-2xl font-bold shadow-glow flex-shrink-0">
                   {firstName[0].toUpperCase()}
                 </div>
-                <div>
-                  <h3 className="font-bold text-gray-900 dark:text-white">
+                <div className="min-w-0">
+                  <h2 className="font-bold text-gray-900 dark:text-white break-words">
                     {user?.firstName} {user?.lastName}
-                  </h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 truncate max-w-[140px]">{user?.email}</p>
+                  </h2>
+                  <p className="text-sm text-gray-600 dark:text-gray-300 break-words">{user?.email}</p>
                 </div>
               </div>
               <div className="space-y-2 text-sm">
@@ -116,19 +118,19 @@ export default function Dashboard({ darkMode, setDarkMode }) {
             </div>
 
             {/* Info card */}
-            <div className="bg-gradient-to-br from-brand-600 to-sky-500 rounded-2xl p-5 text-white">
+            <div className="bg-gradient-to-br from-brand-700 to-sky-700 rounded-2xl p-5 text-white">
               <i className="fas fa-info-circle text-white/70 mb-3 block" />
-              <h4 className="font-bold mb-2">Note</h4>
-              <p className="text-white/80 text-xs leading-relaxed">
-                Separate PNRs per person will be issued at the quoted fare. Contact us for a single PNR or international fare inquiries.
+              <h2 className="font-bold mb-2">Note</h2>
+              <p className="text-white/90 text-xs leading-relaxed">
+                Separate PNRs per person will be issued at the quoted fare. Contact us for a single PNR or an international fare.
               </p>
               <div className="mt-4 pt-4 border-t border-white/20 space-y-2">
-                <a href="tel:+918980345600" className="flex items-center gap-2 text-white/80 text-xs hover:text-white">
-                  <i className="fas fa-phone w-3" />+91 89803 45600
+                <a href={BRAND.phoneTel} className="flex items-center gap-2 text-white/90 text-xs hover:text-white">
+                  <i className="fas fa-phone w-3" />{BRAND.phoneIntl}
                 </a>
-                <a href="https://wa.me/918980345600" target="_blank" rel="noreferrer"
-                  className="flex items-center gap-2 text-white/80 text-xs hover:text-white">
-                  <i className="fab fa-whatsapp w-3" />WhatsApp Us
+                <a href={waLink()} target="_blank" rel="noreferrer"
+                  className="flex items-center gap-2 text-white/90 text-xs hover:text-white">
+                  <i className="fab fa-whatsapp w-3" />WhatsApp us
                 </a>
               </div>
             </div>
@@ -136,6 +138,7 @@ export default function Dashboard({ darkMode, setDarkMode }) {
         </div>
       </div>
 
+      </main>
       <Footer />
     </div>
   )

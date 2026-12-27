@@ -1,5 +1,5 @@
 import toast from 'react-hot-toast'
-import { airportCity, searchPath } from './flightUtils'
+import { airportCity, searchPath, stopsText } from './flightUtils'
 
 /**
  * Link that opens the same search. The coupon is left out on purpose: it is personal,
@@ -10,11 +10,10 @@ function searchLink(search) {
 }
 
 function flightText(flight) {
-  const stops = flight.stops === 0 ? 'Non-stop' : `${flight.stops} stop${flight.stops > 1 ? 's' : ''}`
   return [
     flight.airlineInfo,
     `${airportCity(flight.from)} to ${airportCity(flight.to)} (${flight.fromc} → ${flight.toc})`,
-    `${flight.formattedDate}, ${flight.fromTime} – ${flight.toTime}, ${stops}`,
+    `${flight.formattedDate}, ${flight.fromTime} – ${flight.toTime} (${flight.duration}), ${stopsText(flight.stops)}`,
     // The fare before the coupon: it is the one the link shows.
     `₹${Number(flight.perPerson).toLocaleString('en-IN')} per person when shared. Fares can change.`,
   ].join('\n')

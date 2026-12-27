@@ -1,5 +1,6 @@
 package com.test.coupen.resources;
 
+import com.test.coupen.dto.LeadBilling;
 import com.test.coupen.dto.LeadPage;
 import com.test.coupen.dto.LeadUpdateRequest;
 import com.test.coupen.dto.LeadView;
@@ -64,6 +65,14 @@ public class AdminLeadController {
             @RequestBody @Valid LeadUpdateRequest change) {
         adminAccessService.requireAdmin(authorization);
         return leadService.update(id, change);
+    }
+
+    @GetMapping("/leads/{id}/billing")
+    public ResponseEntity<LeadBilling> billing(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @PathVariable("id") Long id) {
+        adminAccessService.requireAdmin(authorization);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(leadService.billing(id));
     }
 
     @DeleteMapping("/leads/{id}")

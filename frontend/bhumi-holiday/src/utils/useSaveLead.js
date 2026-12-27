@@ -11,7 +11,7 @@ const IDLE = { status: 'idle' }
  *
  *   state.status  'idle' | 'saving' | 'saved' | 'failed'
  *   state.number  enquiry number, once saved
- *   state.by      the reply time we promised ("by 9:30 AM tomorrow"), or null
+ *   state.by      the reply time we promised ("by 9:30 am tomorrow"), or null
  *   state.reason  what the visitor can correct, when the server said so
  */
 export default function useSaveLead() {
@@ -20,16 +20,18 @@ export default function useSaveLead() {
   const requestId = useRef(null)
   const saving = useRef(false)
 
-  /** @param {object} lead fields of LeadRequest, without requestId and replyPromise */
+  /** @param {object} lead fields of LeadRequest, without requestId, replyPromise and replyBy */
   const save = useCallback(async (lead) => {
     if (saving.current) return
     saving.current = true
     // Kept until the enquiry is saved: a second try after a lost answer must not save it twice.
     requestId.current ??= newRequestId()
     setState({ status: 'saving' })
-    const by = settings.loaded ? replyTime(Date.now(), settings).by : null
+    const { by, at } = settings.loaded ? replyTime(Date.now(), settings) : { by: null, at: null }
     try {
-      const { data } = await leadAPI.create({ ...lead, requestId: requestId.current, replyPromise: by })
+      const { data } = await leadAPI.create({
+        ...lead, requestId: requestId.current, replyPromise: by, replyBy: at && new Date(at).toISOString(),
+      })
       if (!data?.enquiryNumber) throw new Error('No enquiry number in the answer')
       requestId.current = null
       setState({ status: 'saved', number: data.enquiryNumber, by })

@@ -4,12 +4,12 @@
     <meta charset="UTF-8"/>
     <title>E-Ticket</title>
     <style>
+        @page { size: A4; margin: 9mm 10mm; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: Helvetica, Arial, sans-serif;
             color: #334155;
             font-size: 13px;
-            padding: 24px 28px;
             background: #ffffff;
         }
 
@@ -17,10 +17,10 @@
         .title { font-size: 30px; font-weight: bold; color: #1e293b; margin-bottom: 4px; }
         .company-name { color: #1D4ED8; font-size: 15px; font-weight: bold; margin-bottom: 4px; }
         .company-info { color: #64748b; font-size: 11px; line-height: 1.8; }
-        .divider { border: none; border-top: 2px dashed #94a3b8; margin: 16px 0; }
+        .divider { border: none; border-top: 2px dashed #94a3b8; margin: 12px 0; }
 
         /* ── Booking Summary Table ── */
-        .booking-table { width: 100%; border-collapse: collapse; margin-bottom: 22px; }
+        .booking-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
         .booking-table th {
             background: #f1f5f9;
             border: 1px solid #e2e8f0;
@@ -67,7 +67,7 @@
         }
 
         /* ── Flight Info ── */
-        .flight-info-table { width: 100%; border-collapse: collapse; margin-bottom: 22px; }
+        .flight-info-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
         .flight-info-table td { vertical-align: top; padding: 4px 4px; }
         .airline-name  { color: #1D4ED8; font-weight: bold; font-size: 13px; }
         .flight-num    { color: #64748b; font-size: 11px; margin-top: 2px; }
@@ -76,7 +76,7 @@
         .date-small    { font-size: 11px; color: #64748b; margin-top: 2px; }
         .city-name     { color: #1D4ED8; font-weight: bold; font-size: 13px; margin-top: 3px; }
         .dur-label     { font-size: 11px; color: #64748b; }
-        .dur-arrow     { font-size: 20px; color: #64748b; }
+        .dur-line      { border-top: 1px solid #94a3b8; margin: 5px 14px 0; }
 
         /* ── Section Labels ── */
         .section-label {
@@ -90,7 +90,7 @@
         }
 
         /* ── Data Tables ── */
-        .data-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .data-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
         .data-table th {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -119,11 +119,12 @@
             margin-bottom: 10px;
             border-left: 3px solid #2563EB;
         }
-        .info-item { font-size: 11px; color: #475569; margin: 6px 0 6px 14px; line-height: 1.5; }
+        .info-item { font-size: 11px; color: #475569; margin: 4px 0 4px 14px; line-height: 1.4; }
 
         /* ── Footer colour bar ── */
-        .footer-bar { width: 100%; border-collapse: collapse; margin-top: 30px; }
-        .footer-bar td { height: 7px; padding: 0; }
+        .closing { page-break-inside: avoid; } /* the bar never stands alone on a page */
+        .footer-bar { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        .footer-bar td { height: 7px; padding: 0; font-size: 1px; line-height: 7px; }
         .bar-orange { background: #f97316; width: 25%; }
         .bar-green  { background: #22c55e; width: 25%; }
         .bar-blue   { background: #3b82f6; width: 25%; }
@@ -143,9 +144,11 @@
                 <div class="title">E-Ticket</div>
                 <div class="company-name">BHUMI HOLIDAYS</div>
                 <div class="company-info">
-                    Email: BHUMIHOLIDAY@GMAIL.COM<br/>
-                    Phone: 8980345600<br/>
-                    Address: NR VIPUL DUDHIYA NAVRANGPURA AHMEDABAD, Ahmadabad, Gujarat
+                    <!-- The same as BRAND in the website's constants.js -->
+                    Email: info@bhumiholidays.in<br/>
+                    Phone: +91 89803 45600<br/>
+                    Address: 11, 2nd Floor, Dolly Complex, Near Vipul Dudhiya Sweets, Stadium Circle,<br/>
+                    Commerce Six Road, Hindu Colony, Navrangpura, Ahmedabad 380009, Gujarat, India
                 </div>
             </td>
         </tr>
@@ -192,31 +195,22 @@
             <!-- Departure -->
             <td style="width:30%; vertical-align:top;">
                 <div class="time-big"  th:text="${ticket.time}">00:00</div>
-                <div class="date-small" th:text="${ticket.date}">—</div>
-                <div class="city-name">
-                    <span th:if="${ticket.fromCity != null and !#strings.isEmpty(ticket.fromCity)}"
-                          th:text="${ticket.fromCity + (ticket.fromIata != null and !#strings.isEmpty(ticket.fromIata) ? ' (' + ticket.fromIata + ')' : '')}"></span>
-                    <span th:unless="${ticket.fromCity != null and !#strings.isEmpty(ticket.fromCity)}"
-                          th:text="${ticket.route}"></span>
-                </div>
+                <div class="date-small" th:text="${departureDate}">—</div>
+                <div class="city-name" th:text="${!#strings.isEmpty(from) ? from : ticket.route}"></div>
             </td>
 
             <!-- Duration & arrow -->
             <td style="width:18%; text-align:center; vertical-align:middle; padding-top:6px;">
-                <div class="dur-label" th:text="${ticket.duration}">—</div>
-                <div class="dur-arrow">&#8594;</div>
+                <div class="dur-label" th:text="${duration}">—</div>
+                <div class="dur-line"></div>
             </td>
 
             <!-- Arrival -->
             <td style="width:32%; vertical-align:top; text-align:right;">
-                <div class="date-small" th:text="${ticket.date}">—</div>
                 <div class="time-big"
-                     th:text="${ticket.arrivalTime != null and !#strings.isEmpty(ticket.arrivalTime) ? ticket.arrivalTime : '—'}">—</div>
-                <div class="city-name"
-                     th:if="${ticket.toCity != null and !#strings.isEmpty(ticket.toCity)}"
-                     th:text="${ticket.toCity + (ticket.toIata != null and !#strings.isEmpty(ticket.toIata) ? ' (' + ticket.toIata + ')' : '')}"></div>
-                <div class="city-name"
-                     th:unless="${ticket.toCity != null and !#strings.isEmpty(ticket.toCity)}">&nbsp;</div>
+                     th:text="${!#strings.isEmpty(ticket.arrivalTime) ? ticket.arrivalTime : '—'}">—</div>
+                <div class="date-small" th:text="${arrivalDate}">—</div>
+                <div class="city-name" th:text="${!#strings.isEmpty(to) ? to : ''}"></div>
             </td>
         </tr>
     </table>
@@ -232,13 +226,14 @@
         <tr th:each="row, iter : ${passengerRows}" th:class="${iter.odd} ? 'alt' : ''">
             <td th:text="${row}">—</td>
             <td th:text="${pnr + (iter.index + 1)}">—</td>
-            <td>15 kg / 7 Kg</td>
+            <td>15 kg / 7 kg</td>
         </tr>
     </table>
 
     <!-- Payment Summary (optional) -->
     <div th:if="${ticket.showPricingInformation}">
         <div class="section-label">Payment Summary</div>
+        <!-- "Rs.": the PDF's built-in fonts have no rupee sign and leave it out -->
         <table class="data-table">
             <tr>
                 <th style="width:60%;">Description</th>
@@ -250,20 +245,21 @@
             </tr>
             <tr class="alt">
                 <td>Price per Passenger</td>
-                <td>&#8377;&nbsp;<span th:text="${#numbers.formatDecimal(pricePP, 0, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                <td>Rs.&nbsp;<span th:text="${#numbers.formatDecimal(pricePP, 0, 'COMMA', 2, 'POINT')}">0.00</span></td>
             </tr>
             <tr class="total-row">
                 <td>Total Amount</td>
-                <td>&#8377;&nbsp;<span th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 2, 'POINT')}">0.00</span></td>
+                <td>Rs.&nbsp;<span th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 2, 'POINT')}">0.00</span></td>
             </tr>
         </table>
     </div>
 
     <!-- Important Information -->
+    <div class="closing">
     <div class="info-title">Important Information</div>
     <div class="info-item">&#8226;&nbsp;This ticket is non-refundable and non-changeable.</div>
     <div class="info-item">&#8226;&nbsp;Please use your Airline PNR for all correspondence regarding this booking with the airline.</div>
-    <div class="info-item">&#8226;&nbsp;Ensure you carry a valid photo identification proof such as a Driver's License, Aadhar Card, or any other government-issued photo ID.</div>
+    <div class="info-item">&#8226;&nbsp;Ensure you carry a valid photo identification proof such as a Driver's License, Aadhaar card, or any other government-issued photo ID.</div>
     <div class="info-item">&#8226;&nbsp;Kindly double-check the terminal information, as it may have been updated prior to departure.</div>
     <div class="info-item">&#8226;&nbsp;We advise you to arrive at the airport at least 3 hours before your scheduled departure time. Check-in counters generally close 60 minutes before departure.</div>
     <div class="info-item">&#8226;&nbsp;A printed copy of this E-Ticket or an electronic display on a phone/tablet must be presented at the time of check-in and to gain access to the airport terminal.</div>
@@ -279,6 +275,7 @@
             <td class="bar-dark">&nbsp;</td>
         </tr>
     </table>
+    </div>
 
 </body>
 </html>

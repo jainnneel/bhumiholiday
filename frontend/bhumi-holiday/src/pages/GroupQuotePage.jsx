@@ -10,7 +10,7 @@ import usePageMeta from '../utils/usePageMeta'
 import useHydrated from '../utils/useHydrated'
 import { PAGES } from '../utils/pageMeta'
 import { formatIsoDate, localIsoDate } from '../utils/flightUtils'
-import { PHONE_ERROR, SEND_NOTICE, phoneDigits } from '../utils/enquiry'
+import { PHONE_ERROR, SAME_PLACE_ERROR, SEND_NOTICE, hasLetter, phoneDigits, samePlace } from '../utils/enquiry'
 import useSaveLead from '../utils/useSaveLead'
 import { buildGroupMessage } from '../utils/whatsappMessage'
 
@@ -39,19 +39,21 @@ const EMPTY = {
   travellers: '', name: '', mobile: '', notes: '',
 }
 
+/** In the order of the fields on the page, because the focus goes to the first one that is wrong. */
 function validate(form, isReturn) {
   const errors = {}
-  if (!form.from.trim()) errors.from = 'Enter the city you leave from'
-  if (!form.to.trim())   errors.to   = 'Enter the city you fly to'
+  if (!/^\d{1,3}$/.test(form.travellers.trim()) || Number(form.travellers) < 2) {
+    errors.travellers = 'Enter the number of travellers, from 2 to 999'
+  }
+  if (!hasLetter(form.from)) errors.from = 'Enter the city you leave from'
+  if (!hasLetter(form.to))   errors.to   = 'Enter the city you fly to'
+  else if (samePlace(form.from, form.to)) errors.to = SAME_PLACE_ERROR
   if (!form.departDate)  errors.departDate = 'Choose a departure date'
   if (isReturn && !form.returnDate) errors.returnDate = 'Choose a return date, or pick One way'
   else if (isReturn && form.departDate && form.returnDate < form.departDate) {
     errors.returnDate = 'The return date is before the departure date'
   }
-  if (!/^\d{1,3}$/.test(form.travellers.trim()) || Number(form.travellers) < 2) {
-    errors.travellers = 'Enter the number of travellers, from 2 to 999'
-  }
-  if (!form.name.trim()) errors.name = 'Enter your name'
+  if (!hasLetter(form.name)) errors.name = 'Enter your name'
   if (!phoneDigits(form.mobile)) errors.mobile = PHONE_ERROR
   return errors
 }
@@ -77,7 +79,9 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
     setErrors(found)
     const firstWrong = Object.keys(found)[0]
     if (firstWrong) {
-      document.getElementById(`group-${firstWrong}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      const field = document.getElementById(`group-${firstWrong}`)
+      field?.focus({ preventScroll: true })
+      field?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
     send()
@@ -123,6 +127,16 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
       {...props}
     />
   )
+
+  const date = (key, label) => ({
+    id: `group-${key}`,
+    label,
+    value: form[key],
+    onChange: (day) => set(key, day),
+    placeholder: 'Choose a date',
+    invalid: !!errors[key],
+    describedBy: errors[key] ? `group-${key}-error` : undefined,
+  })
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
@@ -175,15 +189,11 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <Field id="group-departDate" label="Departure date" error={errors.departDate}>
-                <div id="group-departDate">
-                  <CustomDatePicker value={form.departDate} onChange={(d) => set('departDate', d)} min={today} placeholder="Choose a date" />
-                </div>
+                <CustomDatePicker {...date('departDate', 'Departure date')} min={today} />
               </Field>
               {isReturn && (
                 <Field id="group-returnDate" label="Return date" error={errors.returnDate}>
-                  <div id="group-returnDate">
-                    <CustomDatePicker value={form.returnDate} onChange={(d) => set('returnDate', d)} min={form.departDate || today} placeholder="Choose a date" />
-                  </div>
+                  <CustomDatePicker {...date('returnDate', 'Return date')} min={form.departDate || today} />
                 </Field>
               )}
             </div>

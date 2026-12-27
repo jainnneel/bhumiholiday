@@ -1,0 +1,35 @@
+// Page and feature inventory. [role, module, page, url, features, status, desktop, mobile, engines, bug ids, remarks]
+const S = 'https://www.bhumiholidays.in', F = 'Fully tested', H = 'Partially tested', ALL = 'Chromium, Firefox, WebKit', C = 'Chromium'; const y = 'Tested';
+const route = c => ['Guest', 'Route pages', `Ahmedabad to ${c}`, `${S}/flights/ahmedabad-to-${c.toLowerCase()}`, 'Search box, timetable, tips, links', F, y, y, ALL, 'BUG-010, BUG-036, BUG-041', 'Route filled in correctly. Text agrees with the timetable.'];
+const rows = [
+['Guest', 'Home', 'Home', S + '/', 'Enquiry form, flight search, routes, services, steps', F, y, y, ALL, 'BUG-010, BUG-023, BUG-024, BUG-031, BUG-034', ''],
+['Guest', 'Quote form', 'Check my quote', S + '/check-my-quote', '2-step enquiry form', F, y, y, ALL, 'BUG-009, BUG-020', 'Real enquiries sent in Chromium, and in Firefox from Home'],
+['Guest', 'Flight search', 'Search and results', S + '/search', 'Search, filters, share, inquiry dialog', F, y, y, ALL, 'BUG-002, BUG-003, BUG-008, BUG-013 to BUG-015, BUG-021, BUG-022, BUG-033, BUG-041', ''],
+['Guest', 'Signup', 'Create account', S + '/signup', '4 steps: email, verify, profile, billing', H, y, y, ALL, 'BUG-010, BUG-011', 'Only step 1. Needs a new mailbox and code.'],
+['Guest', 'Login', 'Sign in', S + '/login', 'Email, OTP, resend, change email', F, y, y, ALL, 'BUG-011, BUG-030, BUG-048', ''],
+['Guest', 'Contact', 'Contact', S + '/contact', 'Form, bank details, copy, FAQ', F, y, y, ALL, 'BUG-010, BUG-011, BUG-035, BUG-038, BUG-040, BUG-042', ''],
+...['Mumbai', 'Delhi', 'Bengaluru', 'Goa', 'Hyderabad', 'Pune', 'Kolkata', 'Chennai'].map(route),
+['Guest', 'Content', 'About', S + '/about', 'Business details, links', F, y, y, ALL, 'BUG-010', ''],
+['Guest', 'Content', 'How payment works', S + '/how-payment-works', 'Steps, safety checks', F, y, y, ALL, 'BUG-010', ''],
+['Guest', 'Group form', 'Group bookings', S + '/group-booking', 'Group enquiry form, calendars', F, y, y, ALL, 'BUG-009, BUG-019, BUG-032', ''],
+['Guest', 'Legal', 'Privacy policy', S + '/privacy', 'Text, links', F, y, y, ALL, 'BUG-010', ''],
+['Guest', 'Legal', 'Terms of use', S + '/terms', 'Text, links', F, y, y, ALL, 'BUG-010', ''],
+['Guest', 'Error page', '404', S + '/this-page-does-not-exist', 'Links back', F, y, y, ALL, 'BUG-010', ''],
+['Guest', 'Agent application', 'Apply (guest)', S + '/agent/apply', 'Email step', H, y, 'Not tested', C, '', 'Email step viewed only. Needs a new mailbox and code.'],
+['Traveller', 'Dashboard', 'My Trips', S + '/dashboard', 'Trips, tickets, coupon, profile card', H, y, y, C, 'BUG-012, BUG-016, BUG-037, BUG-043, BUG-044', 'Upcoming trip, reminder and sign-out not tested'],
+['Traveller', 'Flight search', 'Search (signed in)', S + '/search', 'Coupon price, change coupon, inquiry', F, y, 'As guest', C, 'BUG-001, BUG-003, BUG-004, BUG-020', ''],
+['Traveller', 'Coupons', 'Coupon page', S + '/coupon-success', 'Copy, links', F, y, y, C, 'BUG-044', 'Reached by address, no link found'],
+['Agent', 'Agent area', 'Rejected or waiting screen', S + '/agent', 'Message, links', F, y, 'Not tested', C, '', 'Rejected state only'],
+['Agent', 'Agent area', 'Agent home and search', S + '/agent', 'Search, booking request, hotel request', F, y, y, C, 'BUG-005, BUG-010, BUG-017, BUG-049', ''],
+['Agent', 'Agent area', 'My enquiries', S + '/agent/enquiries', 'Status, prices, WhatsApp', F, y, y, C, 'BUG-006, BUG-018, BUG-049', ''],
+['Agent', 'Agent area', 'My coupons', S + '/agent/coupons', 'Coupon state', F, y, y, C, 'BUG-049', ''],
+['Agent', 'Agent area', 'Profile', S + '/agent/profile', 'Read-only details', F, y, y, C, 'BUG-049', ''],
+['Admin', 'Leads', 'Leads', S + '/admin/leads', 'Search, filters, status, notes, CSV, delete', F, y, y, C, 'BUG-025, BUG-026, BUG-029, BUG-046, BUG-047', 'Delete not run (not approved)'],
+['Admin', 'Agents', 'Agents', S + '/admin/agents', 'List, totals', F, y, y, C, 'BUG-007', ''],
+['Admin', 'Agents', 'Agent details', S + '/admin/agents/:id', 'Approve, block, add a coupon', H, y, 'Not tested', C, '', 'Block not run (not approved)'],
+['Admin', 'Agent bookings', 'Agent bookings', S + '/admin/agent-bookings', 'Confirm, issue, cancel, filters', F, y, y, C, 'BUG-007', 'Expiry after 24 hours not observed'],
+['Admin', 'Agent coupons', 'Agent coupons', S + '/admin/agent-coupons', 'Create, stop, groups', H, y, y, C, 'BUG-007, BUG-027', 'Groups not run (not approved)'],
+['Admin', 'Traveller coupons', 'Traveller coupons', S + '/admin/coupons', 'Create, edit, delete', H, y, y, C, 'BUG-001, BUG-049', 'Validation only (writing not approved)'],
+['Admin', 'Settings', 'Settings', S + '/admin/settings', 'Reply time, holidays, trains, agent limits', H, y, y, C, '', 'Train messages switched on and off. Other values validated only.'],
+];
+export const pages = rows.map((r, i) => ({ id: 'P-' + String(i + 1).padStart(2, '0'), role: r[0], module: r[1], page: r[2], url: r[3], features: r[4], status: r[5], desktop: r[6], mobile: r[7], engines: r[8], bugs: r[9], remarks: r[10] }));

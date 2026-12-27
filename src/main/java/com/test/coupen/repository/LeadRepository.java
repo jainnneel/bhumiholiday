@@ -9,6 +9,8 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -17,6 +19,16 @@ public interface LeadRepository extends JpaRepository<LeadEntity, Long>, JpaSpec
     Optional<LeadEntity> findByRequestId(String requestId);
 
     long countByPhoneAndCreatedAtAfter(String phone, Instant since);
+
+    interface PhoneUse {
+        Long getId();
+
+        String getPhone();
+    }
+
+    /** Every lead these phone numbers sent. */
+    @Query("SELECT l.id AS id, l.phone AS phone FROM LeadEntity l WHERE l.phone IN :phones")
+    List<PhoneUse> findByPhones(Collection<String> phones);
 
     /** Leads that became a booking stay. */
     @Modifying

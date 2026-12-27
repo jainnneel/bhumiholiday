@@ -1,0 +1,24 @@
+[
+ {
+  "u": "/agent",
+  "v": [
+   "color-contrast:7 label[for=\"from-f-d\"]"
+  ],
+  "bad": []
+ },
+ {
+  "u": "/agent/enquiries",
+  "v": [],
+  "bad": []
+ },
+ {
+  "u": "/agent/coupons",
+  "v": [],
+  "bad": []
+ },
+ {
+  "u": "/agent/profile",
+  "v": [],
+  "bad": []
+ }
+]

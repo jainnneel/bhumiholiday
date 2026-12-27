@@ -1,5 +1,6 @@
 package com.test.coupen.entity;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 
@@ -29,6 +30,19 @@ public class CoupenEntity {
     private Integer minAmount;
 
     private Integer convenanceFee;
+
+    /** The one customer who can use it, filled in for the admin only. Saved on the customer's row, not here. */
+    @Transient
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String ownerEmail;
+
+    public String getOwnerEmail() {
+        return ownerEmail;
+    }
+
+    public void setOwnerEmail(String ownerEmail) {
+        this.ownerEmail = ownerEmail;
+    }
 
     public Integer getConvenanceFee() {
         return convenanceFee;
