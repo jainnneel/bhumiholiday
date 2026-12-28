@@ -10,7 +10,7 @@ Install: `npm install` (Playwright 1.49.1). Browsers: `npx playwright install`.
 | Firefox or WebKit sweep | `node engines-sweep.mjs webkit` |
 | Rebuild the spreadsheets and detailed report | `node build-reports.mjs` |
 
-Tests named after an open bug fail until that bug is fixed. Tests named "guard" must always pass.
+All tests must pass before a release. To test a local build first: `$env:BASE_URL='http://localhost:4173'`, then run the suite.
 
 **Signed-in scripts** need `node session-host.mjs <private folder>`. It opens one window per role, and you type the codes yourself. Keep that folder outside the repository.
 

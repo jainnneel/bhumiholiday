@@ -1,6 +1,6 @@
 # Detailed bug report
 
-Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defects, ordered by severity. All were seen in Chromium. No console errors were involved in any of them.
+Site: https://www.bhumiholidays.in, tested on 27 December 2026 and retested on 28 December 2026. 50 unique defects, ordered by severity. All were seen in Chromium. No console errors were involved in any of them.
 
 ## High
 
@@ -41,6 +41,48 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Link personal codes to one account, and give shared promotion codes a separate type with limits and an expiry date. Until then, delete or lower the 50% code.
 
 **Retesting acceptance criteria:** Applying another account's personal code shows a clear "not valid for your account" message and the fare does not change.
+
+**Status:** Fixed. 28 Dec 2026, live site: the other customer's code is refused with "isn't valid for your account".
+
+---
+
+### BUG-050 — The first letter is lost when typing an airport
+
+| Property | Details |
+|---|---|
+| Severity | High |
+| Priority | P1 |
+| Category | Functional |
+| Role | Guest, Traveller, Agent |
+| Module | Flight search |
+| Page | Search |
+| URL | https://www.bhumiholidays.in/search |
+| Browser | Chromium 131 |
+| Viewport | 1280x850, 390x850 |
+| Reproducibility | Always |
+
+**Preconditions:** Found on 28 December 2026 during the retest.
+
+**Steps to reproduce**
+
+1. Click the To field, which already holds an airport.
+2. Type goa on the keyboard, then try mumbai.
+
+**Expected result:** The field shows what was typed and suggests Goa and Mumbai.
+
+**Actual result:** The first letter disappears. "goa" becomes "oa" and suggests Oakland. "mumbai" becomes "umbai" and Mumbai airport (BOM) is not offered. Same in Chromium, Firefox and WebKit.
+
+**Business impact:** Customers cannot find common airports in the main tool of the site, or pick a wrong one.
+
+**Evidence**
+
+- Regression test "BUG-050" in regression.spec.mjs
+
+**Suggested fix:** Do not let the field reset itself when its own typing clears the chosen airport.
+
+**Retesting acceptance criteria:** Typing goa, mumbai and delhi key by key keeps every letter and offers the right airports.
+
+**Status:** Fixed, not live yet. 28 Dec 2026, new build on this computer: goa, mumbai and delhi keep every letter in Chromium, Firefox and WebKit. Commit 3ded5b1 still has to be pushed.
 
 ## Medium
 
@@ -83,6 +125,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** The bar always matches the passengers used for the total, for any mix of adults and children.
 
+**Status:** Fixed. 28 Dec 2026, live site: the bar shows adults and children. 2 + 2 travellers: total ₹19,656 for 4 (total read on the same build locally).
+
 ---
 
 ### BUG-003 — Passenger names are mandatory in the flight inquiry but are not sent to the admin lead
@@ -121,6 +165,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Save the passenger names in the lead, or stop asking for them at this step.
 
 **Retesting acceptance criteria:** After an inquiry with 2 named passengers, both names are on the lead in admin and in the CSV.
+
+**Status:** Fixed. 28 Dec 2026, live site: passenger names are in the data sent to admin.
 
 ---
 
@@ -161,6 +207,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** The WhatsApp text for a signed-in customer has no PAN, GST number or address.
 
+**Status:** Fixed. 28 Dec 2026, live site: the WhatsApp text has no PAN, GST number or address.
+
 ---
 
 ### BUG-005 — "Send booking request" sends at once, without a review step or passenger details
@@ -200,6 +248,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** A request cannot be sent without a review step, and admin sees the passenger names on it.
 
+**Status:** Fixed. 28 Dec 2026, live site: review step, names required, one request on a double click, agent can cancel.
+
 ---
 
 ### BUG-006 — An issued agent booking shows no PNR, ticket or invoice
@@ -238,6 +288,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Ask for the PNR (and ticket file) in Mark issued, and show both to the agent.
 
 **Retesting acceptance criteria:** After Mark issued, the agent sees the PNR and can download the ticket.
+
+**Status:** Fixed. 28 Dec 2026, live site: the agent sees the PNR and downloads the same PDF that admin added.
 
 ---
 
@@ -279,6 +331,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** With two agencies of the same name, each one can be identified on all three pages without opening it.
 
+**Status:** Fixed. 28 Dec 2026, live site: the email is shown in the list, on agents and on bookings.
+
 ---
 
 ### BUG-008 — The inquiry dialog cannot be used properly with a keyboard, and the page scrolls behind it
@@ -318,6 +372,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** Tab only moves inside the dialog, Escape closes it and focus returns to the Inquiry button.
 
+**Status:** Fixed. 28 Dec 2026, live site: focus stays in the dialog and returns after Escape. The page behind does not move.
+
 ---
 
 ### BUG-009 — The same city is accepted as start and destination in the quote and group forms
@@ -356,6 +412,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** Both forms refuse equal cities in any letter case.
 
+**Status:** Fixed. 28 Dec 2026, live site: both forms say "Choose a different destination".
+
 ---
 
 ### BUG-010 — Text contrast is below the WCAG AA level on all public pages
@@ -393,6 +451,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Use a darker grey (for example #6b7280 or darker on white) and at least 12 px for labels.
 
 **Retesting acceptance criteria:** axe shows no color-contrast violations on these pages.
+
+**Status:** Fixed. 28 Dec 2026, live site: axe found no violations on 20 public pages.
 
 ---
 
@@ -433,6 +493,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** axe shows no select-name violation, and a screen reader reads each label and error.
 
+**Status:** Fixed. 28 Dec 2026, live site: all fields are labelled, errors are linked, the code field supports auto-fill.
+
 ---
 
 ### BUG-012 — E-tickets show a Gmail address instead of the official email
@@ -470,6 +532,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Use the same business details as the website in the ticket template.
 
 **Retesting acceptance criteria:** A newly created ticket shows the official email and address.
+
+**Status:** Fixed for new tickets. 28 Dec 2026, automated backend test: a new ticket has the official email, correct text and one page. Not created on the live site. Tickets made before the fix keep the old text.
 
 ## Low
 
@@ -509,6 +573,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** At 320 to 430 px width no result button is covered at any scroll position where it is fully visible.
 
+**Status:** Fixed. 28 Dec 2026, live site: no overlap at any of the checked scroll positions at 390 px.
+
 ---
 
 ### BUG-014 — The sticky search bar fills over a quarter of a phone screen and cuts off city names
@@ -545,6 +611,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Collapse it to "AMD → BOM, 28 Dec, 1 adult" with an Edit button.
 
 **Retesting acceptance criteria:** The sticky area is at most about 15% of the height, and the route is readable.
+
+**Status:** Fixed. 28 Dec 2026, live site: header and bar take 13% of the height, and the route is readable.
 
 ---
 
@@ -584,6 +652,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** After a search on /search, a refresh shows the same route, date and passengers.
 
+**Status:** Fixed. 28 Dec 2026, live site: the same results return after a refresh.
+
 ---
 
 ### BUG-016 — A removed coupon comes back after a refresh
@@ -621,6 +691,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Remember the choice, and change the text while no coupon is applied.
 
 **Retesting acceptance criteria:** After removal and refresh, Apply Coupon is still offered.
+
+**Status:** Fixed. 28 Dec 2026, live site: the coupon stays removed.
 
 ---
 
@@ -661,6 +733,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** With no uses left, home shows "Used up".
 
+**Status:** Fixed. 28 Dec 2026, live site: home and My coupons both say "Used up".
+
 ---
 
 ### BUG-018 — After the fare is confirmed, the agent's WhatsApp text still asks to confirm it, and no payment step is shown
@@ -697,6 +771,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Change the text by status and show the payment steps on confirmed requests.
 
 **Retesting acceptance criteria:** A confirmed request shows the payment step and a matching message.
+
+**Status:** Fixed. 28 Dec 2026, live site: payment steps are shown, and the message says "I accept the confirmed price".
 
 ---
 
@@ -735,6 +811,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Open the return calendar on the departure month.
 
 **Retesting acceptance criteria:** The first view of the return calendar always has selectable days.
+
+**Status:** Fixed. 28 Dec 2026, live site: the calendar opens on the departure month.
 
 ---
 
@@ -775,6 +853,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** "123" and "@@" are refused, while "Zoë O'Brien" and "श्री शर्मा" are accepted.
 
+**Status:** Fixed. 28 Dec 2026, live site: 1234 and @@@ are refused. Zoë O'Brien and श्री शर्मा are accepted.
+
 ---
 
 ### BUG-021 — The airline filter finds nothing when the name has a space before or after it
@@ -811,6 +891,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Trim the filter text.
 
 **Retesting acceptance criteria:** "IndiGo" and " IndiGo " give the same result.
+
+**Status:** Fixed. 28 Dec 2026, live site: the same 16 flights with and without spaces.
 
 ---
 
@@ -850,6 +932,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** Arrow down and Enter fill the field.
 
+**Status:** Fixed. 28 Dec 2026, live site: arrow down and Enter choose the airport (affected by BUG-050 until the new build is live).
+
 ---
 
 ### BUG-023 — Three items in the footer Services list look like links but do nothing
@@ -888,6 +972,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** Every item in the list opens a page.
 
+**Status:** Fixed. 28 Dec 2026, live site: every item is a link.
+
 ---
 
 ### BUG-024 — The International flights and Hotels cards on the home page have no action
@@ -924,6 +1010,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Add "Send your trip" links that open the enquiry form.
 
 **Retesting acceptance criteria:** All five cards have a working link.
+
+**Status:** Fixed. 28 Dec 2026, live site: all five cards have a link.
 
 ---
 
@@ -963,6 +1051,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** A note is still there after moving to another page.
 
+**Status:** Fixed. 28 Dec 2026, live site: notes are saved when leaving the field.
+
 ---
 
 ### BUG-026 — "Reply promised: by 9:30 AM tomorrow" is stored without a date
@@ -1000,6 +1090,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Store the promised date and time, and show it as a date.
 
 **Retesting acceptance criteria:** The card and the CSV show a date that stays correct on later days.
+
+**Status:** Fixed. 28 Dec 2026, live site: new leads store the date. Older ones show the day of the promise.
 
 ---
 
@@ -1040,6 +1132,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** The shown percentage matches the discount on a booking.
 
+**Status:** Fixed. 28 Dec 2026, live site: shows "Entered as 50%, limited to 5% in Settings".
+
 ---
 
 ### BUG-028 — An approved agent still sees the empty application form
@@ -1076,6 +1170,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Redirect approved agents to /agent.
 
 **Retesting acceptance criteria:** An approved agent never sees the form.
+
+**Status:** Fixed. 28 Dec 2026, live site: an approved agent is sent to the agent area.
 
 ---
 
@@ -1115,6 +1211,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** A repeat from the same number is marked in the list.
 
+**Status:** Fixed. 28 Dec 2026, live site: the lead shows "Same number as ENQ-10005".
+
 ---
 
 ### BUG-030 — Sending the login code takes about 4 to 5 seconds
@@ -1153,6 +1251,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** The code boxes appear in under 1.5 s.
 
+**Status:** Fixed. 28 Dec 2026, live site: the code step appeared after 0.3 s.
+
 ---
 
 ### BUG-031 — Main content is not marked up on key pages, and heading levels skip
@@ -1189,6 +1289,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Add a main element to these pages and use level 2 headings in the footer.
 
 **Retesting acceptance criteria:** axe shows no landmark-one-main or heading-order findings.
+
+**Status:** Fixed. 28 Dec 2026, live site: no findings on 20 public pages.
 
 ## Trivial
 
@@ -1227,6 +1329,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** Focus moves to Number of travellers.
 
+**Status:** Fixed. 28 Dec 2026, live site: focus moves to Number of travellers.
+
 ---
 
 ### BUG-033 — "Lowest fare" badge covers the travel date on the first result
@@ -1263,6 +1367,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Move the badge to the left, or add space in the card header.
 
 **Retesting acceptance criteria:** The date is fully visible on the first card at all sizes.
+
+**Status:** Fixed. 28 Dec 2026, live site: badge and date are both readable.
 
 ---
 
@@ -1303,6 +1409,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** The logo text is readable in the footer and in dark mode.
 
+**Status:** Fixed. 28 Dec 2026, live site: white logo in the footer, the blue banner and dark mode.
+
 ---
 
 ### BUG-035 — The Bank Details link hides the section heading under the header
@@ -1339,6 +1447,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Add scroll-margin-top to the section, as on #services.
 
 **Retesting acceptance criteria:** The heading is visible after the click.
+
+**Status:** Fixed. 28 Dec 2026, live site: the heading is 50 px below the header.
 
 ---
 
@@ -1378,6 +1488,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** Search, results, share text and tickets use the correct names.
 
+**Status:** Fixed. 28 Dec 2026, live site: correct names in the form and in the list.
+
 ---
 
 ### BUG-037 — E-ticket text and layout mistakes
@@ -1414,6 +1526,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Correct the template and keep it on one page.
 
 **Retesting acceptance criteria:** A new ticket has none of these mistakes.
+
+**Status:** Fixed for new tickets. 28 Dec 2026, automated backend test: a new ticket has the official email, correct text and one page. Not created on the live site. Tickets made before the fix keep the old text.
 
 ---
 
@@ -1452,6 +1566,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** Only one format is used on the site.
 
+**Status:** Fixed. 28 Dec 2026, live site: one format.
+
 ---
 
 ### BUG-039 — "Inquiry" and "enquiry" are mixed
@@ -1488,6 +1604,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Use enquiry and enquire everywhere.
 
 **Retesting acceptance criteria:** No "inquir" is left in visible text or WhatsApp messages.
+
+**Status:** Fixed. 28 Dec 2026, live site: no "inquiry" left on 20 pages or in WhatsApp links.
 
 ---
 
@@ -1527,6 +1645,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** The same action has the same text on all pages.
 
+**Status:** Fixed. 28 Dec 2026, live site: one style on 20 pages.
+
 ---
 
 ### BUG-041 — Dates and times are written in different formats
@@ -1565,6 +1685,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** Cards, dialogs, share text and tickets use the same formats.
 
+**Status:** Fixed. 28 Dec 2026, live site: 29 Dec 2026, 1 hr 25 min, Non-stop.
+
 ---
 
 ### BUG-042 — Large empty area under the contact form on desktop
@@ -1602,6 +1724,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** No large gap at 1280 to 1920 px.
 
+**Status:** Fixed. 28 Dec 2026, live site: gap is 33 px.
+
 ---
 
 ### BUG-043 — Signed-in users still see Sign In and Create Account in the footer
@@ -1638,6 +1762,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Change these links by sign-in state.
 
 **Retesting acceptance criteria:** No guest links while signed in.
+
+**Status:** Fixed. 28 Dec 2026, live site: shows My trips and Sign out.
 
 ---
 
@@ -1678,6 +1804,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** None of these faults at 1440 and 390 px.
 
+**Status:** Fixed. 28 Dec 2026, live site: nothing cut at 5 sizes, content aligned, code in capitals, coupon page clean.
+
 ---
 
 ### BUG-045 — The mobile menu does not close with Escape
@@ -1714,6 +1842,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Close it on Escape and return focus to the menu button.
 
 **Retesting acceptance criteria:** Escape closes the menu.
+
+**Status:** Fixed. 28 Dec 2026, live site: Escape closes the menu.
 
 ---
 
@@ -1752,6 +1882,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** Each save shows a message.
 
+**Status:** Fixed. 28 Dec 2026, live site: "ENQ-10002: notes saved".
+
 ---
 
 ### BUG-047 — The leads CSV uses internal values
@@ -1788,6 +1920,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Export the words shown on the screen.
 
 **Retesting acceptance criteria:** The CSV shows "Group booking", "January 2027" and "+91…".
+
+**Status:** Fixed. 28 Dec 2026, live site: the file uses the words shown on the screen.
 
 ---
 
@@ -1828,6 +1962,8 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 
 **Retesting acceptance criteria:** Each case shows one correct message until the user acts.
 
+**Status:** Fixed. 28 Dec 2026, live site: the login limit stays visible with a disabled button (simulated answer). Other messages are clear.
+
 ---
 
 ### BUG-049 — Agent pages all have the same browser title
@@ -1864,3 +2000,5 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026. 49 unique defect
 **Suggested fix:** Set a title for each page.
 
 **Retesting acceptance criteria:** Each page has its own title that matches its heading.
+
+**Status:** Fixed. 28 Dec 2026, live site: each page has its own title.

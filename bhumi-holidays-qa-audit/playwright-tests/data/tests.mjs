@@ -168,6 +168,7 @@ const rows = [
 ['Cross-role','Agent booking','No actions after issue or cancel','AGT-10002, AGT-10003','Look for buttons','None, or only valid ones','Only Change cost on the issued one',P,'',SH+'admin/bookings-final.png'],
 ['Cross-role','Agent booking','Request expires after 24 hours','','','','','Needs 24 hours',B,'',''],
 ['Cross-role','Notifications','Emails to team and agent','','','','','No access to the mailboxes',B,'',''],
+['Guest','Flight search','Airport field','Type an airport key by key (retest, 28 Dec)','goa, mumbai, delhi','Type on the keyboard','Every letter kept','First letter lost',F,'BUG-050','regression.spec.mjs'],
 ];
 const pre = { Guest: 'Not signed in.', Traveller: 'Signed in as the test traveller.', Agent: 'Signed in as the test agent.', Admin: 'Signed in as admin.', 'Cross-role': 'All three roles signed in in separate windows.' }; const n = {};
 for (const r of rows) { if (r.length === 10) r.splice(2, 0, 'Workflow'); if (r.length !== 11) throw new Error('bad row: ' + r.join('|')); if (!r[3]) r[3] = r[2]; }

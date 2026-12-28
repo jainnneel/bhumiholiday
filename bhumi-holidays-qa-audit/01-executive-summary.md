@@ -1,5 +1,7 @@
 # Executive summary
 
+> **Update, 28 December 2026:** the reported defects are fixed. See [12-retest-report.md](12-retest-report.md). The text below describes the state on 27 December.
+
 **Site:** https://www.bhumiholidays.in, tested on 27 December 2026 as guest, traveller, agent and admin.
 
 **Recommendation: CONDITIONAL GO.** The public site is fast, stable and clear, and enquiries reach admin correctly. Fix the "must fix" list in [08-product-improvements.md](08-product-improvements.md) and test signup before real customers arrive. Keep the agent area to test agencies until BUG-005 and BUG-006 are fixed.
