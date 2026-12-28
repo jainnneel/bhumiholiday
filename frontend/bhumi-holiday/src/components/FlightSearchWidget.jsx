@@ -39,7 +39,12 @@ function AirportInput({ label, icon, value, onChange, placeholder, id, compact =
   const listRef = useRef(null)
   const latest  = useRef(0) // answers to anything but the latest text are ignored
 
-  useEffect(() => { if (value !== query) setQuery(value || '') }, [value])
+  // Typing empties the chosen airport. That change comes from this field, so it must not overwrite the typed text.
+  const typing = useRef(false)
+  useEffect(() => {
+    if (typing.current) { typing.current = false; return }
+    setQuery(value || '')
+  }, [value])
   useEffect(() => () => clearTimeout(debRef.current), [])
   useEffect(() => { listRef.current?.children[active]?.scrollIntoView({ block: 'nearest' }) }, [active])
 
@@ -68,7 +73,8 @@ function AirportInput({ label, icon, value, onChange, placeholder, id, compact =
 
   const handleInput = (e) => {
     const v = e.target.value
-    setQuery(v); onChange('')
+    setQuery(v)
+    if (value) { typing.current = true; onChange('') }
     clearTimeout(debRef.current)
     debRef.current = setTimeout(() => doSearch(v.trim()), 280)
   }

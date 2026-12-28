@@ -25,7 +25,7 @@ export default function useSignInCode() {
     return () => clearInterval(timer)
   }, [waiting])
 
-  const wait = (seconds) => { setNow(Date.now()); setUntil(Date.now() + seconds * 1000) }
+  const wait = (seconds) => { const start = Date.now(); setNow(start); setUntil(start + seconds * 1000) }
 
   /** Resolves to true when the code is on its way. */
   const send = async (email) => {
