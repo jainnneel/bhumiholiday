@@ -82,7 +82,7 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026 and retested on 2
 
 **Retesting acceptance criteria:** Typing goa, mumbai and delhi key by key keeps every letter and offers the right airports.
 
-**Status:** Fixed, not live yet. 28 Dec 2026, new build on this computer: goa, mumbai and delhi keep every letter in Chromium, Firefox and WebKit. Commit 3ded5b1 still has to be pushed.
+**Status:** Fixed. 28 Dec 2026, live site: goa, mumbai and delhi keep every letter in Chromium, Firefox and WebKit.
 
 ## Medium
 
@@ -932,7 +932,7 @@ Site: https://www.bhumiholidays.in, tested on 27 December 2026 and retested on 2
 
 **Retesting acceptance criteria:** Arrow down and Enter fill the field.
 
-**Status:** Fixed. 28 Dec 2026, live site: arrow down and Enter choose the airport (affected by BUG-050 until the new build is live).
+**Status:** Fixed. 28 Dec 2026, live site: arrow down and Enter choose the airport.
 
 ---
 

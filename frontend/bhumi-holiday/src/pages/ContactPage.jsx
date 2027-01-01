@@ -7,7 +7,7 @@ import Footer from '../components/Footer'
 import FormField from '../components/FormField'
 import LeadResult from '../components/LeadResult'
 import { useReplyTime, useSiteSettings } from '../store/SiteSettingsContext'
-import { BRAND, BUSINESS_HOURS, FULL_ADDRESS, waLink, WA_MSG_GENERAL, WA_MSG_INTERNATIONAL } from '../utils/constants'
+import { BRAND, BUSINESS_HOURS, FULL_ADDRESS, waLink, WA_MSG_GENERAL } from '../utils/constants'
 import { PHONE_ERROR, SEND_NOTICE, hasLetter, phoneDigits } from '../utils/enquiry'
 import useSaveLead from '../utils/useSaveLead'
 import { buildContactMessage } from '../utils/whatsappMessage'
@@ -25,11 +25,6 @@ const fadeUp = (delay = 0) => ({
 const BANKS = [
   {
     bank:    'ICICI BANK',
-    logo:    'https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/ICICI_Bank_Logo.svg/120px-ICICI_Bank_Logo.svg.png',
-    color:   'from-orange-500 to-red-600',
-    bg:      'bg-orange-50 dark:bg-orange-900/20',
-    border:  'border-orange-200 dark:border-orange-800',
-    badge:   'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300',
     name:    'BHUMI HOLIDAYS',
     type:    'CURRENT',
     account: '654805600649',
@@ -39,11 +34,6 @@ const BANKS = [
   },
   {
     bank:    'INDUSIND BANK',
-    logo:    null,
-    color:   'from-blue-600 to-indigo-700',
-    bg:      'bg-blue-50 dark:bg-blue-900/20',
-    border:  'border-blue-200 dark:border-blue-800',
-    badge:   'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
     name:    'BHUMI HOLIDAYS',
     type:    'CURRENT',
     account: '258980345600',
@@ -55,7 +45,7 @@ const BANKS = [
 
 // ── FAQs ───────────────────────────────────────────────────────────────────────
 const FAQS = [
-  { q: 'Can I book for a group of 10+ passengers?', a: 'Yes! We specialise in group bookings. WhatsApp us with the route and dates for a custom quote.' },
+  { q: 'Can I book for a group?', a: 'Yes! We specialise in group bookings. WhatsApp us with the route and dates for a custom quote.' },
   { q: 'Do you cover international flights?', a: 'Yes. Send us your cities and dates on WhatsApp, and our team replies with the options.' },
   { q: 'How do I get an invoice for my booking?', a: 'After booking via WhatsApp, our team emails a GST-compliant invoice within one business day.' },
 ]
@@ -72,7 +62,7 @@ function CopyField({ label, value }) {
   }, [value, label])
 
   return (
-    <div className="flex items-center justify-between gap-2 py-2 border-b border-gray-100 dark:border-gray-700 last:border-0">
+    <div className="flex items-center justify-between gap-2 py-1 border-b border-gray-100 dark:border-gray-700 last:border-0">
       <div className="min-w-0">
         <p className="text-xs font-semibold text-gray-600 dark:text-gray-300">{label}</p>
         <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{value}</p>
@@ -81,7 +71,7 @@ function CopyField({ label, value }) {
         onClick={copy}
         title={`Copy ${label}`}
         aria-label={`Copy ${label}`}
-        className={`flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-all text-sm
+        className={`flex-shrink-0 w-11 h-11 rounded-lg flex items-center justify-center transition-all text-sm
           ${copied
             ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
             : 'bg-gray-100 text-gray-500 hover:bg-brand-100 hover:text-brand-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-brand-900/30 dark:hover:text-brand-400'
@@ -93,18 +83,18 @@ function CopyField({ label, value }) {
   )
 }
 
+const cardCls = 'bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm'
+
 // ── Bank Card ─────────────────────────────────────────────────────────────────
 function BankCard({ bank }) {
   return (
-    <div className={`rounded-2xl border ${bank.border} ${bank.bg} overflow-hidden shadow-sm`}>
+    <div className={`${cardCls} overflow-hidden`}>
       {/* Header */}
-      <div className={`bg-gradient-to-r ${bank.color} px-5 py-4 flex items-center gap-3`}>
-        <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
-          <i className="fas fa-university text-white text-lg" />
-        </div>
+      <div className="bg-brand-700 text-white px-5 py-3.5 flex items-center gap-3">
+        <i className="fas fa-university text-lg" />
         <div>
-          <p className="font-bold text-white text-base leading-tight">{bank.bank}</p>
-          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${bank.badge}`}>{bank.type} A/C</span>
+          <h3 className="font-bold text-base leading-tight">{bank.bank}</h3>
+          <p className="text-xs">{bank.type} A/C</p>
         </div>
       </div>
 
@@ -129,6 +119,8 @@ function BankCard({ bank }) {
     </div>
   )
 }
+
+const contactLinkCls = 'inline-block py-3 -mt-1.5 font-semibold text-brand-600 dark:text-brand-400 hover:underline'
 
 // ── Main Page ──────────────────────────────────────────────────────────────────
 export default function ContactPage({ darkMode, setDarkMode }) {
@@ -194,7 +186,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
     onChange: handleChange,
     'aria-invalid': !!errors[name],
     'aria-describedby': errors[name] ? `contact-${name}-error` : undefined,
-    className: `input-premium ${errors[name] ? '!border-red-400' : ''}`,
+    className: `input-premium ${errors[name] ? '!border-red-500' : ''}`,
   })
   const required = <span className="text-red-600 dark:text-red-400">*</span>
 
@@ -202,102 +194,34 @@ export default function ContactPage({ darkMode, setDarkMode }) {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
       <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
 
-      <main className="flex-1 flex flex-col">
+      <main id="content" className="flex-1 flex flex-col">
       {/* ── Hero ── */}
       <div className="bg-hero pt-20 pb-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 text-center">
-          <motion.div {...fadeUp()}>
-            <span className="inline-flex items-center gap-2 bg-white/15 text-white text-xs font-bold px-4 py-1.5 rounded-full border border-white/25 mb-4">
-              <i className="fas fa-headset" />We're here to help
-            </span>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white mb-3">Get in touch</h1>
-            <p className="text-white/70 text-sm sm:text-base max-w-xl mx-auto">
-              Questions about flights, bookings, or payments? Message us on WhatsApp or fill in the form below.
-            </p>
-          </motion.div>
+          <h1 className="text-3xl sm:text-4xl font-black text-white mb-3">Get in touch</h1>
+          <p className="text-white/90 text-sm sm:text-base max-w-xl mx-auto">
+            Questions about flights, bookings or payments? WhatsApp is fastest. You can also call us or write below.
+          </p>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 pb-20 flex-1 w-full">
 
-        {/* ── Quick-contact cards ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
-          {[
-            {
-              icon: 'fa-whatsapp', fab: true,
-              color: 'from-[#25d366] to-[#128c7e]',
-              bg: 'bg-green-50 dark:bg-green-900/20', border: 'border-green-200 dark:border-green-800',
-              title: 'WhatsApp us',
-              desc: BRAND.phoneIntl + ' · Fastest reply',
-              cta: 'Chat now →',
-              href: waLink(WA_MSG_GENERAL),
-            },
-            {
-              icon: 'fa-phone-alt', fab: false,
-              color: 'from-brand-500 to-brand-700',
-              bg: 'bg-brand-50 dark:bg-brand-900/20', border: 'border-brand-200 dark:border-brand-800',
-              title: 'Call us',
-              // Hours live in the Business Hours table below; a second copy here drifted out of sync.
-              desc: BRAND.phoneIntl + ' · Open 7 days, see hours below',
-              cta: 'Call now →',
-              href: BRAND.phoneTel,
-            },
-            {
-              icon: 'fa-envelope', fab: false,
-              color: 'from-purple-500 to-purple-700',
-              bg: 'bg-purple-50 dark:bg-purple-900/20', border: 'border-purple-200 dark:border-purple-800',
-              title: 'Email us',
-              desc: BRAND.email,
-              cta: 'Send an email →',
-              href: BRAND.emailHref,
-            },
-          ].map((card, i) => (
-            <motion.a
-              key={card.title}
-              href={card.href}
-              target={card.href.startsWith('http') ? '_blank' : undefined}
-              rel="noopener noreferrer"
-              {...fadeUp(i * 0.1)}
-              className={`group flex flex-col items-center text-center gap-3 p-6 rounded-2xl border shadow-sm hover:shadow-lg transition-all ${card.bg} ${card.border}`}
-            >
-              <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${card.color} flex items-center justify-center shadow-md group-hover:scale-110 transition-transform`}>
-                <i className={`${card.fab ? 'fab' : 'fas'} ${card.icon} text-2xl text-white`} />
-              </div>
-              <div>
-                <p className="font-bold text-gray-900 dark:text-white text-base">{card.title}</p>
-                <p className="text-xs text-gray-700 dark:text-gray-200 mt-0.5">{card.desc}</p>
-              </div>
-              <span className={`text-xs font-bold px-4 py-1.5 rounded-full bg-gradient-to-r ${card.color} text-white mt-auto`}>
-                {card.cta}
-              </span>
-            </motion.a>
-          ))}
+        {/* ── The two fastest ways ── */}
+        <div className={`${cardCls} shadow-xl p-4 sm:p-5 mb-6 max-w-2xl mx-auto grid grid-cols-2 gap-3`}>
+          <a href={waLink(WA_MSG_GENERAL)} target="_blank" rel="noopener noreferrer" className="btn-whatsapp justify-center min-h-[48px]">
+            <i className="fab fa-whatsapp text-lg" />WhatsApp us
+          </a>
+          <a href={BRAND.phoneTel} className="btn-secondary !px-3 !py-2.5 min-h-[48px] text-sm">
+            <i className="fas fa-phone-alt text-sm" />Call us
+          </a>
         </div>
-
-        {/* ── International flight CTA ── */}
-        <motion.a
-          href={waLink(WA_MSG_INTERNATIONAL)}
-          target="_blank" rel="noopener noreferrer"
-          {...fadeUp(0.05)}
-          className="flex items-center gap-4 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl px-5 sm:px-8 py-4 mb-8 shadow-md hover:opacity-90 transition-all"
-        >
-          <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0">
-            <i className="fas fa-globe text-white text-xl" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="font-bold text-white text-base leading-tight">International flight enquiry</p>
-            <p className="text-white/75 text-xs mt-0.5">Looking to fly abroad? Send us your cities and dates on WhatsApp and we'll reply with the options.</p>
-          </div>
-          <div className="hidden sm:flex items-center gap-2 bg-white/20 text-white text-sm font-bold px-5 py-2.5 rounded-xl flex-shrink-0 hover:bg-white/30 transition-all">
-            <i className="fab fa-whatsapp text-[#25d366] text-lg" />Enquire now
-          </div>
-        </motion.a>
 
         {/* ── Form + Sidebar ── */}
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-12 items-start">
 
           {/* Contact form */}
-          <motion.div {...fadeUp(0.1)} className="lg:col-span-3 bg-white dark:bg-gray-800 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700 p-6 sm:p-8">
+          <motion.div {...fadeUp(0.1)} className="lg:col-span-3 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 sm:p-8">
             {status === 'saved' || status === 'failed' ? (
               <LeadResult
                 lead={{ ...lead, reset: () => { setForm({ name: '', email: '', phone: '', subject: '', message: '' }); lead.reset() } }}
@@ -368,97 +292,41 @@ export default function ContactPage({ darkMode, setDarkMode }) {
           </motion.div>
 
           {/* Sidebar */}
-          <motion.div {...fadeUp(0.2)} className="lg:col-span-2 flex flex-col gap-5">
-            {/* Hours */}
-            <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6">
-              <h3 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2 text-sm">
-                <span className="w-7 h-7 rounded-lg bg-brand-100 dark:bg-brand-900/40 flex items-center justify-center">
-                  <i className="fas fa-clock text-brand-600 dark:text-brand-400 text-xs" />
-                </span>
-                Business hours
-              </h3>
-              <div className="space-y-2.5 text-sm">
+          <div className="lg:col-span-2 flex flex-col gap-5">
+            <section className={`${cardCls} p-5 sm:p-6`}>
+              <h2 className="font-bold text-gray-900 dark:text-white mb-4">Business hours</h2>
+              <dl className="space-y-2.5 text-sm">
                 {BUSINESS_HOURS.map(({ label, text }) => (
                   <div key={label} className="flex justify-between">
-                    <span className="text-gray-500 dark:text-gray-400">{label}</span>
-                    <span className="font-semibold text-gray-800 dark:text-white">{text}</span>
+                    <dt className="text-gray-600 dark:text-gray-300">{label}</dt>
+                    <dd className="font-semibold text-gray-900 dark:text-white">{text}</dd>
                   </div>
                 ))}
-              </div>
-              <div className="mt-4 flex items-center gap-2 bg-green-50 dark:bg-green-900/20 rounded-xl px-3 py-2">
-                <i className="fab fa-whatsapp text-green-700 dark:text-green-400 flex-shrink-0" />
-                <span className="text-xs text-green-800 dark:text-green-300 font-medium">
-                  {loaded ? `We reply on WhatsApp within ${replyMinutes} minutes during these hours` : 'WhatsApp is the fastest way to reach us'}
-                </span>
-              </div>
-            </div>
+              </dl>
+              {loaded && (
+                <p className="text-sm text-gray-600 dark:text-gray-300 mt-4">
+                  We reply on WhatsApp within {replyMinutes} minutes during these hours.
+                </p>
+              )}
+            </section>
 
-            {/* Contact quick links */}
-            <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6">
-              <h3 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2 text-sm">
-                <span className="w-7 h-7 rounded-lg bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center">
-                  <i className="fas fa-phone-alt text-purple-600 dark:text-purple-400 text-xs" />
-                </span>
-                Direct contact
-              </h3>
-              <div className="space-y-3">
-                <a href={BRAND.phoneTel} className="flex items-center gap-3 text-sm group">
-                  <span className="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-900/20 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                    <i className="fas fa-phone-alt text-brand-600 dark:text-brand-400 text-xs" />
-                  </span>
-                  <div>
-                    <p className="text-xs text-gray-600 dark:text-gray-300 font-semibold">Call / WhatsApp</p>
-                    <p className="font-semibold text-gray-900 dark:text-white">{BRAND.phoneIntl}</p>
-                  </div>
-                </a>
-                <a href={BRAND.emailHref} className="flex items-center gap-3 text-sm group">
-                  <span className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                    <i className="fas fa-envelope text-purple-600 dark:text-purple-400 text-xs" />
-                  </span>
-                  <div>
-                    <p className="text-xs text-gray-600 dark:text-gray-300 font-semibold">Email</p>
-                    <p className="font-semibold text-gray-900 dark:text-white">{BRAND.email}</p>
-                  </div>
-                </a>
-                <div className="flex items-center gap-3 text-sm">
-                  <span className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center flex-shrink-0">
-                    <i className="fas fa-map-marker-alt text-amber-600 dark:text-amber-400 text-xs" />
-                  </span>
-                  <div>
-                    <p className="text-xs text-gray-600 dark:text-gray-300 font-semibold">Address</p>
-                    <p className="font-semibold text-gray-900 dark:text-white">{FULL_ADDRESS}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* WhatsApp CTA */}
-            <div className="bg-gradient-to-br from-[#25d366] to-[#075e54] rounded-2xl p-6 text-white shadow-lg">
-              <div className="flex items-center gap-3 mb-3">
-                <i className="fab fa-whatsapp text-4xl opacity-90" />
-                <div>
-                  <p className="font-bold text-lg leading-tight">Book on WhatsApp</p>
-                  <p className="text-white/75 text-xs">Confirmed after we verify your payment</p>
-                </div>
-              </div>
-              <p className="text-sm text-white/80 mb-4">Share your route and dates. We reply with the options and confirm your booking once we have verified your payment.</p>
-              <a
-                href={waLink(WA_MSG_GENERAL)}
-                target="_blank" rel="noopener noreferrer"
-                className="block text-center bg-white text-[#075e54] font-bold text-sm py-2.5 rounded-xl hover:bg-white/90 transition-all"
-              >
-                <i className="fab fa-whatsapp mr-2" />Start a chat
-              </a>
-            </div>
-          </motion.div>
+            <section className={`${cardCls} p-5 sm:p-6`}>
+              <h2 className="font-bold text-gray-900 dark:text-white mb-2">Direct contact</h2>
+              <dl className="text-sm">
+                <dt className="text-gray-600 dark:text-gray-300 mt-2">Call or WhatsApp</dt>
+                <dd><a href={BRAND.phoneTel} className={contactLinkCls}>{BRAND.phoneIntl}</a></dd>
+                <dt className="text-gray-600 dark:text-gray-300">Email</dt>
+                <dd><a href={BRAND.emailHref} className={contactLinkCls}>{BRAND.email}</a></dd>
+                <dt className="text-gray-600 dark:text-gray-300">Office</dt>
+                <dd className="font-semibold text-gray-900 dark:text-white mt-1">{FULL_ADDRESS}</dd>
+              </dl>
+            </section>
+          </div>
         </div>
 
         {/* ── Bank Details ──────────────────────────────────────────────────── */}
         <motion.div {...fadeUp(0.1)} id="bank-details" className="mb-14 scroll-mt-24">
           <div className="text-center mb-8">
-            <span className="inline-flex items-center gap-2 bg-brand-50 dark:bg-brand-900/20 text-brand-600 dark:text-brand-400 text-xs font-bold px-4 py-1.5 rounded-full border border-brand-100 dark:border-brand-800 mb-3">
-              <i className="fas fa-university" />Bank transfer
-            </span>
             <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-2">Our bank details</h2>
             <p className="text-gray-500 dark:text-gray-400 text-sm max-w-xl mx-auto">
               Transfer payment directly to our account. Tap the copy icon to copy any detail instantly.
@@ -475,7 +343,7 @@ export default function ContactPage({ darkMode, setDarkMode }) {
             <i className="fas fa-exclamation-triangle text-amber-500 mt-0.5 flex-shrink-0" />
             <div className="text-sm">
               <p className="font-bold text-amber-800 dark:text-amber-300 mb-1">Important</p>
-              <p className="text-amber-700 dark:text-amber-400 text-xs leading-relaxed">
+              <p className="text-amber-900 dark:text-amber-200 text-sm leading-relaxed">
                 Always share your payment screenshot on WhatsApp after transferring.
                 Bookings are confirmed only after payment verification by our team.
                 Do not transfer to any other account — this is our only official bank information.
@@ -514,18 +382,15 @@ export default function ContactPage({ darkMode, setDarkMode }) {
         {/* ── Bottom CTA ── */}
         <motion.div {...fadeUp(0.15)} className="mt-14 text-center">
           <div className="inline-block bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-lg px-8 py-8 max-w-lg w-full">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center mx-auto mb-4 shadow-lg">
-              <i className="fas fa-plane-departure text-2xl text-white" />
-            </div>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Ready to fly?</h3>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Ready to fly?</h2>
             <p className="text-sm text-gray-500 dark:text-gray-400 mb-5">Search live fares right now — no account needed.</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link to="/search"
-                className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-brand-600 text-white font-semibold text-sm hover:bg-brand-700 transition-all shadow">
+                className="btn-primary text-sm">
                 <i className="fas fa-search" />Search flights
               </Link>
               <Link to="/check-my-quote"
-                className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl border border-brand-200 dark:border-brand-700 text-brand-600 dark:text-brand-400 font-semibold text-sm hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-all">
+                className="btn-secondary text-sm">
                 Check my quote
               </Link>
             </div>

@@ -18,7 +18,7 @@
 | Trivial issues | 18 |
 
 - **Completed:** guest, traveller, agent, admin, cross-role, second discovery pass, reports, regression suite.
-- **Pending from you:** delete the test enquiries, check the emails, decide the open rules, provide a new mailbox for signup.
+- **Pending from you:** delete the test enquiries and decide the open rules.
 - **To continue later:** read `09-untested-and-blocked.md`, then `playwright-tests/README.md`.
 
 ## First impressions that were wrong and removed

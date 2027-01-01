@@ -1,4 +1,5 @@
 import { StrictMode } from 'react'
+import { MotionConfig } from 'framer-motion'
 import { Toaster } from 'react-hot-toast'
 import App from './App'
 import { AuthProvider } from './store/AuthContext'
@@ -17,7 +18,10 @@ export default function AppRoot({ prerendered = false }) {
       <AuthProvider prerendered={prerendered}>
         <ErrorBoundary>
           <SiteSettingsProvider>
-            <App prerendered={prerendered} />
+            {/* Nothing slides or floats for people who asked their device for less motion. */}
+            <MotionConfig reducedMotion="user">
+              <App prerendered={prerendered} />
+            </MotionConfig>
           </SiteSettingsProvider>
         </ErrorBoundary>
         <Toaster

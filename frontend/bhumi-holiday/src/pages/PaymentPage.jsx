@@ -77,7 +77,7 @@ export default function PaymentPage({ darkMode, setDarkMode }) {
         intro="You pay after we confirm the fare, directly to our business account. Then you can check your ticket with the airline yourself."
       />
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 space-y-10">
+      <main id="content" className="max-w-4xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 space-y-10">
         <section className={`${cardCls} shadow-xl p-6 sm:p-8`}>
           <h2 className={h2Cls}>From request to ticket</h2>
           <ol className="space-y-6">

@@ -42,7 +42,7 @@ export default function AboutPage({ darkMode, setDarkMode }) {
         intro={`We are a travel agency in Navrangpura, ${BRAND.city}. We help with flights, hotels, holiday packages and group trips, and you deal with a real person on WhatsApp or by phone.`}
       />
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 space-y-10">
+      <main id="content" className="max-w-5xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 space-y-10">
         <section className={`${cardCls} shadow-xl p-6 sm:p-8 grid grid-cols-1 md:grid-cols-5 gap-8`}>
           <div className="md:col-span-3">
             <h2 className={h2Cls}>Who you are dealing with</h2>
@@ -51,7 +51,7 @@ export default function AboutPage({ darkMode, setDarkMode }) {
                 <div key={label}>
                   <dt className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">{label}</dt>
                   <dd className="font-semibold text-gray-900 dark:text-white leading-relaxed">
-                    {href ? <a href={href} className="hover:text-brand-600 dark:hover:text-brand-400">{value}</a> : value}
+                    {href ? <a href={href} className="inline-block py-3 -my-3 hover:text-brand-600 dark:hover:text-brand-400">{value}</a> : value}
                   </dd>
                 </div>
               ))}
@@ -79,7 +79,7 @@ export default function AboutPage({ darkMode, setDarkMode }) {
                   <i className={`fas ${icon} text-brand-500 text-sm`} />{title}
                 </h3>
                 <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{text}</p>
-                {link && <Link to={link.to} className={`${linkCls} inline-block mt-2 text-sm`}>{link.label}</Link>}
+                {link && <Link to={link.to} className={`${linkCls} inline-block -mb-3 py-3 text-sm`}>{link.label}</Link>}
               </div>
             ))}
           </div>

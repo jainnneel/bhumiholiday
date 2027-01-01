@@ -119,7 +119,7 @@ export default function AgentApply({ darkMode, setDarkMode }) {
     onChange: set(key),
     'aria-invalid': !!errors[key],
     'aria-describedby': errors[key] ? `apply-${key}-error` : undefined,
-    className: `input-premium ${errors[key] ? '!border-red-400' : ''}`,
+    className: `input-premium ${errors[key] ? '!border-red-500' : ''}`,
     ...props,
   })
   const button = (label) => (
@@ -131,7 +131,7 @@ export default function AgentApply({ darkMode, setDarkMode }) {
       <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
       <PageHeader title="Agent account" crumb="Agent account" intro="For travel agencies. Once we approve your application, you search flights and send us bookings at agent prices." />
 
-      <main className="max-w-xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16">
+      <main id="content" className="max-w-xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16">
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-xl p-5 sm:p-8">
           {step === 'CHECKING' && <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-8">Loading</p>}
           {step === 'EMAIL' && (
@@ -140,7 +140,7 @@ export default function AgentApply({ darkMode, setDarkMode }) {
                 <input id="apply-email" type="email" autoComplete="email" value={email}
                   onChange={(e) => { setEmail(e.target.value); setErrors({}); sender.reset() }}
                   aria-invalid={!!(errors.email || sender.error)} aria-describedby={errors.email || sender.error ? 'apply-email-error' : 'apply-email-help'}
-                  className={`input-premium ${errors.email || sender.error ? '!border-red-400' : ''}`} />
+                  className={`input-premium ${errors.email || sender.error ? '!border-red-500' : ''}`} />
               </FormField>
               <button type="submit" disabled={sender.sending || sender.secondsLeft > 0} className="btn-primary w-full py-3.5 text-base">
                 {sender.sending ? 'Please wait' : 'Send code'}

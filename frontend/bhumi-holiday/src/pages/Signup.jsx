@@ -163,7 +163,7 @@ export default function Signup({ darkMode, setDarkMode }) {
     name,
     'aria-invalid': !!errors[name],
     'aria-describedby': errors[name] ? `signup-${name}-error` : undefined,
-    className: `input-premium ${icon ? 'pl-10' : ''} ${errors[name] ? '!border-red-400' : ''}`,
+    className: `input-premium ${icon ? 'pl-10' : ''} ${errors[name] ? '!border-red-500' : ''}`,
   })
   const iconCls = 'absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-sm'
   const required = <span className="text-red-600 dark:text-red-400">*</span>
@@ -178,7 +178,7 @@ export default function Signup({ darkMode, setDarkMode }) {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
       <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
 
-      <main className="flex-1 flex items-center justify-center px-4 py-24">
+      <main id="content" className="flex-1 flex items-center justify-center px-4 py-24">
         <div className="w-full max-w-md">
 
           {/* Header */}

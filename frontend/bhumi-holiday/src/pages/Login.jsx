@@ -78,7 +78,7 @@ export default function Login({ darkMode, setDarkMode }) {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
       <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
 
-      <main className="flex-1 flex items-center justify-center px-4 py-24">
+      <main id="content" className="flex-1 flex items-center justify-center px-4 py-24">
         <div className="w-full max-w-md">
           {/* Header */}
           <motion.div
@@ -116,7 +116,7 @@ export default function Login({ darkMode, setDarkMode }) {
                       placeholder="you@example.com"
                       aria-invalid={!!(error || code.error)}
                       aria-describedby={error || code.error ? 'login-email-error' : undefined}
-                      className={`input-premium pl-10 ${error || code.error ? '!border-red-400' : ''}`}
+                      className={`input-premium pl-10 ${error || code.error ? '!border-red-500' : ''}`}
                       autoFocus
                     />
                   </div>

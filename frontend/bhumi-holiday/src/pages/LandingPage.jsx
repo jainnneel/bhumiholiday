@@ -55,13 +55,12 @@ export default function LandingPage({ darkMode, setDarkMode }) {
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-gray-950 overflow-x-hidden">
       <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
-      <main>
+      <main id="content">
 
       {/* ═══════════════════════════════════════════════════════════════════════
           HERO — what we offer, with the enquiry form in the first screen
       ═══════════════════════════════════════════════════════════════════════ */}
-      <section className="relative flex flex-col items-center justify-start pt-16 sm:pt-20 pb-16 sm:pb-20 overflow-hidden"
-        style={{ background: 'linear-gradient(160deg, #0d1a7a 0%, #1340d8 40%, #0ea5e9 75%, #38bdf8 100%)' }}>
+      <section className="bg-hero relative flex flex-col items-center justify-start pt-16 sm:pt-20 pb-16 sm:pb-20 overflow-hidden">
 
         {/* Background texture — subtle grid */}
         <div className="absolute inset-0 pointer-events-none opacity-[0.04]">
@@ -94,7 +93,7 @@ export default function LandingPage({ darkMode, setDarkMode }) {
           {/* On phones this sits above the form, so it is kept short enough for the first question to
               stay on the first screen. */}
           <div>
-            <p className="text-white/80 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-3">Travel agency in Ahmedabad</p>
+            <p className="text-white/90 text-xs sm:text-sm font-semibold mb-1.5 sm:mb-3">Travel agency in Ahmedabad</p>
             <h1 className="text-white font-black tracking-tight text-2xl leading-8 sm:text-4xl lg:text-5xl sm:leading-tight [text-wrap:balance]">
               Planning a holiday? Send us your quote before you pay.
             </h1>
@@ -108,7 +107,7 @@ export default function LandingPage({ darkMode, setDarkMode }) {
                   <i className={`fas ${icon} text-amber-300 text-sm sm:text-base w-5 text-center mt-0.5 sm:mt-1`} />
                   <p className="text-white leading-tight sm:leading-snug">
                     <span className="block text-sm sm:text-base font-bold">{title}</span>
-                    <span className="block text-xs sm:text-sm text-white/85">{text}</span>
+                    <span className="block text-xs sm:text-sm text-white/90">{text}</span>
                   </p>
                 </li>
               ))}
@@ -226,7 +225,7 @@ export default function LandingPage({ darkMode, setDarkMode }) {
                 <h3 className="font-bold text-gray-900 dark:text-white mb-2 text-base">{title}</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{text}</p>
                 {link && (
-                  <Link to={link.to} className="inline-block mt-3 text-sm font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+                  <Link to={link.to} className="inline-block mt-1 -mb-3 py-3 text-sm font-semibold text-brand-600 dark:text-brand-400 hover:underline">
                     {link.label} <span aria-hidden="true">→</span>
                   </Link>
                 )}
@@ -281,8 +280,7 @@ export default function LandingPage({ darkMode, setDarkMode }) {
       {/* ═══════════════════════════════════════════════════════════════════════
           CTA BANNER
       ═══════════════════════════════════════════════════════════════════════ */}
-      <section className="py-20 relative overflow-hidden"
-        style={{ background: 'linear-gradient(135deg, #0d1a7a 0%, #1340d8 50%, #0ea5e9 100%)' }}>
+      <section className="bg-banner py-20 relative overflow-hidden">
         {/* Dot pattern */}
         <div className="absolute inset-0 opacity-[0.06] pointer-events-none">
           <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
@@ -303,7 +301,7 @@ export default function LandingPage({ darkMode, setDarkMode }) {
               Not sure about a quote you got?
             </h2>
 
-            <p className="text-white/85 text-lg mb-8 leading-relaxed">
+            <p className="text-white/90 text-lg mb-8 leading-relaxed">
               Send it to us before you pay. It&apos;s free, and you don&apos;t need an account.
             </p>
 

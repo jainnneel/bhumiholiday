@@ -23,7 +23,9 @@ export default {
         },
         sky: {
           gradient: '#0ea5e9',
-        }
+        },
+        // Outline of form fields: 3:1 or better on white, gray-50, gray-700 and gray-800.
+        field: '#858d9b',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],

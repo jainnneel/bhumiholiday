@@ -132,7 +132,7 @@ export default function EnquiryForm({ source, packageSlug, destination = '', wit
     onChange: (e) => set(key, e.target.value),
     'aria-invalid': !!errors[key],
     'aria-describedby': errors[key] ? `enquiry-${key}-error` : `enquiry-${key}-help`,
-    className: `input-premium ${errors[key] ? '!border-red-400' : ''}`,
+    className: `input-premium ${errors[key] ? '!border-red-500' : ''}`,
     ...props,
   })
 
@@ -151,7 +151,7 @@ export default function EnquiryForm({ source, packageSlug, destination = '', wit
                     has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-500/30
                     ${values.hasQuote === value
                       ? 'border-brand-600 bg-brand-50 text-brand-700 dark:border-brand-400 dark:bg-brand-900/30 dark:text-brand-300'
-                      : 'border-gray-200 text-gray-700 hover:border-brand-300 dark:border-gray-600 dark:text-gray-200'}`}>
+                      : 'border-field text-gray-700 hover:border-brand-600 dark:text-gray-200 dark:hover:border-brand-400'}`}>
                   <input type="radio" name="enquiry-hasQuote" id={value ? 'enquiry-hasQuote' : undefined}
                     checked={values.hasQuote === value} onChange={() => set('hasQuote', value)} className="w-4 h-4 accent-brand-600" />
                   {text}
@@ -216,7 +216,7 @@ export default function EnquiryForm({ source, packageSlug, destination = '', wit
               <span className="text-gray-600 dark:text-gray-300">{trip.travelMonth ? monthText(trip.travelMonth) : 'Month not sure yet'}</span>
             </p>
             <button type="button" onClick={() => { setErrors({}); setStep(1) }}
-              className="text-sm font-semibold text-brand-600 dark:text-brand-400 underline flex-shrink-0">
+              className="-my-2 -mr-2 px-2 py-3 text-sm font-semibold text-brand-600 dark:text-brand-400 underline flex-shrink-0">
               Change
             </button>
           </div>

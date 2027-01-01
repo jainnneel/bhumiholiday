@@ -44,19 +44,48 @@ function GuestRoute({ children }) {
   return children
 }
 
-/** Start a newly opened page at its top; Back and Forward keep the browser's position. */
-function useScrollToTop() {
+/**
+ * Start a newly opened page at its top, with the focus on its heading, so that screen readers read the
+ * new page and Tab goes on from there. Back and Forward keep the browser's position.
+ */
+function useStartAtTop() {
   const { pathname, hash, key } = useLocation()
   const navigationType = useNavigationType()
   useEffect(() => {
     if (navigationType === 'POP') return
     const target = hash && document.getElementById(hash.slice(1))
     // 'instant': index.css turns on smooth scrolling, which would glide up the new page.
-    if (target) target.scrollIntoView({ behavior: 'instant' })
-    else        window.scrollTo({ top: 0, behavior: 'instant' })
+    if (target) { target.scrollIntoView({ behavior: 'instant' }); return }
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    // Not when the page has put the focus into its first field, like the login page.
+    if (!document.activeElement?.closest('main')) focusOn(document.querySelector('h1'))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   // key: a second click on a link to a part of this same page scrolls there again
   }, [pathname, hash, hash && key])
+}
+
+/** For a heading or a page part, which cannot have the focus by itself. */
+function focusOn(element) {
+  if (!element) return
+  element.tabIndex = -1
+  element.focus({ preventScroll: true })
+}
+
+/** First stop of the Tab key, and only visible then. */
+function SkipLink() {
+  const skip = (e) => {
+    e.preventDefault() // keeps #content out of the address
+    const main = document.getElementById('content')
+    focusOn(main)
+    main?.scrollIntoView()
+  }
+  return (
+    <a href="#content" onClick={skip}
+      className="sr-only focus:not-sr-only focus:fixed focus:z-[400] focus:top-3 focus:left-3 focus:px-4 focus:py-3
+                 focus:rounded-xl focus:bg-white focus:text-brand-700 focus:font-semibold focus:shadow-xl">
+      Skip to content
+    </a>
+  )
 }
 
 export default function App({ prerendered = false }) {
@@ -71,7 +100,7 @@ export default function App({ prerendered = false }) {
     localStorage.setItem('bh_dark', darkMode)
   }, [hydrated, darkMode])
 
-  useScrollToTop()
+  useStartAtTop()
 
   if (loading) return <LoadingScreen />
 
@@ -81,7 +110,7 @@ export default function App({ prerendered = false }) {
   return (
     <AnimatePresence initial={!prerendered}>
       <div key="app" className={darkMode ? 'dark' : ''}>
-        <FloatingWhatsApp />
+        <SkipLink />
         <Routes>
           <Route path="/" element={
             <LandingPage darkMode={darkMode} setDarkMode={setDarkMode} />
@@ -173,6 +202,7 @@ export default function App({ prerendered = false }) {
             <NotFound darkMode={darkMode} setDarkMode={setDarkMode} />
           } />
         </Routes>
+        <FloatingWhatsApp />
       </div>
     </AnimatePresence>
   )

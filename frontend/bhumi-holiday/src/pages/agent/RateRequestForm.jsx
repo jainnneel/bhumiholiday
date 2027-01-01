@@ -28,7 +28,7 @@ export default function RateRequestForm({ initial = {}, saving, onSend, onClose 
     onSend({ service: form.service, trip: form.trip.trim(), details: form.details.trim(), travellers: Number(form.travellers) })
   }
 
-  const cls = (key) => `input-premium ${errors[key] ? '!border-red-400' : ''}`
+  const cls = (key) => `input-premium ${errors[key] ? '!border-red-500' : ''}`
 
   return (
     <form onSubmit={submit} noValidate className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4 sm:p-5 space-y-4">

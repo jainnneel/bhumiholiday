@@ -96,7 +96,7 @@ const rows = [
 ['Guest','Login','Performance','Time to send a code','2 runs','Measure','About 1 s','3.7 s and 4.9 s',F,'BUG-030','otp-resend.mjs'],
 ['Guest','Access','Guarded pages','Dashboard, agent and admin pages as a guest','/dashboard, /agent, /admin','Open','Login or 404','Login or 404, no data shown',P,'',SH+'guest/admin-guest.png'],
 ['Guest','Signup','Validation','Invalid email in step 1','abc','Send OTP','Error','Error, nothing sent',P,'',SH+'auth/signup.png'],
-['Guest','Signup','Registration','Steps 2 to 4 (verify, profile, billing)','New email needed','','','Needs a new mailbox and an OTP',B,'',''],
+['Guest','Signup','Registration','All 4 steps, wrong values and Back (28 Dec)','New email, test data','Verify, profile, billing, create','Clear errors, data kept, one account','Account created, one request on a double click, My trips opens and stays after refresh',P,'','Signup run on 28 December (one-time script, removed)'],
 ['Traveller','Login','OTP','Sign in','Test account','Owner typed the code','My Trips opens','My Trips opens',P,'',''],
 ['Traveller','Navigation','Access','Admin and agent pages','/admin/leads, /agent','Open','No access','404, and the agent application form',P,'','traveller-probe.mjs'],
 ['Traveller','Navigation','Access','Login and signup while signed in','','Open','Redirect','Redirect to My Trips',P,'','traveller-probe.mjs'],
@@ -114,7 +114,7 @@ const rows = [
 ['Traveller','Tickets','Download','3 older tickets','Agent test account, traveller view','Click Download','PDF files','3 PDF files',P,'',SH+'agent/dashboard-old-tickets.png'],
 ['Traveller','Tickets','Content','Business details and spelling','3 PDF files','Read','Correct','Gmail address and several mistakes',F,'BUG-012, BUG-037',''],
 ['Traveller','Tickets','Upcoming trip','Check-in reminder','No upcoming ticket','','','No test data for an upcoming trip',B,'',''],
-['Traveller','Login','Sign-out','Sign out','','','','Not run: the account had reached the hourly code limit',N,'',''],
+['Traveller','Login','Sign-out','Sign out, then open My trips (28 Dec)','New test account','Sign out, open /dashboard','Login page','Login page',P,'','Signup run on 28 December (one-time script, removed)'],
 ['Agent','Application','State','Rejected agent signs in','Application 1','Open /agent','Clear message','Clear message with Apply again and Contact us',P,'',SH+'agent/agent-home.png'],
 ['Agent','Application','Validation','Empty form, bad GST number and PAN','123; 14 characters; ABCDE1234','Send','Errors, nothing sent','Clear errors, focus on first',P,'',SH+'agent/apply-empty.png'],
 ['Agent','Application','State','Approved agent opens the form','','Open /agent/apply','Redirect or message','Empty form shown',F,'BUG-028','agent-signout.mjs'],
@@ -166,8 +166,8 @@ const rows = [
 ['Cross-role','Agent booking','Agent gets the ticket','AGT-10002','Open My enquiries','PNR or ticket','Nothing',F,'BUG-006',SH+'agent/enquiries-final.png'],
 ['Cross-role','Agent booking','Cancel frees the coupon','AGT-10003','Cancel','1 use free again','"1 booking left", admin shows 1 of 2',P,'',SH+'agent/enquiries-final.png'],
 ['Cross-role','Agent booking','No actions after issue or cancel','AGT-10002, AGT-10003','Look for buttons','None, or only valid ones','Only Change cost on the issued one',P,'',SH+'admin/bookings-final.png'],
-['Cross-role','Agent booking','Request expires after 24 hours','','','','','Needs 24 hours',B,'',''],
-['Cross-role','Notifications','Emails to team and agent','','','','','No access to the mailboxes',B,'',''],
+['Cross-role','Agent booking','Request expires after 24 hours (28 Dec)','AGT-10001','Look after the deadline','Expired, coupon free again','Expired, coupon shows 0 used or reserved',P,'','Seen in Agent bookings and Agent coupons'],
+['Cross-role','Notifications','Emails to team and agent','','Tested by the owner','Emails arrive','The owner reports this as tested (28 Dec)',P,'','Owner'],
 ['Guest','Flight search','Airport field','Type an airport key by key (retest, 28 Dec)','goa, mumbai, delhi','Type on the keyboard','Every letter kept','First letter lost',F,'BUG-050','regression.spec.mjs'],
 ];
 const pre = { Guest: 'Not signed in.', Traveller: 'Signed in as the test traveller.', Agent: 'Signed in as the test agent.', Admin: 'Signed in as admin.', 'Cross-role': 'All three roles signed in in separate windows.' }; const n = {};

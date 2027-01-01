@@ -89,7 +89,7 @@ export default function CouponSuccess({ darkMode, setDarkMode }) {
       {showConfetti && <Confetti />}
       <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
 
-      <main className="flex-1 flex items-center justify-center px-4 py-24 relative z-20">
+      <main id="content" className="flex-1 flex items-center justify-center px-4 py-24 relative z-20">
         <div className="w-full max-w-lg text-center bg-gray-50 dark:bg-gray-950 rounded-3xl px-4 py-6">
 
           {/* Success animation */}

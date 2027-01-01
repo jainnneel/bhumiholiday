@@ -67,7 +67,7 @@ export default function AgentArea({ darkMode, setDarkMode }) {
   if (state !== 'APPROVED') {
     const { title, text } = MESSAGES[state]
     return (
-      <main className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center px-6 text-center">
+      <main id="content" className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center px-6 text-center">
         <div className="max-w-md">
           <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-3">{title}</h1>
           <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-6">{text}</p>
@@ -120,7 +120,7 @@ export default function AgentArea({ darkMode, setDarkMode }) {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-3 sm:px-6 py-5">
+      <main id="content" className="max-w-5xl mx-auto px-3 sm:px-6 py-5">
         <Routes>
           <Route path="/" element={<AgentHome agent={agent} onRefused={onRefused} />} />
           <Route path="enquiries" element={<AgentBookings agent={agent} onRefused={onRefused} />} />

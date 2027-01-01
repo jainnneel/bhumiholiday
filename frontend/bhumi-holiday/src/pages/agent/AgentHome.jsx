@@ -101,7 +101,7 @@ export default function AgentHome({ agent, onRefused }) {
   }
 
   useEffect(() => {
-    if (result?.flights.length) resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (result?.flights.length) resultsRef.current?.scrollIntoView({ block: 'start' })
   }, [result])
 
   const book = async (key, request) => {

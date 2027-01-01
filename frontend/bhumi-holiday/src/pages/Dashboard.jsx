@@ -31,15 +31,15 @@ export default function Dashboard({ darkMode, setDarkMode }) {
       <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
 
       {/* Hero */}
-      <main className="flex-1 flex flex-col">
+      <main id="content" className="flex-1 flex flex-col">
       <div className="bg-hero pt-24 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div {...fadeUp(0)}>
-            <p className="text-white/80 text-sm font-medium uppercase tracking-widest mb-1">My account</p>
+            <p className="text-white/90 text-sm font-medium uppercase tracking-widest mb-1">My account</p>
             <h1 className="text-3xl md:text-4xl font-black text-white mb-2">
               Hi, {firstName} 👋
             </h1>
-            <p className="text-white/85 text-lg">
+            <p className="text-white/90 text-lg">
               {coupon ? 'Your trips, tickets and coupon.' : 'Your trips and tickets.'}
             </p>
           </motion.div>

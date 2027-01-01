@@ -17,3 +17,6 @@ const app = (
 
 if (prerendered) hydrateRoot(container, app)
 else             createRoot(container).render(app)
+
+// Not with index.css, which the first text has to wait for. See scripts/icons.mjs.
+import('./icon-images.css')

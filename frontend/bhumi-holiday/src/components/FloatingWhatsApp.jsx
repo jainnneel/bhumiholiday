@@ -30,8 +30,8 @@ const ACTIONS = [
   },
 ]
 
-/** Elements the bubble must never cover: form submit buttons and anything marked data-avoid-fab. */
-const AVOID_SELECTOR = '[data-avoid-fab], form button[type="submit"]'
+/** Elements the bubble must never cover: the fields and buttons of forms, and anything marked data-avoid-fab. */
+const AVOID_SELECTOR = '[data-avoid-fab], form :is(input, select, textarea, button)'
 const OVERLAP_MARGIN = 8 // px of breathing room around the bubble
 
 function rectsOverlap(a, b, margin) {
@@ -43,7 +43,21 @@ export default function FloatingWhatsApp() {
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const [covering, setCovering] = useState(false)
+  const areaRef = useRef(null)
   const bubbleRef = useRef(null)
+
+  // A tap anywhere else closes the options, and so does Escape, which gives the focus back to the bubble.
+  useEffect(() => {
+    if (!open) return undefined
+    const onPointerDown = (e) => { if (!areaRef.current?.contains(e.target)) setOpen(false) }
+    const onKeyDown = (e) => { if (e.key === 'Escape') { setOpen(false); bubbleRef.current?.focus() } }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
 
   // Fade the bubble out while it would sit on top of a primary action button —
   // on phones it covered the right edge of "Search Flights" on /search. Checked
@@ -80,6 +94,7 @@ export default function FloatingWhatsApp() {
 
   return (
     <div
+      ref={areaRef}
       className={`fixed bottom-5 right-4 sm:right-6 z-[300] flex flex-col items-end gap-3 transition-opacity duration-200
         ${hidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
       aria-hidden={hidden || undefined}
@@ -106,7 +121,7 @@ export default function FloatingWhatsApp() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setOpen(false)}
-                className={`flex items-center gap-2.5 text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-lg transition-all ${a.color}`}
+                className={`flex items-center gap-2.5 text-white text-sm font-semibold px-4 py-3 rounded-2xl shadow-lg transition-all ${a.color}`}
               >
                 <i className={`fas ${a.icon} text-sm`} />{a.label}
               </a>

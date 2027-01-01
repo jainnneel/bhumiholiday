@@ -45,7 +45,7 @@ export default function AdminArea({ darkMode, setDarkMode }) {
   if (access !== 'allowed' && access !== 'refused' && user?.admin) {
     const signInAgain = () => { logout(); navigate('/login?next=/admin/leads') }
     return (
-      <main className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center px-6 text-center">
+      <main id="content" className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center px-6 text-center">
         <div>
           <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
             {access === 'expired' ? 'Please sign in again' : 'The server did not answer'}
@@ -90,7 +90,7 @@ export default function AdminArea({ darkMode, setDarkMode }) {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-3 sm:px-6 py-6">
+      <main id="content" className="max-w-6xl mx-auto px-3 sm:px-6 py-6">
         <Routes>
           <Route path="/" element={<Navigate to="/admin/leads" replace />} />
           <Route path="leads" element={<AdminLeads />} />

@@ -36,7 +36,7 @@ export default function CheckMyQuotePage({ darkMode, setDarkMode }) {
         intro="Got a price for a flight, hotel or holiday package? Send it to us before you pay. We'll show you what's missing and try to get you a better deal."
       />
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
+      <main id="content" className="max-w-5xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
         <section aria-label="Enquiry form" className={`${cardCls} shadow-xl p-5 sm:p-8 lg:col-span-3`}>
           <EnquiryForm source={packageSlug ? 'PACKAGE' : 'CHECK_MY_QUOTE'} packageSlug={packageSlug} destination={destination} withQuote />
         </section>

@@ -9,7 +9,7 @@ export const SERVICES = [
   { icon: 'fa-globe',          title: 'International flights', text: 'Tell us your cities and dates, and we reply with the options.', link: SEND_TRIP },
   { icon: 'fa-hotel',          title: 'Hotels',                text: 'Send us the city, dates and the kind of hotel you like. We check rates and what they include.', link: SEND_TRIP },
   { icon: 'fa-umbrella-beach', title: 'Holiday packages',      text: 'Have a package quote already? We go through it with you and look for a better price.', link: { to: '/check-my-quote', label: 'Check my quote' } },
-  { icon: 'fa-users',          title: 'Group bookings',        text: 'Travelling with ten or more people? Ask us for one quote for everyone.', link: { to: '/group-booking', label: 'Get a group quote' } },
+  { icon: 'fa-users',          title: 'Group bookings',        text: 'Travelling with family, friends or wedding guests? Ask us for one quote for everyone.', link: { to: '/group-booking', label: 'Get a group quote' } },
 ]
 
 /** Only while the train switch in /admin/settings is on. */

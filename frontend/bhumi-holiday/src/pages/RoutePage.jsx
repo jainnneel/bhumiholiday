@@ -71,7 +71,7 @@ function RouteDetails({ route, darkMode, setDarkMode }) {
 
       <PageHeader title={routeName(route)} intro={route.intro} />
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 space-y-10">
+      <main id="content" className="max-w-5xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 space-y-10">
         <section aria-label="Search live fares" className={`${cardCls} shadow-xl p-4 sm:p-6 md:p-8`}>
           <FlightSearchWidget navigates initial={{ from: ORIGIN.airport, to: route.airport }} />
         </section>
@@ -150,7 +150,7 @@ function RouteDetails({ route, darkMode, setDarkMode }) {
             {FLIGHT_ROUTES.filter((r) => r.slug !== route.slug).map((r) => (
               <li key={r.slug}>
                 <Link to={routePath(r)}
-                  className={`${cardCls} inline-block px-4 py-2.5 text-sm font-semibold text-brand-600 dark:text-brand-400 hover:border-brand-300 dark:hover:border-brand-600 transition-colors`}>
+                  className={`${cardCls} inline-block px-4 py-3 text-sm font-semibold text-brand-600 dark:text-brand-400 hover:border-brand-300 dark:hover:border-brand-600 transition-colors`}>
                   {ORIGIN.city} to {r.city}
                 </Link>
               </li>

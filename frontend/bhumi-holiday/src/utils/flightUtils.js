@@ -104,21 +104,20 @@ export function clampCount(value, min, max, fallback) {
 }
 
 /**
- * Checks a search before it is sent. Returns a message for the visitor, or null
- * when the search is valid. Mirrors the backend's checks so the visitor gets a
- * clear message instead of a server error.
+ * Checks a search before it is sent. Returns { field: 'from' | 'to' | 'date', text } for the first
+ * thing to correct, or null when the search is valid. Mirrors the backend's checks so the visitor
+ * gets a clear message instead of a server error.
  */
 export function validateSearch({ from, to, date }) {
-  if (!from || !to) return 'Please choose both departure and destination airports from the list.'
+  // Some airports abroad have no code in their label. Those trips go to WhatsApp, which does not need it.
+  const abroad = !!from && !!to && isInternationalSearch({ from, to })
   const fromCode = airportCode(from)
   const toCode   = airportCode(to)
-  // Some airports abroad have no code in their label. Those trips go to WhatsApp, which does not need it.
-  if ((!fromCode || !toCode) && !isInternationalSearch({ from, to })) {
-    return 'Please choose both airports from the suggestions list.'
-  }
-  if (from === to || (fromCode && fromCode === toCode)) return 'Departure and destination airports must be different.'
-  if (!isValidIsoDate(date)) return 'Please choose a valid travel date.'
-  if (date < localIsoDate()) return 'Travel date cannot be in the past.'
+  if (!fromCode && !abroad) return { field: 'from', text: 'Choose the airport you leave from in the list' }
+  if (!toCode && !abroad)   return { field: 'to', text: 'Choose the airport you fly to in the list' }
+  if (from === to || (fromCode && fromCode === toCode)) return { field: 'to', text: 'Choose a different destination' }
+  if (!isValidIsoDate(date)) return { field: 'date', text: 'Choose a travel date' }
+  if (date < localIsoDate()) return { field: 'date', text: 'Choose today or a later date' }
   return null
 }
 
@@ -206,6 +205,45 @@ export function calculateDuration(fromTime, toTime) {
   return hoursText(diffHrs, diffMins)
 }
 
+/** Minutes in "1 hr 40 min". Infinity when the duration is not known, so that it sorts last. */
+function minutesIn(duration) {
+  const [, hours = 0] = /(\d+) hr/.exec(duration) || []
+  const [, minutes = 0] = /(\d+) min/.exec(duration) || []
+  return Number(hours) * 60 + Number(minutes) || Infinity
+}
+
+/** 1 when the flight lands on the day after it leaves. All airports are in one time zone. */
+function daysLater(fromTime, duration) {
+  const [hours, minutes] = String(fromTime || '').split(':').map(Number)
+  const landing = hours * 60 + minutes + minutesIn(duration)
+  return Number.isFinite(landing) ? Math.floor(landing / 1440) : 0
+}
+
+/** "+1 day", or '' for a flight that lands on the same day. */
+export const arrivalDayText = ({ arrivalDays }) =>
+  (arrivalDays > 0 ? `+${arrivalDays} ${arrivalDays === 1 ? 'day' : 'days'}` : '')
+
+/** "00:05 (+1 day)" */
+export const arrivalText = (flight) =>
+  (flight.arrivalDays > 0 ? `${flight.toTime} (${arrivalDayText(flight)})` : flight.toTime)
+
+const fareOf = (flight) => Number(flight.dicPerPerson)
+
+/** Ways to sort the results. Equal flights go by fare. */
+export const FLIGHT_SORTS = {
+  price:     { label: 'Lowest fare',        by: () => 0 },
+  departure: { label: 'Earliest departure', by: (flight) => flight.fromTime },
+  duration:  { label: 'Shortest flight',    by: (flight) => minutesIn(flight.duration) },
+}
+
+export function sortFlights(flights, sort) {
+  const { by } = FLIGHT_SORTS[sort]
+  return [...flights].sort((a, b) => {
+    const [x, y] = [by(a), by(b)]
+    return x < y ? -1 : x > y ? 1 : fareOf(a) - fareOf(b)
+  })
+}
+
 /** "28 Dec 2026" from the backend's "28/12/2026". */
 export function formatDisplayDate(dateStr) {
   return formatIsoDate((dateStr || '').split('/').reverse().join('-')) || dateStr || ''
@@ -218,6 +256,9 @@ export function normaliseFlights(apiResults, from, to, adults, children) {
     // Some rows arrive with flightName null; fall back to the carrier code so
     // the card, the WhatsApp message and the e-ticket never print "null".
     const flightName = obj.flightName || getCarrierCode(obj.sectorKeys)
+    const duration = obj.duration
+      ? flightTime(String(obj.duration))
+      : calculateDuration(obj.fromTime, obj.toTime)
 
     return {
     rowId:           index,
@@ -233,9 +274,8 @@ export function normaliseFlights(apiResults, from, to, adults, children) {
     formattedDate:   formatDisplayDate(obj.fromDate),
     ticketDate:      obj.fromDate, // "28/12/2026", the only form the ticket service reads
     time:            obj.fTime,
-    duration:        obj.duration
-                       ? flightTime(String(obj.duration))
-                       : calculateDuration(obj.fromTime, obj.toTime),
+    duration,
+    arrivalDays:     daysLater(obj.fromTime, duration),
     adult:           adults,
     child:           children,
     infrants:        0,
@@ -252,7 +292,8 @@ export function normaliseFlights(apiResults, from, to, adults, children) {
     routePath:       getRoutePath(obj.sectorKeys),
     hasPersonDiscount: obj.perPerson !== obj.dicPerPerson,
     hasTotalDiscount:  obj.price    !== obj.discPrice,
-    seatLeft:        obj.seatLeft,
+    // obj.seatLeft is left out on purpose: the supplier repeats the number of travellers
+    // searched for, so "1 seat left" was not true.
     }
   })
 }

@@ -35,6 +35,18 @@ npm run build
 npm run preview
 ```
 
+### Add an icon
+
+Write `<i className="fas fa-name" />`, then add its picture. The build stops if one is missing. Needs Node 21 or newer.
+
+```bash
+npm pack @fortawesome/fontawesome-free@6.5.0
+tar -xzf fortawesome-fontawesome-free-6.5.0.tgz
+node scripts/icons.mjs package
+```
+
+Delete the downloaded file and the `package` folder afterwards.
+
 ## Project Structure
 
 ```

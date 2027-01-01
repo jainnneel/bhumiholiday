@@ -35,13 +35,14 @@ const TIPS = [
 ]
 
 const EMPTY = {
-  occasion: OCCASIONS[0], from: 'Ahmedabad', to: '', departDate: '', returnDate: '',
+  occasion: '', from: 'Ahmedabad', to: '', departDate: '', returnDate: '',
   travellers: '', name: '', mobile: '', notes: '',
 }
 
 /** In the order of the fields on the page, because the focus goes to the first one that is wrong. */
 function validate(form, isReturn) {
   const errors = {}
+  if (!form.occasion) errors.occasion = 'Choose what the trip is for'
   if (!/^\d{1,3}$/.test(form.travellers.trim()) || Number(form.travellers) < 2) {
     errors.travellers = 'Enter the number of travellers, from 2 to 999'
   }
@@ -81,7 +82,7 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
     if (firstWrong) {
       const field = document.getElementById(`group-${firstWrong}`)
       field?.focus({ preventScroll: true })
-      field?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      field?.scrollIntoView({ block: 'center' })
       return
     }
     send()
@@ -123,7 +124,7 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
       aria-invalid={!!errors[key]}
       aria-describedby={errors[key] ? `group-${key}-error` : undefined}
       maxLength={120}
-      className={`input-premium ${errors[key] ? '!border-red-400' : ''}`}
+      className={`input-premium ${errors[key] ? '!border-red-500' : ''}`}
       {...props}
     />
   )
@@ -147,7 +148,7 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
         intro="One quote for the whole party. Tell us the route, dates and number of travellers, and our team replies on WhatsApp."
       />
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 space-y-10">
+      <main id="content" className="max-w-5xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 space-y-10">
         <section className={`${cardCls} shadow-xl p-6 sm:p-8`}>
           <h2 className={h2Cls}>Get a group quote</h2>
           {status === 'saved' || status === 'failed' ? (
@@ -159,8 +160,11 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
           ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <Field id="group-occasion" label="What is the trip for?">
-                <select id="group-occasion" value={form.occasion} onChange={(e) => set('occasion', e.target.value)} className="input-premium">
+              <Field id="group-occasion" label="What is the trip for?" error={errors.occasion}>
+                <select id="group-occasion" value={form.occasion} onChange={(e) => set('occasion', e.target.value)}
+                  aria-invalid={!!errors.occasion} aria-describedby={errors.occasion ? 'group-occasion-error' : undefined}
+                  className={`input-premium ${errors.occasion ? '!border-red-500' : ''}`}>
+                  <option value="">Choose</option>
                   {OCCASIONS.map((o) => <option key={o}>{o}</option>)}
                 </select>
               </Field>
@@ -179,7 +183,7 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
               <legend className={labelCls}>Trip</legend>
               <div className="flex gap-6">
                 {[[true, 'Return'], [false, 'One way']].map(([value, text]) => (
-                  <label key={text} className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 cursor-pointer py-1">
+                  <label key={text} className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 cursor-pointer py-3 -my-2">
                     <input type="radio" name="group-trip" checked={isReturn === value} onChange={() => setIsReturn(value)} className="w-4 h-4 accent-brand-600" />
                     {text}
                   </label>

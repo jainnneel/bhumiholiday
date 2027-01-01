@@ -14,6 +14,7 @@ export default function Navbar({ darkMode, setDarkMode }) {
   const menuButton = useRef(null)
   const dropButton = useRef(null)
   const dropArea   = useRef(null)
+  const navArea    = useRef(null)
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 10)
@@ -29,7 +30,10 @@ export default function Navbar({ darkMode, setDarkMode }) {
       setMenuOpen(false); setDropOpen(false)
       ;(menuOpen ? menuButton : dropButton).current?.focus()
     }
-    const onPointerDown = (e) => { if (!dropArea.current?.contains(e.target)) setDropOpen(false) }
+    const onPointerDown = (e) => {
+      if (!dropArea.current?.contains(e.target)) setDropOpen(false)
+      if (!navArea.current?.contains(e.target)) setMenuOpen(false)
+    }
     document.addEventListener('keydown', onKey)
     document.addEventListener('pointerdown', onPointerDown)
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onPointerDown) }
@@ -39,7 +43,11 @@ export default function Navbar({ darkMode, setDarkMode }) {
     logout(); navigate('/'); setDropOpen(false)
   }
 
-  const isActive = (path) => location.pathname === path
+  /** Props of a link to a page: marked when that page is open. */
+  const page = (path) => {
+    const active = location.pathname === path
+    return { to: path, 'aria-current': active ? 'page' : undefined, active }
+  }
 
   const navCls = 'bg-white shadow-sm dark:bg-gray-900'
 
@@ -47,10 +55,40 @@ export default function Navbar({ darkMode, setDarkMode }) {
 
   const linkBase = 'px-2.5 xl:px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap'
   const linkIdle = 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-800'
-  const linkActive = 'bg-brand-50 text-brand-600 dark:bg-brand-900/30 dark:text-brand-400'
+  const linkActive = 'bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300'
+
+  const barLink = (path, label) => {
+    const { active, ...link } = page(path)
+    return <Link {...link} className={`${linkBase} ${active ? linkActive : linkIdle}`}>{label}</Link>
+  }
+
+  const menuLink = (path, label, icon) => {
+    const { active, ...link } = page(path)
+    return (
+      <Link key={path} {...link} onClick={() => setMenuOpen(false)}
+        className={`flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium
+          ${active ? linkActive : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800'}`}>
+        <i className={`fas ${icon} text-brand-500 w-4`} />{label}
+      </Link>
+    )
+  }
+
+  const quoteLink = (
+    <Link to="/check-my-quote" onClick={() => setMenuOpen(false)} aria-current={location.pathname === '/check-my-quote' ? 'page' : undefined}
+      className="flex items-center justify-center gap-2 px-3 py-3 mb-2 rounded-xl text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700">
+      <i className="fas fa-clipboard-check" />Check my quote
+    </Link>
+  )
+  const commonLinks = [
+    menuLink('/search', 'Search flights', 'fa-search'),
+    menuLink('/group-booking', 'Group bookings', 'fa-users'),
+    menuLink('/how-payment-works', 'How payment works', 'fa-shield-alt'),
+    menuLink('/about', 'About us', 'fa-info-circle'),
+    menuLink('/contact', 'Contact us', 'fa-headset'),
+  ]
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${navCls}`}>
+    <nav ref={navArea} aria-label="Main" className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${navCls}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
 
@@ -61,25 +99,16 @@ export default function Navbar({ darkMode, setDarkMode }) {
 
           {/* ── Desktop Nav ── */}
           <div className="hidden lg:flex items-center gap-0.5">
-            {user ? (
+            {barLink('/search', 'Search flights')}
+            {user && barLink('/dashboard', 'My trips')}
+            {barLink('/group-booking', 'Group bookings')}
+            {!user && (
               <>
-                <Link to="/search"    className={`${linkBase} ${isActive('/search')    ? linkActive : linkIdle}`}>
-                  <i className="fas fa-search mr-1.5 text-xs" />Search flights
-                </Link>
-                <Link to="/dashboard" className={`${linkBase} ${isActive('/dashboard') ? linkActive : linkIdle}`}>
-                  <i className="fas fa-suitcase-rolling mr-1.5 text-xs" />My trips
-                </Link>
-              </>
-            ) : (
-              <>
-                <a href="/#services"    className={`${linkBase} ${linkIdle}`}>Services</a>
+                <a href="/#services" className={`${linkBase} ${linkIdle}`}>Services</a>
                 <a href="/#how-it-works" className={`${linkBase} ${linkIdle}`}>How it works</a>
               </>
             )}
-            {/* Contact is the pill on the right. */}
-            <Link to="/group-booking" className={`${linkBase} ${isActive('/group-booking') ? linkActive : linkIdle}`}>
-              Group bookings
-            </Link>
+            {barLink('/contact', 'Contact')}
           </div>
 
           {/* ── Right side ── */}
@@ -90,7 +119,7 @@ export default function Navbar({ darkMode, setDarkMode }) {
               onClick={() => setDarkMode(!darkMode)}
               aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
               aria-pressed={!!darkMode}
-              className={`p-2 min-w-[40px] min-h-[40px] rounded-lg transition-colors
+              className={`p-2 min-w-[44px] min-h-[44px] rounded-lg transition-colors
                 ${isLight
                   ? 'text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800'
                   : 'text-white/80 hover:text-white hover:bg-white/10'
@@ -99,25 +128,6 @@ export default function Navbar({ darkMode, setDarkMode }) {
             >
               <i className={`fas ${darkMode ? 'fa-sun' : 'fa-moon'} text-sm`} />
             </button>
-
-            <Link to="/check-my-quote"
-              className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all whitespace-nowrap
-                ${isLight
-                  ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-800'
-                  : 'bg-amber-400/20 text-amber-200 border-amber-400/40 hover:bg-amber-400/30'
-                }`}>
-              Check my quote
-            </Link>
-
-            {/* Contact pill */}
-            <Link to="/contact"
-              className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all
-                ${isLight
-                  ? 'border-brand-200 text-brand-600 hover:bg-brand-50 dark:border-brand-700 dark:text-brand-400 dark:hover:bg-brand-900/20'
-                  : 'border-white/30 text-white/90 hover:bg-white/10 hover:text-white'
-                }`}>
-              <i className="fas fa-headset text-xs" />Contact
-            </Link>
 
             {/* User menu / Sign-in buttons */}
             {user ? (
@@ -190,25 +200,15 @@ export default function Navbar({ darkMode, setDarkMode }) {
                 </AnimatePresence>
               </div>
             ) : (
-              <div className="hidden lg:flex items-center gap-2">
-                <Link to="/login"
-                  className={`px-3 xl:px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all
-                    ${isLight
-                      ? 'text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-900/20'
-                      : 'text-white hover:bg-white/15 border border-white/30'
-                    }`}>
-                  Sign in
-                </Link>
-                <Link to="/signup"
-                  className={`px-3 xl:px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shadow-sm transition-all
-                    ${isLight
-                      ? 'bg-brand-600 text-white hover:bg-brand-700'
-                      : 'bg-white text-brand-700 hover:bg-white/90'
-                    }`}>
-                  Get started
-                </Link>
-              </div>
+              <div className="hidden lg:block">{barLink('/login', 'Sign in')}</div>
             )}
+
+            {/* The one thing we want visitors to do */}
+            <Link to="/check-my-quote" aria-current={location.pathname === '/check-my-quote' ? 'page' : undefined}
+              className="hidden lg:inline-flex items-center h-10 px-4 rounded-xl bg-brand-600 text-white text-sm font-semibold
+                         whitespace-nowrap shadow-sm hover:bg-brand-700 transition-colors">
+              Check my quote
+            </Link>
 
             {/* Mobile hamburger */}
             <button
@@ -216,7 +216,7 @@ export default function Navbar({ darkMode, setDarkMode }) {
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
-              className={`lg:hidden p-2 min-w-[40px] min-h-[40px] rounded-lg transition-colors
+              className={`lg:hidden p-2 min-w-[44px] min-h-[44px] rounded-lg transition-colors
                 ${isLight
                   ? 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800'
                   : 'text-white hover:bg-white/10'
@@ -250,51 +250,21 @@ export default function Navbar({ darkMode, setDarkMode }) {
                       <p className="text-xs text-gray-600 dark:text-gray-300 break-all">{user.email}</p>
                     </div>
                   </div>
-                  {[
-                    { to: '/dashboard', icon: 'fa-suitcase-rolling', label: 'My trips' },
-                    { to: '/check-my-quote', icon: 'fa-clipboard-check', label: 'Check my quote' },
-                    { to: '/search',    icon: 'fa-search',       label: 'Search flights'},
-                    { to: '/group-booking', icon: 'fa-users',    label: 'Group bookings' },
-                    { to: '/contact',   icon: 'fa-headset',      label: 'Contact us'   },
-                    ...(user.agentStatus ? [{ to: '/agent', icon: 'fa-briefcase', label: 'Agent area' }] : []),
-                    ...(user.admin ? [{ to: '/admin/leads', icon: 'fa-inbox', label: 'Leads' }] : []),
-                  ].map(({ to, icon, label }) => (
-                    <Link key={to} to={to} onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">
-                      <i className={`fas ${icon} text-brand-500 w-4`} />{label}
-                    </Link>
-                  ))}
+                  {quoteLink}
+                  {menuLink('/dashboard', 'My trips', 'fa-suitcase-rolling')}
+                  {commonLinks}
+                  {user.agentStatus && menuLink('/agent', 'Agent area', 'fa-briefcase')}
+                  {user.admin && menuLink('/admin/leads', 'Leads', 'fa-inbox')}
                   <button onClick={handleLogout}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20">
+                    className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20">
                     <i className="fas fa-sign-out-alt w-4" />Sign out
                   </button>
                 </>
               ) : (
                 <>
-                  <Link to="/check-my-quote" onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                    <i className="fas fa-clipboard-check" />Check my quote
-                  </Link>
-                  <Link to="/search" onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">
-                    <i className="fas fa-search text-brand-500" />Search flights
-                  </Link>
-                  <Link to="/group-booking" onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">
-                    <i className="fas fa-users text-brand-500" />Group bookings
-                  </Link>
-                  <Link to="/contact" onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">
-                    <i className="fas fa-headset text-brand-500" />Contact us
-                  </Link>
-                  <Link to="/login" onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800">
-                    Sign in
-                  </Link>
-                  <Link to="/signup" onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700">
-                    Get started
-                  </Link>
+                  {quoteLink}
+                  {commonLinks}
+                  {menuLink('/login', 'Sign in', 'fa-user')}
                 </>
               )}
             </div>

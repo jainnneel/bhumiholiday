@@ -13,7 +13,7 @@ export default function LegalPage({ title, updated, intro, sections, darkMode, s
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
       <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
-      <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 pt-28 pb-16">
+      <main id="content" className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 pt-28 pb-16">
         <h1 className="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white mb-2">{title}</h1>
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">Last updated: {updated}</p>
         <div className="text-gray-600 dark:text-gray-300 leading-relaxed

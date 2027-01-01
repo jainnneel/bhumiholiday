@@ -6,7 +6,7 @@ import { ENQUIRY_PATH } from '../utils/services'
 import useHydrated from '../utils/useHydrated'
 import { useAuth } from '../store/AuthContext'
 
-const linkCls = 'inline-block py-1.5 hover:text-white transition-colors'
+const linkCls = 'inline-block py-3 sm:py-1.5 hover:text-white transition-colors'
 
 export default function Footer() {
   // The year is left out of the static HTML: it would be wrong from 1 January until the next deploy.
@@ -17,10 +17,10 @@ export default function Footer() {
   return (
     <footer className="bg-gray-900 dark:bg-gray-950 text-gray-400 pt-12 pb-6">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 mb-8">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-x-4 gap-y-8 sm:gap-8 mb-8">
 
           {/* Brand */}
-          <div>
+          <div className="col-span-2 sm:col-span-1">
             <div className="mb-4">
               <BrandLogo size="md" transparent className="opacity-90 hover:opacity-100 transition-opacity" />
             </div>
@@ -30,7 +30,7 @@ export default function Footer() {
             <a
               href={waLink(WA_MSG_GENERAL)}
               target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-[#25d366]/15 text-[#25d366] border border-[#25d366]/30 text-xs font-bold px-4 py-2 rounded-full hover:bg-[#25d366]/25 transition-all"
+              className="inline-flex items-center gap-2 bg-[#25d366]/15 text-[#25d366] border border-[#25d366]/30 text-xs font-bold px-4 py-3 sm:py-2 rounded-full hover:bg-[#25d366]/25 transition-all"
             >
               <i className="fab fa-whatsapp text-sm" />Chat with us
             </a>
@@ -68,7 +68,7 @@ export default function Footer() {
               <li>
                 <a href={waLink(WA_MSG_INTERNATIONAL)}
                    target="_blank" rel="noopener noreferrer"
-                   className="py-1.5 hover:text-white transition-colors flex items-center gap-1.5">
+                   className="py-3 sm:py-1.5 hover:text-white transition-colors flex flex-wrap items-center gap-x-1.5">
                   International flights <span className="text-xs text-brand-300">(WhatsApp)</span>
                 </a>
               </li>
@@ -82,9 +82,9 @@ export default function Footer() {
           </div>
 
           {/* Popular routes */}
-          <div>
+          <div className="col-span-2 sm:col-span-1">
             <h2 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Popular routes</h2>
-            <ul className="text-sm">
+            <ul className="text-sm grid grid-cols-2 gap-x-4 sm:block">
               {FLIGHT_ROUTES.map((route) => (
                 <li key={route.slug}>
                   <Link to={routePath(route)} className={linkCls}>{ORIGIN.city} to {route.city}</Link>
@@ -94,7 +94,7 @@ export default function Footer() {
           </div>
 
           {/* Contact */}
-          <div>
+          <div className="col-span-2 sm:col-span-1">
             <h2 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Contact us</h2>
             <ul className="space-y-1 text-sm">
               <li className="flex items-center gap-2">
@@ -130,9 +130,9 @@ export default function Footer() {
             © {hydrated ? `${new Date().getFullYear()} ` : ''}{BRAND.name} – All rights reserved.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-gray-400">
-            <Link to="/privacy" className="py-1.5 hover:text-white transition-colors">Privacy policy</Link>
-            <Link to="/terms"   className="py-1.5 hover:text-white transition-colors">Terms of use</Link>
-            <Link to="/login?next=/agent" className="py-1.5 hover:text-white transition-colors">Agent login</Link>
+            <Link to="/privacy" className={linkCls}>Privacy policy</Link>
+            <Link to="/terms"   className={linkCls}>Terms of use</Link>
+            <Link to="/login?next=/agent" className={linkCls}>Agent login</Link>
             <span>Made with <span className="text-red-400">♥</span> in India</span>
             <div className="flex gap-3">
               <i className="fas fa-shield-alt text-brand-400" title="Secure" />

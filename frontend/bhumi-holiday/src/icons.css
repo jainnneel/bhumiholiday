@@ -1,0 +1,30 @@
+/*
+ * Made by scripts/icons.mjs. Do not edit: run the script again.
+ * Icons: Font Awesome Free 6 by @fontawesome, https://fontawesome.com, CC BY 4.0
+ */
+@layer components {
+  .fas, .far, .fab {
+    display: inline-block;
+    width: var(--icon-width, 1em);
+    height: 1em;
+    flex-shrink: 0;
+    vertical-align: -0.125em;
+    background-color: currentColor;
+    /* Nothing at all until the picture is there, instead of a filled square. */
+    -webkit-mask: var(--icon, linear-gradient(transparent, transparent)) center / contain no-repeat;
+    mask: var(--icon, linear-gradient(transparent, transparent)) center / contain no-repeat;
+  }
+  .fa-spin { animation: spin 2s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* Windows high contrast replaces background colours, which would hide the icons. */
+  @media (forced-colors: active) {
+    .fas, .far, .fab { background-color: CanvasText; forced-color-adjust: none; }
+  }
+
+  .fa-arrow-left, .fa-arrow-right, .fa-bars, .fa-bell, .fa-calendar-alt, .far.fa-calendar-alt, .fa-calendar-check, .fa-calendar-day, .fa-calendar-days, .fa-calendar-xmark, .fa-check, .fa-copy, .far.fa-copy, .fa-lock, .fa-passport, .fa-share-alt, .fa-subway, .fa-tag, .fa-train, .fa-user, .fa-whatsapp { --icon-width: 0.875em; }
+  .fa-building, .fa-clipboard-check, .fa-lightbulb, .fa-map-marker-alt, .fa-moon, .fa-receipt, .fa-suitcase-rolling, .fa-times, .fa-xmark { --icon-width: 0.75em; }
+  .fa-bus, .fa-id-card, .fa-map-marked-alt, .fa-plane, .fa-road, .fa-star, .fa-ticket, .fa-ticket-alt, .fa-umbrella-beach { --icon-width: 1.125em; }
+  .fa-chevron-left, .fa-chevron-right { --icon-width: 0.625em; }
+  .fa-comments, .fa-plane-arrival, .fa-plane-departure, .fa-plane-slash, .fa-smog, .fa-user-shield, .fa-users { --icon-width: 1.25em; }
+  .fa-exclamation { --icon-width: 0.125em; }
+}

@@ -25,6 +25,14 @@ All enquiries use the agency's own number, +91 89803 45600.
 | Agent application 1 (Neel Travel) | Rejected | **Approved** (the page said that it emails the agent) |
 | Show train messages | Off | Off (it was on for about 1 minute) |
 
+## Added on 28 December
+
+| Record | State | Clean-up |
+|---|---|---|
+| Customer account "Zoë QA O'Brien-Test", company QA_TEST_20261228_SIGNUP | Active, no coupon, signed out | The admin area cannot delete accounts. Remove it in the database if you do not want it. |
+| AGT-10006 | Cancelled | None |
+| AGT-10002 | Dummy PNR QATEST and a dummy PDF added | None |
+
 ## Not touched
 
 ENQ-10001, AGT-10001, coupon TEST-NEEL, all traveller coupons and all other settings.

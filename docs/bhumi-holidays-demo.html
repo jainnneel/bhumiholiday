@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Bhumi Holidays works</title>
+<style>
+:root{
+  color-scheme:light;
+  --sky:#5fbccb; --sky2:#a6dde3; --sail:#3a2221; --sail2:#5e3832; --wood:#a5694f;
+  --sun:#f6a81c; --paper:#fff; --ink:#2a1918; --soft:#6b5350;
+  --trav:#f6a81c; --agent:#c93a68; --admin:#5e3832; --bot:#1c7a58; --out:#3c6f9c;
+  --blue:#1d4ed8; --line:#e3e6ec;
+  --disp:"Bahnschrift","DIN Alternate","Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--disp);font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+
+/* ── home: the picture ─────────────────────────────── */
+.hero{background:linear-gradient(var(--sky),var(--sky2));position:relative;overflow:hidden;padding-top:26px;padding-bottom:0}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600}
+.brand img{height:52px;width:auto}
+.hero h1{font-size:clamp(34px,4.6vw,54px);max-width:16ch;margin-top:22px}
+.hero .lead{max-width:56ch;margin-top:12px;font-size:18px}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.btn{border:0;border-radius:999px;padding:13px 22px;min-height:48px;background:var(--sail);color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:10px}
+.btn:hover{background:var(--sail2)}
+.btn.alt{background:#fff;color:var(--sail)}
+.btn.alt:hover{background:#fdf0d8}
+.btn svg{width:16px;height:16px;fill:currentColor}
+.map{position:relative;height:430px;margin-top:-40px}
+.map svg.lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.node{position:absolute;transform:translate(-50%,-50%);text-align:center;width:190px}
+.node .pic{width:104px;height:104px;margin:0 auto}
+.node b{display:block;font-family:var(--disp);font-size:20px;line-height:1.1;margin-top:4px}
+.node small{display:block;font-size:14px;line-height:1.3;color:var(--ink)}
+.office{width:270px}.office .pic{width:220px;height:200px}
+.plane{width:300px}.plane .pic{width:290px;height:168px}
+.sea{position:absolute;left:0;right:0;bottom:0;height:88px;background:var(--sail)}
+.map{z-index:1;pointer-events:none}.hero .go{position:relative;z-index:2}.map .node:not(.plane) b,.map .node:not(.plane) small{color:#fff}
+.sun{position:absolute;right:7%;top:46px;width:min(24vw,300px);aspect-ratio:1;border-radius:50%;background:#fbe3ae}
+.cloud{position:absolute;width:210px;height:44px;border-radius:44px;background:#e6f5f6}
+.cloud::before{content:"";position:absolute;left:44px;bottom:12px;width:84px;height:62px;border-radius:50% 50% 0 0;background:inherit}
+.hero .in{position:relative}
+.tk{position:absolute;left:0;top:0;width:44px;height:26px;margin:-13px 0 0 -22px}
+
+/* ── home: scenes ──────────────────────────────────── */
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:30px}
+.role{border-radius:22px;padding:22px 18px 14px;background:var(--tint)}
+.role header{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.role header .pic{width:78px;height:78px;flex:none}
+.role h3{font-size:27px}
+.role header p{font-size:15px;line-height:1.35}
+.sc{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:8px;min-height:60px}
+.sc:hover{box-shadow:0 0 0 2px var(--c)}
+.sc i{width:36px;height:36px;border-radius:50%;background:var(--c);display:grid;place-items:center}
+.sc i svg{width:13px;height:13px;fill:#fff;margin-left:2px}
+.sc b{display:block;font-weight:600;line-height:1.25}
+.sc small{display:block;font-size:14px;line-height:1.3;color:var(--soft)}
+.sc time{font-size:14px;color:var(--soft);white-space:nowrap}
+.all{border:0;background:none;font-weight:600;text-decoration:underline;padding:12px 6px;min-height:44px}
+.bot{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center;margin-top:28px;padding:18px}
+.bot header{margin:0}.bot .sc{margin:0}
+
+/* ── home: who does what ───────────────────────────── */
+.who{background:var(--sail);color:#fff}
+.who .duty{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;margin-top:30px}
+.duty h3{font-size:24px;margin:10px 0 6px}
+.duty .pic{width:96px;height:96px}
+.duty p{font-size:16px;line-height:1.45}
+.duty ul{margin:12px 0 0;padding:0;list-style:none;font-size:15px;line-height:1.4}
+.duty li{padding:8px 0;border-top:1px solid #ffffff2e}
+.scroll{overflow-x:auto;margin-top:44px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:16px}
+th{text-align:left;font-weight:600}
+th,td{padding:11px 10px;border-top:1px solid #ffffff2e}
+thead th{border:0;font-family:var(--disp);font-size:18px}
+td{text-align:center}thead th+th{text-align:center}
+.y{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--sun)}
+.n{display:inline-block;width:14px;height:2px;background:#ffffff55}
+.fine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
+.fine h2{font-size:28px;margin-bottom:10px}
+.fine ul{margin:0;padding-left:20px}.fine li{margin:7px 0}
+.note{font-size:14px;color:var(--soft);margin-top:26px}
+h2.big{font-size:clamp(28px,3.4vw,42px)}
+
+/* ── player ────────────────────────────────────────── */
+#player{position:fixed;inset:0;background:var(--sky);display:none;grid-template-rows:auto minmax(0,1fr) auto;z-index:10}
+#player.open{display:grid}
+.top{display:flex;align-items:center;gap:14px;padding:8px max(16px,2vw);background:#ffffff}
+.top h2{font-size:22px;flex:1}
+.top button{border:0;background:none;min-height:44px;padding:0 10px;font-weight:600;border-radius:10px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.top button:hover{background:#f3ecea}
+.top svg{width:18px;height:18px;fill:currentColor}
+.pill{border-radius:999px;padding:4px 13px;font-size:15px;font-weight:600;color:#fff;background:var(--c);white-space:nowrap}
+.pill.dark{color:var(--ink)}
+#fit{position:relative;overflow:hidden;background:linear-gradient(var(--sky),var(--sky2))}
+#stage{position:absolute;left:50%;top:50%;transform-origin:0 0}
+.side{position:absolute;top:0;width:440px;transition:opacity .35s}
+.tag{height:62px;display:flex;align-items:center;justify-content:center;gap:10px}
+.tag .pic{width:58px;height:58px}
+.tag b{display:block;font-family:var(--disp);font-size:21px;line-height:1.05}
+.tag small{font-size:14px;line-height:1.2;display:block}
+.dev{margin:4px auto 0;background:#fff;position:relative;transition:box-shadow .35s,transform .35s}
+.dev.phone{width:318px;height:466px;border-radius:32px;border:9px solid #221413}
+.dev.laptop{width:440px;height:416px;border-radius:14px;border:9px solid #221413;border-bottom-width:9px}
+.dev.laptop::after{content:"";position:absolute;left:-30px;right:-30px;bottom:-24px;height:15px;border-radius:3px 3px 14px 14px;background:#4a302e}
+.scr{position:absolute;inset:0;overflow:hidden;border-radius:22px;background:#fff}
+.laptop .scr{border-radius:5px}
+.dev::before{content:"";position:absolute;inset:0;background:#fff;opacity:0;z-index:3;pointer-events:none;transition:opacity .35s;border-radius:22px}
+.laptop::before{border-radius:5px}
+.side.dim .dev::before{opacity:.5}
+.side.hot .dev{box-shadow:0 0 0 5px var(--sun)}
+.route{position:absolute;border-top:4px dotted #ffffffd9;height:0}
+#rec{position:absolute;width:216px;background:#fff;border-radius:12px;padding:0 0 12px;transform:translate(-50%,0);opacity:0}
+#rec::before,#rec::after{content:"";position:absolute;top:32px;width:16px;height:16px;border-radius:50%;background:#7fccd7}
+#rec::before{left:-8px}#rec::after{right:-8px}
+#rec .hd{background:var(--sail);color:#fff;font-size:14px;font-weight:600;padding:7px 14px;border-radius:12px 12px 0 0}
+#rec .no{font-family:var(--disp);font-size:25px;padding:9px 14px 0;line-height:1.1;border-top:2px dashed #e8dcd9}
+#rec .ln{font-size:14px;line-height:1.35;padding:3px 14px 0;color:var(--soft)}
+#rec .st{display:inline-block;margin:9px 14px 0;font-family:var(--disp);font-size:18px;font-weight:600;padding:2px 12px 3px;border:3px solid currentColor;border-radius:7px;color:var(--s)}
+#stage.nar #rec{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:7px 14px 8px;align-items:center}
+.nar #rec .hd{grid-column:1;background:none;color:var(--soft);padding:0;line-height:1.2}.nar #rec .no{grid-column:1;padding:0;border:0;font-size:22px}.nar #rec .ln{grid-column:1;padding:0;line-height:1.25}.nar #rec .ln~.ln{display:none}.nar #rec .st{grid-column:2;grid-row:1/4;margin:0}.nar #rec::before,.nar #rec::after{display:none}
+#later{position:absolute;transform:translate(-50%,-50%);background:var(--sun);color:var(--ink);font-family:var(--disp);font-size:19px;font-weight:600;border-radius:999px;padding:6px 18px;opacity:0;white-space:nowrap}
+.fly{position:absolute;transform:translate(-50%,-50%);text-align:center;width:150px;z-index:6}
+.fly svg{width:58px;height:44px;display:block;margin:0 auto}
+.fly span{display:inline-block;background:var(--sail);color:#fff;border-radius:8px;font-size:14px;line-height:1.25;padding:4px 10px;margin-top:5px}
+#cur{position:absolute;width:34px;height:34px;margin:-3px 0 0 -5px;z-index:8;opacity:0;pointer-events:none}
+#cur.touch{margin:-17px 0 0 -17px}
+#cur svg{width:100%;height:100%;display:block}
+.cap{background:var(--sail);color:#fff;padding:14px max(16px,3vw) 12px}
+.cap .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 28px;align-items:end}
+.words{min-height:88px}
+.cap .in{max-width:max(1240px,86vw)}
+.cap h3{font-size:clamp(22px,2.3vw,42px)}
+.cap p{font-size:clamp(16px,1.35vw,25px);line-height:1.42;margin-top:5px;max-width:78ch;text-wrap:pretty}
+.ctl{display:flex;gap:6px;align-items:center}
+.ctl button{width:48px;height:48px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;display:grid;place-items:center;font-size:15px;font-weight:600}
+.ctl button:hover{background:#ffffff3d}
+.ctl button.main{width:58px;height:58px;background:var(--sun);color:var(--ink)}
+.ctl svg{width:20px;height:20px;fill:currentColor}
+.steps{grid-column:1/-1;display:flex;gap:6px;margin-top:4px}
+.steps button{flex:1;height:26px;border:0;background:none;padding:10px 0;position:relative}
+.steps button::before{content:"";display:block;height:6px;border-radius:3px;background:#ffffff3b}
+.steps button i{position:absolute;left:0;top:10px;height:6px;border-radius:3px;background:var(--sun);width:0}
+#end{position:absolute;inset:0;background:#3a2221f7;color:#fff;display:none;place-items:center;text-align:center;padding:20px;z-index:12}
+#end.on{display:grid}
+#end h3{font-size:clamp(26px,3vw,38px)}
+#end p{margin:10px auto 0;max-width:46ch;font-size:18px}
+#end .go{justify-content:center}
+#eNext{background:var(--sun);color:var(--ink)}#eNext:hover{background:#ffbd45}
+
+/* ── the product's own screens, drawn small ─────────── */
+.ui{font:14px/1.38 "Inter","Segoe UI",system-ui,sans-serif;color:#111827;position:absolute;inset:0;display:flex;flex-direction:column;background:#fff}
+.ui p{margin:0}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-weight:700;flex:none;background:#fff}
+.bar img{height:26px}.bar span{flex:1}
+.bar .lk{font-weight:600;color:#1d4ed8;font-size:13px;flex:none}
+.tabs{display:flex;gap:3px;padding:6px 8px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:#4b5563;flex:none;white-space:nowrap;overflow:hidden}
+.tabs b{padding:5px 8px;border-radius:8px;font-weight:600}
+.tabs b.on{background:#e8efff;color:#1d4ed8}
+.bd{flex:1;overflow:hidden;padding:12px;position:relative}
+.hd1{font-size:19px;line-height:1.2;font-weight:800;letter-spacing:-.01em;margin:0 0 6px;font-family:inherit}
+.blue{background:linear-gradient(135deg,#1e3a8a,#2563eb 60%,#38bdf8);color:#fff;margin:-12px -12px 12px;padding:14px 14px 16px}
+.f{display:block;margin-bottom:9px;font-size:13px;font-weight:600;color:#374151}
+.v{display:block;font-style:normal;font-weight:500;font-size:15px;color:#111827;border:1.5px solid #dfe3ea;background:#f8fafc;border-radius:10px;padding:7px 11px;margin-top:3px;min-height:37px}
+.v:empty::before{content:attr(data-ph);color:#9ca3af}
+.v.act{border-color:#2563eb;background:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px}
+.b{display:block;width:100%;text-align:center;border-radius:11px;background:#1d4ed8;color:#fff;font-weight:700;font-size:15px;padding:10px 12px;border:1.5px solid #1d4ed8}
+.b.g{background:#117a42;border-color:#117a42}.b.o{background:#fff;color:#1d4ed8;border-color:#bcd0fb}.b.r{background:#fff;color:#b42318;border-color:#f3c1bb}
+.b.s{width:auto;display:inline-block;padding:7px 13px;font-size:14px}
+.opt{border:1.5px solid #dfe3ea;border-radius:11px;padding:9px;text-align:center;font-weight:600;font-size:15px}
+.opt.on{border-color:#2563eb;background:#e8efff;color:#1d4ed8}
+.k{border:1px solid var(--line);border-radius:13px;padding:11px 12px;margin-bottom:9px;background:#fff}
+.k.hotk{border:2px solid #ef6a5e}
+.rw{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.mut{color:#6b7280;font-size:13px}
+.big{font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.gr{color:#0b7a53}.rd{color:#b42318}.am{color:#a15c07}
+.ch{display:inline-block;font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 9px;background:#e8efff;color:#1d4ed8;white-space:nowrap}
+.ch.g{background:#d6f5e6;color:#0b5c3f}.ch.a{background:#fdeccb;color:#7a4300}.ch.x{background:#e7e9ee;color:#374151}.ch.r{background:#fde2df;color:#8f1d13}
+.tick{display:flex;gap:9px;font-size:13px;line-height:1.35;margin:4px 0 10px}
+.tick::before{content:"";width:18px;height:18px;border:2px solid #9ca3af;border-radius:5px;flex:none}
+.tick.on::before{background:#1d4ed8 linear-gradient(#fff,#fff) center/8px 8px no-repeat;border-color:#1d4ed8}
+.sugg{border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin:-4px 0 9px;font-weight:600;background:#fff;font-size:14px}
+.ok{width:46px;height:46px;border-radius:14px;background:#d6f5e6;margin:6px auto 9px;display:grid;place-items:center}
+.ok svg{width:24px;height:24px;fill:none;stroke:#0b7a53;stroke-width:3.4}
+.cen{text-align:center}
+.pre{white-space:pre-line}
+.code{display:flex;gap:7px;justify-content:center;margin:12px 0}
+.code i{width:38px;height:46px;border:2px solid #dfe3ea;border-radius:10px;font:700 21px/42px inherit;font-style:normal;text-align:center;background:#f8fafc}
+.code i.on{border-color:#2563eb;background:#fff}
+.fl .tm{font-size:19px;font-weight:800}
+.fl .mid{flex:1;text-align:center;font-size:12.5px;color:#0b7a53;border-bottom:1.5px solid #dfe3ea;margin:0 9px 7px}
+.wa{background:#efe7de}
+.wa .bar{background:#0b7a60;color:#fff;border:0}
+.wa .bd{display:flex;flex-direction:column;gap:7px;justify-content:flex-end;padding-bottom:10px}
+.m{max-width:86%;border-radius:12px;padding:7px 11px;font-size:14px;line-height:1.36;background:#fff;align-self:flex-start;white-space:pre-line}
+.m.me{align-self:flex-end;background:#d5f8c9}
+.m .att{display:flex;gap:8px;align-items:center;background:#0000000d;border-radius:8px;padding:6px 8px;margin-bottom:4px;font-weight:600}
+.att svg{width:20px;height:24px;flex:none}
+.wsend{display:flex;gap:7px;padding:8px;background:#f4f1ec;flex:none;align-items:center}
+.wsend .v{flex:1;margin:0;border-radius:19px;background:#fff;font-size:14px;max-height:60px;overflow:hidden}
+.wsend .sd{width:40px;height:40px;border-radius:50%;background:#0b7a60;flex:none;display:grid;place-items:center}
+.sd svg{width:19px;height:19px;fill:#fff}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font-size:14px;margin:0}
+.dl dt{color:#6b7280}.dl dd{margin:0;font-weight:600}
+.pdf{border:1px solid #cfd5df;border-radius:6px;padding:14px;background:#fff}
+.pop{animation:pop .3s}
+@keyframes pop{from{transform:translateY(9px);opacity:0}}
+.lit{outline:3px solid var(--sun);outline-offset:2px;border-radius:9px}
+.press{filter:brightness(.88)}
+
+@media(max-width:1000px){
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .who .duty{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bot{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:720px){
+  table{min-width:0;font-size:14px}th,td{padding:10px 3px}thead th{font-size:14px}
+  .map{height:700px;margin-top:10px}.sun{top:auto;bottom:96px;right:50%;transform:translateX(50%);width:230px}.cloud{display:none}
+  .map .node:not(.plane) b,.map .node:not(.plane) small{color:inherit}.sea{height:34px}
+  .node{width:118px}.node .pic{width:76px;height:76px}.node small{font-size:13px}.node b{font-size:17px}
+  .office{width:230px}.office .pic{width:190px;height:172px}.plane{width:230px}.plane .pic{width:190px;height:110px}
+  .who .duty,.fine{grid-template-columns:minmax(0,1fr)}
+  .top{flex-wrap:wrap;gap:2px 8px}.top h2{font-size:18px;order:3;flex:1 0 100%;padding:0 10px 4px}.top .pill{margin-left:auto}
+  .top .lbl{display:none}
+  .cap .in{grid-template-columns:minmax(0,1fr)}
+  .words{min-height:118px}
+  .ctl{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}html{scroll-behavior:auto}.side,.dev{transition:none}}
+</style>
+</head>
+<body>
+
+<main id="home">
+  <section class="hero band">
+    <div class="sun" aria-hidden="true"></div><div class="cloud" style="right:25%;top:150px" aria-hidden="true"></div><div class="cloud" style="right:-50px;top:262px" aria-hidden="true"></div>
+    <div class="in">
+      <div class="brand"><img alt="Bhumi Holidays" src="data:image/png;base64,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"></div>
+      <h1>How Bhumi Holidays works</h1>
+      <p class="lead">Customers and travel agencies ask for a trip. The Bhumi team confirms the price, checks the payment and sends the ticket. Press play to watch every step.</p>
+      <div class="go">
+        <button class="btn" data-play="all"><svg viewBox="0 0 16 16"><path d="M3 1l11 7-11 7z"/></svg><span id="allLabel">Play everything</span></button>
+        <button class="btn alt" data-play="short"><svg viewBox="0 0 16 16"><path d="M3 1l11 7-11 7z"/></svg><span id="shortLabel">Play the short version</span></button>
+      </div>
+      <div class="map" id="map" role="img" aria-label="Travellers, travel agents and WhatsApp customers send their requests to the Bhumi team, and the team sends the ticket.">
+        <svg class="lines" aria-hidden="true"></svg>
+        <div class="node" id="nT"><div class="pic" data-pic="traveller"></div><b>Traveller</b><small>asks on the website</small></div>
+        <div class="node" id="nA"><div class="pic" data-pic="agent"></div><b>Travel agent</b><small>books for their customers</small></div>
+        <div class="node" id="nB"><div class="pic" data-pic="bot"></div><b>WhatsApp assistant</b><small>answers in a chat</small></div>
+        <div class="node office" id="nO"><div class="pic" data-pic="office"></div><b>Bhumi team</b><small>confirms, checks, issues</small></div>
+        <div class="node plane" id="nP"><div class="pic" data-pic="plane"></div><b>Ticket</b><small>by email and in My trips</small></div>
+      </div>
+    </div>
+    <div class="sea" aria-hidden="true"></div>
+  </section>
+
+  <section class="band" id="scenes">
+    <div class="in">
+      <h2 class="big">Choose who you want to follow</h2>
+      <div class="cols" id="cols"></div>
+      <div id="botrow"></div>
+    </div>
+  </section>
+
+  <section class="band who">
+    <div class="in">
+      <h2 class="big">Who is responsible for what</h2>
+      <div class="duty" id="duty"></div>
+      <div class="scroll"><table id="perm"></table></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="in fine">
+      <div><h2>Always true</h2><ul id="always"></ul></div>
+      <div><h2>Not part of the product</h2><ul id="never"></ul></div>
+    </div>
+    <div class="in"><p class="note">Names, numbers, fares and dates in this demo are examples. The screens are simplified drawings of the real ones.</p></div>
+  </section>
+</main>
+
+<div id="player" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="top">
+    <button id="back"><svg viewBox="0 0 16 16"><path d="M10 1L3 8l7 7 1.6-1.6L6.200 8l5.400-5.400z"/></svg>All scenes</button>
+    <h2 id="pTitle"></h2>
+    <span class="pill" id="pRole"></span>
+    <button id="full" aria-label="Full screen"><svg viewBox="0 0 16 16"><path d="M1 1h5v2H3v3H1zM10 1h5v5h-2V3h-3zM1 10h2v3h3v2H1zM13 10h2v5h-5v-2h3z"/></svg><span class="lbl">Full screen</span></button>
+  </div>
+  <div id="fit"><div id="stage"></div>
+    <div id="end"><div><h3 id="eTitle"></h3><p id="eText"></p><div class="go"><button class="btn" id="eNext"></button><button class="btn alt" id="eAgain">Watch again</button><button class="btn alt" id="eHome">All scenes</button></div></div></div>
+  </div>
+  <div class="cap"><div class="in">
+    <div class="words" aria-live="polite"><h3 id="cT"></h3><p id="cP"></p></div>
+    <div class="ctl">
+      <button id="prev" aria-label="Previous step"><svg viewBox="0 0 16 16"><path d="M13 1v14L4 8zM2 1h2v14H2z"/></svg></button>
+      <button id="pp" class="main" aria-label="Pause"></button>
+      <button id="next" aria-label="Next step"><svg viewBox="0 0 16 16"><path d="M3 1v14l9-7zM12 1h2v14h-2z"/></svg></button>
+      <button id="spd" aria-label="Speed">1×</button>
+    </div>
+    <div class="steps" id="steps"></div>
+  </div></div>
+</div>
+
+<script>
+{
+/** Length of the movements in every step, in milliseconds. Measured with demoCheck(). */
+const DUR = {"quote":[6544,4708,1720,1830,4090,3790,4060],"flight":[4104,4980,1620,2140,8724,5580],"pay":[4320,810,3050,4670,4238,1720,810],"trips":[2408,4500,1310,1300,2940],"abroad":[2030,4510,5350],"group":[9000,1720,3330,4170],"apply":[4328,10740,3130,2420,4430,3020],"asearch":[5180,1740,4660,1720,1830],"aissue":[1920,2260,3700,6204,2750],"achange":[4756,2260,3440,3540],"arate":[6764,2250,5296],"lead":[850,2020,3210,5400,2140,2692],"eticket":[1750,7684,1720,3150],"acoupon":[430,6160,2850,2260,1940],"ccoupon":[430,8396,2260],"settings":[4166,3790,3994],"chat":[3480,3700,3104,3480,2290,1420]}
+const LOGO = 'data:image/png;base64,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'
+const $ = (s) => document.querySelector(s)
+const REDUCE = matchMedia('(prefers-reduced-motion:reduce)').matches
+
+/* ── drawings ─────────────────────────────────────────────── */
+let uid = 0
+/** A person from the chest up, lit from the left. */
+const person = ({ bg, skin, hair, cloth, back = '', front = '', extra = '' }) => {
+  const id = 'c' + (++uid)
+  return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="60" cy="60" r="57"/></clipPath></defs>
+  <circle cx="60" cy="60" r="57" fill="${bg}"/><g clip-path="url(#${id})">
+  <path d="${back}" fill="${hair}"/>
+  <path d="M12 124c0-28 20-40 48-40s48 12 48 40z" fill="${cloth}"/><path d="M60 84c28 0 48 12 48 40H72c4-14 0-28-12-40z" fill="#0002"/>
+  <path d="M51 66h18v18c0 5-4 9-9 9s-9-4-9-9z" fill="${skin}"/><path d="M51 74c6 6 13 5 18-2v5c-6 6-13 6-18 1z" fill="#0002"/>
+  <path d="M41 46c0-14 8-22 19-22s19 8 19 22c0 16-9 28-19 28S41 62 41 46z" fill="${skin}"/><path d="M66 25c9 3 13 11 13 21 0 16-9 28-19 28 9-6 14-22 6-49z" fill="#0001"/>
+  <path d="${front}" fill="${hair}"/>
+  <circle cx="52.500" cy="49" r="2.100" fill="#2a1918"/><circle cx="67.500" cy="49" r="2.100" fill="#2a1918"/><path d="M53 60c4 4.500 10 4.500 14 0" fill="none" stroke="#2a1918" stroke-width="2.200" stroke-linecap="round"/>
+  ${extra}</g></svg>`
+}
+const PIC = {
+  traveller: () => person({ bg: '#fde3ad', skin: '#c98e66', hair: '#3a2221', cloth: '#f6a81c',
+    back: 'M34 50c-2-24 10-34 26-34s28 10 26 34c-1 16 4 26 6 38H28c2-12 7-22 6-38z',
+    front: 'M39 50c-1-20 8-29 21-29s22 9 21 29c-3-9-8-14-15-17-5 6-17 7-23 7-2 3-3 6-4 10z',
+    extra: '<path d="M34 86l7 40M86 86l-7 40" stroke="#1c7a58" stroke-width="8"/>' }),
+  agent: () => person({ bg: '#f6cbd8', skin: '#a86f4b', hair: '#221413', cloth: '#c93a68',
+    front: 'M39 46c-4-20 8-27 21-27 15 0 25 8 21 27-2-6-4-9-7-11-9 2-20 1-26-3-4 4-7 8-9 14z',
+    extra: '<path d="M46 86l14 22 14-22" fill="none" stroke="#fff" stroke-width="3.500"/><rect x="50" y="104" width="20" height="15" rx="3" fill="#fff"/><path d="M54 110h12" stroke="#c93a68" stroke-width="3"/>' }),
+  admin: () => person({ bg: '#ecd3c4', skin: '#b97f58', hair: '#221413', cloth: '#5e3832',
+    back: 'M46 18a14 12 0 1 1 28 0 14 12 0 1 1-28 0z',
+    front: 'M39 48c-3-20 8-28 21-28s24 8 21 28c-4-10-10-15-21-15s-17 5-21 15z',
+    extra: '<path d="M40 52C38 30 48 18 60 18s22 12 20 34" fill="none" stroke="#f6a81c" stroke-width="4"/><rect x="35" y="46" width="9" height="15" rx="4" fill="#f6a81c"/><rect x="76" y="46" width="9" height="15" rx="4" fill="#d98c08"/><path d="M40 60c1 9 6 13 14 13" fill="none" stroke="#f6a81c" stroke-width="3"/>' }),
+  bot: () => `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="#bfe5d3"/><path d="M26 34h68a10 10 0 0 1 10 10v34a10 10 0 0 1-10 10H54L34 104V88h-8a10 10 0 0 1-10-10V44a10 10 0 0 1 10-10z" fill="#1c7a58"/><path d="M94 34a10 10 0 0 1 10 10v34a10 10 0 0 1-10 10H70c14-12 20-30 18-54z" fill="#0003"/><circle cx="46" cy="58" r="6" fill="#fff"/><circle cx="74" cy="58" r="6" fill="#fff"/><path d="M48 72c7 6 17 6 24 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`,
+  supplier: () => `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="#cfe0ee"/><path d="M60 14c6 0 9 9 9 20v14l34 24v9L69 71v19l11 9v7l-20-6-20 6v-7l11-9V71L17 81v-9l34-24V34c0-11 3-20 9-20z" fill="#3c6f9c"/><path d="M60 14c6 0 9 9 9 20v14l34 24v9L69 71v19l11 9v7l-20-6z" fill="#0002"/></svg>`,
+  mail: () => `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="#fde3ad"/><rect x="24" y="38" width="72" height="48" rx="6" fill="#fff"/><path d="M24 44l36 26 36-26v-1a5 5 0 0 0-5-5H29a5 5 0 0 0-5 5z" fill="#f6a81c"/></svg>`,
+  office: () => `<svg viewBox="0 0 220 200" aria-hidden="true"><path d="M0 194h220" stroke="#3a2221" stroke-width="12"/><path d="M34 40h152v150H34z" fill="#fff"/><path d="M146 40h40v150h-40z" fill="#e5d5cf"/><path d="M26 28h168v14H26z" fill="#a5694f"/><path d="M26 76h168v32H26z" fill="#3a2221"/><text x="110" y="99" text-anchor="middle" font-family="Bahnschrift,DIN Alternate,Arial Narrow,sans-serif" font-weight="600" font-size="20" fill="#fff" letter-spacing=".5">BHUMI HOLIDAYS</text><g fill="#5fbccb"><path d="M50 50h22v18H50zM86 50h22v18H86zM122 50h22v18h-22z"/><path d="M48 122h52v44H48z"/></g><path d="M158 50h20v18h-20z" fill="#3f93a2"/><path d="M48 122h22l-22 26z" fill="#fff8"/><path d="M118 122h38v68h-38z" fill="#5e3832"/><path d="M137 122h19v68h-19z" fill="#3a2221"/><circle cx="132" cy="158" r="3" fill="#f6a81c"/><path d="M42 114h64l6 12H36z" fill="#f6a81c"/></svg>`,
+  plane: () => `<svg viewBox="0 0 190 110" aria-hidden="true"><path d="M20 40L8 8h20l28 30z" fill="#a5694f"/><path d="M20 40L14 24h22l20 14z" fill="#5e3832"/><path d="M12 48c0-7 8-11 20-11h104c26 0 46 11 46 22s-20 19-46 19H52C28 78 12 62 12 48z" fill="#fff"/><path d="M14 54c4 14 18 24 38 24h84c26 0 46-8 46-19-22 8-150 12-168-5z" fill="#d9e6ea"/><path d="M150 45c10 2 18 6 24 11h-28z" fill="#3a2221"/><g fill="#5fbccb"><circle cx="62" cy="52" r="3.600"/><circle cx="76" cy="52" r="3.600"/><circle cx="90" cy="52" r="3.600"/><circle cx="104" cy="52" r="3.600"/><circle cx="118" cy="52" r="3.600"/><circle cx="132" cy="52" r="3.600"/></g><path d="M84 62h34L82 106H64z" fill="#f6a81c"/><path d="M104 62h14L82 106h-8z" fill="#d98c08"/></svg>`,
+}
+const slip = (c) => `<svg viewBox="0 0 44 26" aria-hidden="true"><path d="M4 1h36a3 3 0 0 1 3 3v5a4 4 0 0 0 0 8v5a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3v-5a4 4 0 0 0 0-8V4a3 3 0 0 1 3-3z" fill="${c}"/><path d="M14 3v20" stroke="#fff" stroke-width="1.500" stroke-dasharray="2 2"/><path d="M19 9h17M19 15h11" stroke="#fff" stroke-width="2.500"/></svg>`
+/** Things that travel between the two sides. */
+const FLY = {
+  slip: slip('#5e3832').replace('viewBox', 'style="height:34px" viewBox'),
+  mail: `<svg viewBox="0 0 58 44"><rect x="4" y="5" width="50" height="34" rx="5" fill="#fff"/><path d="M4 11l25 17 25-17V9a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4z" fill="#f6a81c"/></svg>`,
+  chat: `<svg viewBox="0 0 58 44"><path d="M10 3h38a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H26L14 42v-9h-4a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6z" fill="#1c7a58"/><path d="M14 14h30M14 22h20" stroke="#fff" stroke-width="3.500"/></svg>`,
+  money: `<svg viewBox="0 0 58 44"><rect x="3" y="8" width="52" height="29" rx="4" fill="#fff"/><rect x="7" y="12" width="44" height="21" rx="2" fill="#bfe5d3"/><circle cx="29" cy="22.500" r="9" fill="#1c7a58"/><path d="M25 18h8M25 21.500h8M27 18c5 0 5 6 0 6h-2l6 5" fill="none" stroke="#fff" stroke-width="1.700"/></svg>`,
+  pdf: `<svg viewBox="0 0 58 44"><path d="M15 2h20l9 9v31H15z" fill="#fff"/><path d="M35 2l9 9h-9z" fill="#c9b5b0"/><path d="M20 18h19M20 25h19M20 32h12" stroke="#a5694f" stroke-width="3"/></svg>`,
+  fares: `<svg viewBox="0 0 58 44"><rect x="6" y="3" width="46" height="38" rx="5" fill="#fff"/><path d="M12 13h20M12 22h20M12 31h20" stroke="#3c6f9c" stroke-width="3.500"/><path d="M39 13h7M39 22h7M39 31h7" stroke="#f6a81c" stroke-width="3.500"/></svg>`,
+}
+const ICON = {
+  play: '<svg viewBox="0 0 16 16"><path d="M3 1l11 7-11 7z"/></svg>', pause: '<svg viewBox="0 0 16 16"><path d="M3 1h4v14H3zM9 1h4v14H9z"/></svg>',
+  clip: '<svg viewBox="0 0 20 24"><path d="M3 1h10l5 5v17H3z" fill="#fff" stroke="#8a7a76"/><path d="M6 11h9M6 15h9M6 19h6" stroke="#a5694f" stroke-width="1.600"/></svg>',
+  send: '<svg viewBox="0 0 20 20"><path d="M2 2l16 8-16 8 3-8z"/></svg>', ok: '<svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg>',
+  arrow: '<svg viewBox="0 0 34 34"><path d="M5 3l21 13-9 2.500 5 9.500-5 2.500-5-9.500-7 6.500z" fill="#2a1918" stroke="#fff" stroke-width="2.200"/></svg>',
+  touch: '<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="#2a191888" stroke="#fff" stroke-width="3"/></svg>',
+}
+
+/* ── roles ────────────────────────────────────────────────── */
+const ROLE = {
+  traveller: { name: 'Traveller', c: 'var(--trav)', dark: true }, agent: { name: 'Travel agent', c: 'var(--agent)' },
+  admin: { name: 'Bhumi team', c: 'var(--admin)' }, bot: { name: 'WhatsApp assistant', c: 'var(--bot)' },
+}
+
+/* ── the product's screens ────────────────────────────────── */
+const burger = '<svg viewBox="0 0 20 16" width="20" height="16"><path d="M1 2h18M1 8h18M1 14h18" stroke="#374151" stroke-width="2.200"/></svg>'
+const site = (b) => `<div class="ui"><div class="bar"><img alt="" src="${LOGO}"><span>Bhumi Holidays</span>${burger}</div><div class="bd">${b}</div></div>`
+const web = (b, who = 'Sign in') => `<div class="ui"><div class="bar"><img alt="" src="${LOGO}"><span>Bhumi Holidays</span><i class="lk" style="font-style:normal">${who}</i></div><div class="bd">${b}</div></div>`
+const tabs = (all, on) => `<div class="tabs" style="flex-wrap:wrap">${all.map((t) => `<b class="${t === on ? 'on' : ''}" data-k="tab-${t}">${t}</b>`).join('')}</div>`
+const adm = (tab, b) => `<div class="ui">${tabs(['Leads', 'Agents', 'Agent bookings', 'Agent coupons', 'Traveller coupons', 'Settings'], tab)}<div class="bd">${b}</div></div>`
+const agt = (tab, b) => `<div class="ui"><div class="bar"><img alt="" src="${LOGO}"><span>Sunrise Travels</span><i class="lk" style="font-style:normal">Sign out</i></div>${tabs(['Search', 'My enquiries', 'My coupons', 'Profile'], tab)}<div class="bd">${b}</div></div>`
+const wa = (name, msgs = '', draft = '') => `<div class="ui wa"><div class="bar"><span>${name}</span></div><div class="bd" data-k="chat">${msgs}</div><div class="wsend"><i class="v" data-k="draft" data-ph="Message">${draft}</i><i class="sd" data-k="send">${ICON.send}</i></div></div>`
+const inbox = (who, b = '') => `<div class="ui"><div class="bar"><span>Email: ${who}</span></div><div class="bd" data-k="inbox">${b}</div></div>`
+const letter = (from, subj, text, extra = '') => `<div class="k"><p class="mut">${from}</p><p style="font-weight:700;font-size:15px">${subj}</p><p style="margin-top:4px">${text}</p>${extra}</div>`
+const m = (t, me) => `<div class="m${me ? ' me' : ''}">${t}</div>`
+const att = (t) => `<span class="att">${ICON.clip}${t}</span>`
+const f = (k, l, ph = '', val = '') => `<label class="f">${l}<i class="v" data-k="${k}" data-ph="${ph}">${val}</i></label>`
+const b = (k, t, c = '') => `<div class="b ${c}" data-k="${k}">${t}</div>`
+const dl = (o) => `<dl class="dl">${Object.entries(o).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`
+const okBox = `<div class="ok">${ICON.ok}</div>`
+const flight = ({ k = '', air, dep, arr, dur = '1 hr 35 min', stop = 'Non-stop', to = 'DEL', price, sub, tag = '', btn = '' }) =>
+  `<div class="k fl" data-k="${k}"><div class="rw"><b>${air}</b>${tag}</div><div class="rw" style="margin:5px 0 4px"><span><span class="tm">${dep}</span><br><span class="mut">AMD</span></span><span class="mid">${dur}<br>${stop}</span><span><span class="tm">${arr}</span><br><span class="mut">${to}</span></span></div><div class="rw"><span><span class="big gr">${price}</span><br><span class="mut">${sub}</span></span><span style="display:grid;gap:5px">${btn}</span></div></div>`
+
+/* ── clock: every wait and movement goes through it, so pause and speed always work ── */
+let playing = false, speed = 1, fast = false, now = 0, skipped = 0
+const jobs = new Set()
+const ease = (p) => p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p)
+const tween = (ms, fn) => {
+  if (fast || (REDUCE && fn)) { skipped += ms; fn?.(1); return Promise.resolve() }
+  return new Promise((ok) => jobs.add({ t: 0, ms, fn, ok }))
+}
+const wait = (ms) => tween(ms)
+let last = 0
+const tick = (t) => {
+  const d = Math.min(60, t - last) * speed; last = t
+  if (playing) {
+    now += d
+    for (const j of [...jobs]) { j.t += d; const p = Math.min(1, j.t / j.ms); j.fn?.(ease(p)); if (p === 1) { jobs.delete(j); j.ok() } }
+    drawBar()
+  }
+  requestAnimationFrame(tick)
+}
+
+/* ── stage ────────────────────────────────────────────────── */
+const stage = $('#stage')
+let wide = true, scale = 1, W = 1200, H = 540, scn = null, at = 0, t0 = 0, queue = []
+const box = {}
+const fit = () => {
+  const r = $('#fit').getBoundingClientRect()
+  const was = wide
+  wide = r.width > 760 && r.width / r.height > 1.2
+  ;[W, H] = wide ? [1200, 540] : [452, 628]
+  scale = Math.min(r.width / W, r.height / H) * .985
+  stage.style.cssText = `width:${W}px;height:${H}px;transform:translate(${-W * scale / 2}px,${-H * scale / 2}px) scale(${scale})`
+  stage.classList.toggle('nar', !wide)
+  if (was !== wide && scn) go(scn, at)
+}
+const tagHtml = (o) => `<div class="pic">${PIC[o.pic]()}</div><div><b>${o.name}</b><small>${o.job}</small></div>`
+const setStage = (s) => {
+  stage.innerHTML = `<div class="route"></div>
+  ${['L', 'R'].map((x) => `<div class="side ${x}"><div class="tag"></div><div class="dev"><div class="scr"></div></div></div>`).join('')}
+  <div id="rec"></div><div id="later"></div><div id="cur"></div>`
+  for (const x of ['L', 'R']) { box[x] = stage.querySelector('.' + x); X.who(x, s[x]) }
+  const rt = stage.querySelector('.route')
+  if (wide) { box.L.style.left = '20px'; box.R.style.right = '20px'; rt.style.cssText = 'left:380px;right:380px;top:344px'
+    $('#rec').style.cssText += ';left:600px;top:84px'; $('#later').style.cssText += ';left:600px;top:300px' }
+  else { for (const x of ['L', 'R']) { box[x].style.left = '6px'; box[x].style.top = '92px' } rt.style.display = 'none'
+    $('#rec').style.cssText += ';left:226px;top:0;width:330px'; $('#later').style.cssText += ';left:226px;top:330px;z-index:7' }
+  hot('L'); s.init?.(X)
+}
+const hot = (x) => {
+  for (const y of ['L', 'R']) { box[y].classList.toggle('hot', y === x); box[y].classList.toggle('dim', y !== x); if (!wide) box[y].style.visibility = y === x ? 'visible' : 'hidden' }
+}
+const sideOf = (el) => box.L.contains(el) ? 'L' : 'R'
+/** The newest element with this key, first on the side that is active. */
+const key = (k) => { const q = `[data-k="${k}"]`, h = stage.querySelectorAll('.hot ' + q), a = h.length ? h : stage.querySelectorAll(q); if (!a.length) throw new Error(`${scn?.id} step ${at + 1}: no "${k}" on the stage`); return a[a.length - 1] }
+const center = (el) => { const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return [(r.left + r.width / 2 - s.left) / scale, (r.top + r.height / 2 - s.top) / scale] }
+const TONE = { a: '#a15c07', g: '#0b7a53', x: '#6b7280', r: '#b42318', b: '#1d4ed8' }
+let cx = 0, cy = 0
+
+const X = {
+  wait, hot,
+  who(x, o) { box[x].querySelector('.tag').innerHTML = tagHtml(o); box[x].querySelector('.dev').className = 'dev ' + (o.dev || 'laptop'); box[x].querySelector('.scr').innerHTML = o.html || '' },
+  async scr(x, html) {
+    hot(x); const s = box[x].querySelector('.scr')
+    await tween(150, (p) => { s.style.opacity = 1 - p }); s.innerHTML = html
+    await tween(230, (p) => { s.style.opacity = p })
+  },
+  /** Scrolls the little screen until the element can be seen. */
+  async see(k) {
+    const el = key(k), c = el.closest('.bd'); hot(sideOf(el)); if (!c) return
+    const r = el.getBoundingClientRect(), q = c.getBoundingClientRect(), from = c.scrollTop
+    let d = 0
+    if (r.bottom > q.bottom - 10 * scale) d = (r.bottom - q.bottom) / scale + 14
+    if (r.top - d * scale < q.top) d = (r.top - q.top) / scale - 10
+    if (Math.abs(d) > 1) await tween(380, (p) => { c.scrollTop = from + d * p })
+  },
+  async move(k) {
+    await X.see(k); const el = key(k), c = $('#cur'), phone = box[sideOf(el)].querySelector('.phone')
+    c.className = phone ? 'touch' : ''; c.innerHTML = phone ? ICON.touch : ICON.arrow
+    const [x, y] = center(el), fx = c.style.opacity === '1' ? cx : x + 60, fy = c.style.opacity === '1' ? cy : y + 80
+    c.style.opacity = 1
+    await tween(430, (p) => { cx = fx + (x - fx) * p; cy = fy + (y - fy) * p; c.style.left = cx + 'px'; c.style.top = cy + 'px' })
+  },
+  async tap(k) {
+    await X.move(k); const el = key(k), c = $('#cur'); await wait(110)
+    el.classList.add('press'); await tween(110, (p) => { c.style.transform = `scale(${1 - .2 * p})` }); await tween(110, (p) => { c.style.transform = `scale(${.8 + .2 * p})` }); el.classList.remove('press')
+    await wait(160)
+  },
+  async type(k, text) {
+    await X.tap(k); const el = key(k); el.classList.add('act'); el.textContent = ''
+    await tween(Math.min(1100, 160 + text.length * 48), (p) => { el.textContent = text.slice(0, Math.ceil(text.length * p)) })
+    el.classList.remove('act'); await wait(120)
+  },
+  on(k, yes = true) { key(k).classList.toggle('on', yes) },
+  lit(k, yes = true) { key(k).classList.toggle('lit', yes) },
+  put(k, html) { const el = key(k); el.innerHTML = html; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop') },
+  text(k, t) { key(k).textContent = t },
+  async add(k, html) {
+    const c = key(k); hot(sideOf(c)); c.insertAdjacentHTML('beforeend', html); c.lastElementChild.classList.add('pop'); c.scrollTop = c.scrollHeight; await wait(420)
+  },
+  /** Something travels from one side to the other. */
+  async fly(kind, dir, label) {
+    $('#cur').style.opacity = 0
+    const e = document.createElement('div'); e.className = 'fly'; e.innerHTML = FLY[kind] + `<span>${label}</span>`; stage.append(e)
+    const [a, z, y, y2] = wide ? (dir === 'LR' ? [430, 770, 356, 356] : [770, 430, 356, 356]) : (dir === 'LR' ? [150, 330, 480, 230] : [330, 150, 480, 230])
+    await tween(1250, (p) => { e.style.left = a + (z - a) * p + 'px'; e.style.top = y + (y2 - y) * p - Math.sin(p * Math.PI) * 26 + 'px'; e.style.opacity = Math.min(1, p * 7, (1 - p) * 7 + .001) })
+    e.remove(); hot(dir === 'LR' ? 'R' : 'L'); await wait(200)
+  },
+  /** The record both sides share: an enquiry, an application, a booking or a ticket. */
+  async rec(hd, no, lines, st, tone = 'a') {
+    const r = $('#rec'); r.innerHTML = `<div class="hd">${hd}</div><div class="no">${no}</div>${lines.map((l) => `<div class="ln">${l}</div>`).join('')}<div class="st" style="--s:${TONE[tone]}">${st}</div>`
+    await tween(420, (p) => { r.style.opacity = p; r.style.transform = `translate(-50%,${(1 - p) * -30}px)` })
+  },
+  async stamp(st, tone, line) {
+    const s = $('#rec .st'); if (line) $('#rec .ln:last-of-type')?.replaceChildren(line)
+    s.textContent = st; s.style.setProperty('--s', TONE[tone])
+    await tween(330, (p) => { s.style.transform = `scale(${1.9 - .9 * p}) rotate(${(1 - p) * -9}deg)`; s.style.opacity = p }); await wait(250)
+  },
+  recLine(t) { const l = stage.querySelectorAll('#rec .ln'); if (l.length) l[l.length - 1].textContent = t },
+  async clear() { const r = $('#rec'); if (r.style.opacity === '1') await tween(220, (p) => { r.style.opacity = 1 - p }) },
+  async later(t) {
+    const l = $('#later'); $('#cur').style.opacity = 0; l.textContent = t
+    await tween(260, (p) => { l.style.opacity = p }); await wait(1000); await tween(260, (p) => { l.style.opacity = 1 - p })
+  },
+}
+
+/* ── playing ──────────────────────────────────────────────── */
+const read = (s) => 1000 + (s[0] + ' ' + s[1]).split(/\s+/).length * 300
+const span = (s, i) => Math.max(read(s.steps[i]), DUR[s.id]?.[i] || 0) + 700
+const secs = (s) => Math.round(s.steps.reduce((a, _, i) => a + span(s, i), 0) / 1000)
+const clockText = (n) => n < 90 ? `${Math.round(n / 5) * 5} sec` : `${Math.max(2, Math.round(n / 60))} min`
+let run = 0
+/** Keeps the address in step with the scene. Some browsers refuse this for a file opened from disk. */
+const setLink = (h) => { try { history.replaceState(null, '', h === ' ' ? location.href.split('#')[0] : h) } catch { /* the demo works without it */ } }
+const caption = () => {
+  $('#cT').textContent = scn.steps[at][0]; $('#cP').textContent = scn.steps[at][1]
+  ;[...$('#steps').children].forEach((e, i) => { e.firstChild.style.width = i < at ? '100%' : 0; e.setAttribute('aria-current', i === at) })
+}
+const drawBar = () => { const e = $('#steps').children[at]; if (e && scn) e.firstChild.style.width = Math.min(100, (now - t0) / span(scn, at) * 100) + '%' }
+const setPlaying = (v) => { playing = v; $('#pp').innerHTML = v ? ICON.pause : ICON.play; $('#pp').setAttribute('aria-label', v ? 'Pause' : 'Play') }
+
+async function go(s, from = 0) {
+  const me = ++run; jobs.clear(); $('#end').classList.remove('on')
+  if (scn !== s) $('#steps').innerHTML = s.steps.map((x, i) => `<button aria-label="Step ${i + 1}: ${x[0]}" data-i="${i}"><i></i></button>`).join('')
+  scn = s; at = from; const r = ROLE[s.role]
+  $('#pTitle').textContent = s.title; $('#pRole').textContent = r.name; $('#pRole').style.setProperty('--c', r.c); $('#pRole').classList.toggle('dark', !!r.dark)
+  setLink('#' + s.id)
+  setStage(s); caption()
+  fast = true
+  for (let i = 0; i < from; i++) { at = i; await s.steps[i][2](X) }
+  fast = false; if (me !== run) return
+  for (let i = from; i < s.steps.length; i++) {
+    at = i; t0 = now; caption()
+    await s.steps[i][2](X); if (me !== run) return
+    await wait(Math.max(700, read(s.steps[i]) - (now - t0))); if (me !== run) return
+  }
+  finish()
+}
+const finish = async () => {
+  const me = run, i = queue.indexOf(scn), n = queue[i + 1]
+  $('#eTitle').textContent = scn.ends; $('#eText').textContent = n ? `Next: ${n.title}` : 'That was the last scene in this list.'
+  $('#eNext').style.display = n ? '' : 'none'; $('#eNext').textContent = 'Play next'; $('#end').classList.add('on')
+  if (!n) return setPlaying(false)
+  await wait(3800); if (me === run) go(n)
+}
+const open = (s, list) => { queue = list; $('#player').classList.add('open'); document.body.style.overflow = 'hidden'; fit(); setPlaying(true); go(s); $('#pp').focus({ preventScroll: true }) }
+const close = () => { run++; jobs.clear(); setPlaying(false); scn = null; $('#player').classList.remove('open'); document.body.style.overflow = ''; setLink(' '); routes() }
+const jump = (i) => { if (i < 0) i = 0; if (i >= scn.steps.length) { run++; jobs.clear(); return finish() } setPlaying(true); go(scn, i) }
+
+$('#back').onclick = $('#eHome').onclick = close
+$('#pp').onclick = () => $('#end').classList.contains('on') ? jump(0) : setPlaying(!playing)
+$('#prev').onclick = () => jump(now - t0 > 2500 ? at : at - 1)
+$('#next').onclick = () => { if ($('#end').classList.contains('on')) return $('#eNext').onclick(); jump(at + 1) }
+$('#eNext').onclick = () => { const n = queue[queue.indexOf(scn) + 1]; if (n) { setPlaying(true); go(n) } }
+$('#eAgain').onclick = () => { setPlaying(true); go(scn) }
+$('#spd').onclick = () => { speed = speed === 1 ? 1.5 : speed === 1.5 ? 2 : speed === 2 ? .75 : 1; $('#spd').textContent = speed + '×' }
+$('#steps').onclick = (e) => { const x = e.target.closest('button'); if (x) jump(+x.dataset.i) }
+$('#full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()
+if (!document.documentElement.requestFullscreen) $('#full').style.display = 'none'
+addEventListener('keydown', (e) => {
+  if (!scn || e.ctrlKey || e.metaKey || e.altKey) return
+  const k = { ' ': '#pp', ArrowRight: '#next', ArrowLeft: '#prev', Escape: '#back', f: '#full', s: '#spd' }[e.key]
+  if (!k || (e.key === ' ' && e.target.closest('button') && !e.target.closest('#pp'))) return
+  e.preventDefault(); $(k).click()
+})
+new ResizeObserver(() => { if (scn) fit() }).observe($('#fit'))
+addEventListener('resize', () => { if (!scn) routes() })
+
+/* Every scene: left = the person asking, right = who answers.
+   A step is [headline, explanation, what moves]. */
+const RIYA = { pic: 'traveller', name: 'Riya', job: 'Traveller', dev: 'phone' }
+const TEAM = { pic: 'admin', name: 'Bhumi team', job: 'Admin area' }
+const TEAMWA = { pic: 'admin', name: 'Bhumi team', job: 'WhatsApp', dev: 'phone' }
+const FARES = { pic: 'supplier', name: 'Flight supplier', job: 'Live fares', dev: 'laptop' }
+const KARAN = { pic: 'agent', name: 'Karan', job: 'Sunrise Travels' }
+
+/* screens used more than once */
+const blankAdm = (tab, t) => adm(tab, `<p class="hd1">${tab}</p><p class="mut">${t}</p>`)
+const leadCard = ({ name, no, when, trip, rows, st = 'New', stc = 'a', wait: w = '' }) =>
+  `<div class="k" data-k="lead"><div class="rw"><b style="font-size:16px">${name}</b><span style="display:flex;gap:6px;align-items:center"><span class="ch ${stc}" data-k="status">${st}</span><span class="b g s" data-k="wabtn">WhatsApp</span></span></div><p class="mut">${no} · ${when}</p><p data-k="waiting" style="font-weight:600">${w}</p><p style="font-weight:700;margin:4px 0">${trip}</p>${dl(rows)}</div>`
+const leads = (card, n = '1 lead') => adm('Leads', `<div class="rw" style="margin-bottom:8px"><p class="hd1" style="margin:0">Leads</p><span class="mut">${n}</span></div>${card}`)
+const saved = (no, extra = '') => site(`<div class="cen" style="padding-top:18px">${okBox}<p class="hd1">We have your enquiry</p><p>Your enquiry number is <b>${no}</b></p><p style="font-weight:700;margin-top:8px">We'll reply within 30 minutes.</p><p class="mut" style="margin:6px 0 14px">Our first reply comes within this time. The full price may take longer.</p>${extra}${b('openwa', 'Open WhatsApp', 'g')}</div>`)
+const searchForm = (o = {}) => `<div class="blue"><p class="hd1" style="margin:0">Search domestic flights</p><p style="font-size:13px">Live fares · No account needed</p></div>${f('from', 'From', '', 'Ahmedabad (AMD)')}${f('to', 'To', 'City or airport', o.to || '')}<div data-k="sugg"></div><div class="two">${f('date', 'Travel date', 'Choose', o.date || '')}${f('pax', 'Travellers', '1 adult', o.pax || '')}</div>${b('go', 'Search flights')}`
+const F1 = { air: 'IndiGo 6E-983', dep: '07:40', arr: '09:15' }, F2 = { air: 'Air India AI-2906', dep: '07:15', arr: '08:50' }, F3 = { air: 'IndiGo 6E-7145', dep: '18:55', arr: '23:35', dur: '4 hr 40 min', stop: '1 stop' }
+const results = (btn = 'Enquire') => `<div class="rw" style="margin-bottom:8px"><b style="font-size:16px">77 flights found</b><span class="ch x" data-k="nonstop">Non-stop</span></div>`
+  + flight({ k: 'f1', ...F1, price: '₹6,800', sub: 'per person<br>Total ₹13,600', tag: '<span class="ch">Lowest fare</span>', btn: `<span class="b g s" data-k="enq">${btn}</span><span class="b o s" data-k="share">Share</span>` })
+  + flight({ k: 'f2', ...F2, price: '₹7,075', sub: 'per person<br>Total ₹14,150', btn: `<span class="b g s">${btn}</span>` })
+  + `<div data-k="f3">${flight({ ...F3, price: '₹7,710', sub: 'per person<br>Total ₹15,420', btn: `<span class="b g s">${btn}</span>` })}</div>`
+const supplier = (rows = '') => `<div class="ui" style="background:#eef4f9"><div class="bar"><span>Ahmedabad to Delhi, 22 Jan 2027</span></div><div class="bd" data-k="sup">${rows || '<p class="mut">Waiting for a search</p>'}</div></div>`
+const supRows = ['IndiGo 6E-983 · 07:40|₹6,800', 'IndiGo 6E-6874 · 05:10|₹6,800', 'Air India AI-2906 · 07:15|₹7,075', 'IndiGo 6E-2288 · 14:45|₹7,205', 'IndiGo 6E-7145 · 18:55|₹7,710'].map((r) => { const [a, c] = r.split('|'); return `<div class="k rw" style="padding:9px 12px;margin-bottom:7px"><b>${a}</b><b class="gr">${c}</b></div>` }).join('')
+const trip = (mid) => `<p class="hd1">My trips</p><div class="k" style="padding:0;overflow:hidden"><div style="background:#1d4ed8;color:#fff;padding:11px 13px" class="rw"><span><span style="font-size:13px">Your next trip</span><br><b style="font-size:22px">Delhi</b></span><b data-k="count" style="background:#ffffff33;border-radius:99px;padding:3px 11px">In 24 days</b></div><div style="padding:11px 13px">${dl({ Date: 'Fri, 22 Jan 2027', Time: '07:40 – 09:15', Flight: 'IndiGo 6E-983', PNR: 'K7P2QX' })}<div data-k="ci" style="margin:10px 0">${mid}</div>${b('dl', 'Download ticket')}</div></div>`
+
+const S = [
+/* ── TRAVELLER ─────────────────────────────────────────────── */
+{ id: 'quote', role: 'traveller', short: 1, title: 'Get a holiday quote checked', ends: 'Riya knows what her quote leaves out',
+  sub: 'She sends a quote before paying for it',
+  L: { ...RIYA, html: site(`<div class="blue"><p class="hd1" style="margin:0">Planning a holiday? Send us your quote before you pay.</p></div><p style="font-weight:700;margin-bottom:6px">Do you already have a quote?</p><div class="two" style="margin-bottom:9px"><div class="opt" data-k="yes">Yes</div><div class="opt">No</div></div>${f('from', 'Travelling from', '', 'Ahmedabad')}${f('dest', 'Destination', 'City or country')}${f('month', 'Travel month', 'Choose a month')}${f('price', 'Quoted price in ₹ (optional)', 'e.g. 1,85,000')}${b('cont', 'Continue')}`) },
+  R: { ...TEAM, html: blankAdm('Leads', 'No new enquiries') },
+  steps: [
+    ['Riya already has a quote for Dubai', 'Another company offered her a holiday. Before she pays, she wants a second opinion. She opens the website and needs no account.', async (x) => {
+      await x.tap('yes'); x.on('yes'); await x.type('dest', 'Dubai'); await x.tap('month'); x.text('month', 'March 2027'); await x.type('price', '1,85,000'); await x.tap('cont') }],
+    ['She leaves a name and a number', 'That is all the form needs. She agrees that the team may contact her, and sees when a reply will come.', async (x) => {
+      await x.scr('L', site(`<div class="k"><b>Ahmedabad to Dubai</b><br><span class="mut">March 2027 · has a quote</span></div>${f('name', 'Your name')}${f('tel', 'WhatsApp number', '10-digit mobile number')}<div class="tick" data-k="tick">Bhumi Holidays can contact me on WhatsApp or by phone about this trip.</div>${b('send', 'Get a reply in 30 minutes')}<p class="mut cen" style="margin-top:8px">Free. No payment. No account needed.</p>`))
+      await x.type('name', 'Riya Mehta'); await x.type('tel', '98••• ••210'); await x.tap('tick'); x.on('tick') }],
+    ['The enquiry is saved first', 'She gets a number before WhatsApp opens. If she closes the page now, nothing is lost.', async (x) => {
+      await x.tap('send'); await x.scr('L', saved('ENQ-10024', '<p style="margin-bottom:12px">Please attach your quote in the WhatsApp chat.</p>')); await x.rec('Enquiry', 'ENQ-10024', ['Ahmedabad to Dubai', 'Has a quote: ₹1,85,000'], 'New') }],
+    ['The team knows at once', 'An email goes to the team, and the enquiry appears in the admin area with the promised reply time.', async (x) => {
+      await x.fly('mail', 'LR', 'email alert'); await x.scr('R', leads(leadCard({ name: 'Riya Mehta', no: 'ENQ-10024', when: 'just now', trip: 'Ahmedabad to Dubai', rows: { Month: 'March 2027', 'Has a quote': 'Yes', 'Quoted price': '₹1,85,000', 'Reply promised': 'within 30 minutes' } }))); x.lit('lead') }],
+    ['Riya sends her quote on WhatsApp', 'The message is already written. She adds a photo of the quote and presses Send herself. The website never sends a WhatsApp message for her.', async (x) => {
+      await x.tap('openwa'); await x.scr('L', wa('Bhumi Holidays', '', 'Hi Bhumi Holidays, I have a travel enquiry…')); await x.tap('send'); x.text('draft', '')
+      await x.add('chat', m(`${att('Dubai quote.pdf')}Hi Bhumi Holidays, I have a travel enquiry.\nEnquiry number: ENQ-10024\nTrip: Ahmedabad to Dubai`, 1)); await x.fly('chat', 'LR', 'on WhatsApp') }],
+    ['A person reads the quote', 'The team looks for what is missing, checks the rules and tries to find a better price. If the other quote is good, they say so.', async (x) => {
+      await x.tap('status'); x.put('status', 'Contacted'); key('status').className = 'ch pop'; await x.stamp('Contacted', 'b'); await x.fly('chat', 'RL', 'answer')
+      await x.add('chat', m('Hi Riya, two things are missing in this quote: the visa and the airport transfer.')); await x.add('chat', m('With both included we can offer the same trip for ₹1,79,000. Cancelling in the last 30 days costs the full hotel price.')) }],
+    ['Riya decides', 'She can ask anything. Nothing is booked and nothing is paid until she says yes.', async (x) => {
+      await x.type('draft', 'Thank you! Let me ask my family.'); await x.tap('send'); x.text('draft', ''); await x.add('chat', m('Thank you! Let me ask my family.', 1)); await x.stamp('Quoted', 'b') }],
+  ] },
+
+{ id: 'flight', role: 'traveller', title: 'Find a flight and ask for it', ends: 'The team has the flight and the fare Riya saw',
+  sub: 'Live fares, then one request to the team',
+  L: { ...RIYA, html: site(searchForm()) }, R: { ...FARES, html: supplier() },
+  steps: [
+    ['Riya enters her trip', 'She picks the airport from the list, a date and the number of travellers. Search covers one-way flights within India.', async (x) => {
+      await x.type('to', 'Del'); x.put('sugg', '<div class="sugg" data-k="opt">New Delhi, IN – Indira Gandhi (DEL)</div>'); await x.tap('opt'); x.text('to', 'New Delhi (DEL)'); x.put('sugg', ''); await x.tap('date'); x.text('date', '22 Jan 2027'); await x.tap('pax'); x.text('pax', '2 adults') }],
+    ['Live fares come in', 'The website asks the flight supplier for today\'s fares and sorts them. The lowest fare is on top.', async (x) => {
+      await x.tap('go'); await x.fly('fares', 'LR', 'asks for fares'); await x.scr('R', supplier(supRows)); await wait(400); await x.fly('fares', 'RL', '77 flights'); await x.scr('L', site(results())) }],
+    ['She compares the flights', 'Filters help her: airline, stops and price. Each card shows the times, the fare per person and the total for everyone.', async (x) => {
+      await x.tap('nonstop'); key('nonstop').className = 'ch'; await x.see('f2'); x.lit('f2'); await wait(700); x.lit('f2', false); await x.see('f1'); x.lit('f1') }],
+    ['She shares it with her family', 'The link opens the same search on another phone. A personal coupon is never part of the link.', async (x) => {
+      await x.tap('share'); await x.scr('L', wa('Family group')); await x.add('chat', m('IndiGo 6E-983\nAhmedabad to Delhi, 22 Jan, 07:40 – 09:15\n₹6,800 per person when shared. Fares can change.\n<u>Open this search</u>', 1)); await x.add('chat', m('Looks good, take this one')) }],
+    ['She asks for this flight', 'She enters the names as on the photo ID and how to reach her. This is a request, not a booking yet.', async (x) => {
+      await x.scr('L', site(`<p class="hd1">Send flight enquiry</p><div class="k" style="padding:8px 12px"><b>IndiGo 6E-983</b> · 22 Jan 2027<br><span class="mut">07:40 → 09:15, non-stop</span></div>${f('n1', 'Adult 1', 'First and last name')}${f('n2', 'Adult 2', 'First and last name')}<div class="two">${f('em', 'Email')}${f('mb', 'Mobile')}</div>${b('sendq', 'Send enquiry')}`))
+      await x.type('n1', 'Riya Mehta'); await x.type('n2', 'Arjun Mehta'); await x.type('em', 'riya@…'); await x.type('mb', '98••• ••210'); await x.tap('sendq'); await x.scr('L', saved('ENQ-10031')); await x.rec('Enquiry', 'ENQ-10031', ['IndiGo 6E-983, 22 Jan', '2 adults, ₹13,600'], 'New') }],
+    ['The team checks the fare again', 'Fares can change until a ticket is issued. So the team looks once more and tells Riya the final price before she pays.', async (x) => {
+      x.who('R', TEAM); await x.fly('mail', 'LR', 'email alert'); await x.scr('R', leads(leadCard({ name: 'Riya Mehta', no: 'ENQ-10031', when: 'just now', trip: 'Ahmedabad to New Delhi', rows: { Flight: 'IndiGo 6E-983, 07:40', Date: '22 Jan 2027', Travellers: '2 adults', 'Fare seen': '₹13,600' } }))); await x.tap('wabtn')
+      await x.fly('chat', 'RL', 'on WhatsApp'); await x.scr('L', wa('Bhumi Holidays')); await x.add('chat', m('Hi Riya, this is Bhumi Holidays about your enquiry ENQ-10031. The fare is still ₹13,600 for both of you. Shall we go ahead?')); await x.stamp('Quoted', 'b') }],
+  ] },
+
+{ id: 'pay', role: 'traveller', short: 1, title: 'Pay and get the ticket', ends: 'Riya has her ticket',
+  sub: 'Safe payment outside the website, then the e-ticket',
+  L: { ...RIYA, html: wa('Bhumi Holidays', m('The fare is ₹13,600 for both of you. Shall we go ahead?')) }, R: { ...TEAM, html: leads(leadCard({ name: 'Riya Mehta', no: 'ENQ-10031', when: '20 min ago', trip: 'Ahmedabad to New Delhi', st: 'Quoted', stc: '', rows: { Flight: 'IndiGo 6E-983, 07:40', Date: '22 Jan 2027', Travellers: '2 adults', 'Fare seen': '₹13,600' } })) },
+  steps: [
+    ['Riya says yes', 'She accepts the price the team confirmed. Only now does payment begin.', async (x) => {
+      await x.rec('Enquiry', 'ENQ-10031', ['IndiGo 6E-983, 22 Jan', '2 adults, ₹13,600'], 'Quoted', 'b'); await x.type('draft', 'Yes, please book it.'); await x.tap('send'); x.text('draft', ''); await x.add('chat', m('Yes, please book it.', 1)); await x.add('chat', m('Great. Please check our account on the contact page before you pay.')) }],
+    ['She checks the bank account', 'The website lists the only official accounts, in the name BHUMI HOLIDAYS. If someone sends other details, she should call first.', async (x) => {
+      await x.scr('L', site(`<p class="hd1">Our bank details</p><div class="k">${dl({ 'Account holder': '<span data-k="holder">BHUMI HOLIDAYS</span>', Type: 'Current account', 'Pay by': 'NEFT, RTGS, IMPS, UPI' })}</div><div class="k" style="background:#fff6e2;border-color:#f3d793"><b>Before you pay</b><p style="margin-top:4px">Your bank app must show the name BHUMI HOLIDAYS, not a person's name.</p></div><p class="mut">This is our only official bank information.</p>`)); await x.move('holder'); x.lit('holder') }],
+    ['She pays from her own bank app', 'The website has no payment page and never asks for a card number. The money goes straight from bank to bank.', async (x) => {
+      await x.scr('L', `<div class="ui" style="background:#f3f6f5"><div class="bar"><span>Riya's bank app</span></div><div class="bd"><p class="mut">Pay to</p><p style="font-weight:800;font-size:18px">BHUMI HOLIDAYS</p><p class="big" style="font-size:36px;margin:22px 0">₹13,600</p>${b('paybtn', 'Pay now', 'g')}<div data-k="paid" class="cen" style="margin-top:20px"></div></div></div>`); await x.tap('paybtn'); x.put('paid', okBox + '<b>Paid</b>'); await wait(300); await x.fly('money', 'LR', 'bank transfer or UPI') }],
+    ['She sends the payment screenshot', 'The booking is not confirmed yet. The team first looks for the money in the bank account.', async (x) => {
+      await x.scr('L', wa('Bhumi Holidays', m('Yes, please book it.', 1))); await x.tap('send'); await x.add('chat', m(`${att('Payment.jpg')}Paid ₹13,600`, 1)); await x.fly('chat', 'LR', 'screenshot'); await x.tap('status'); x.put('status', 'Booked'); key('status').className = 'ch g pop'; await x.stamp('Booked', 'g') }],
+    ['An admin creates the e-ticket', 'The team books the seat with the airline or supplier and enters the airline\'s booking code, the PNR. Only an admin can do this.', async (x) => {
+      await x.scr('R', web(`<p class="hd1">Create ticket</p><p class="mut" style="margin-bottom:8px">IndiGo 6E-983 · AMD to DEL · 22 Jan 2027</p>${f('tn', 'Passengers', '', 'Riya Mehta, Arjun Mehta')}<div class="two">${f('pnr', 'PNR', 'From the airline')}${f('tp', 'Price per person', '', '₹6,800')}</div>${f('te', 'Email', '', 'riya@…')}${b('mailt', 'Email ticket')}`, 'Admin')); await x.type('pnr', 'K7P2QX'); await x.tap('mailt'); await x.fly('pdf', 'RL', 'e-ticket by email') }],
+    ['The ticket is there', 'Riya gets the PDF by email. She can look up the PNR on the airline\'s own website and see the same flight and names.', async (x) => {
+      await x.scr('L', inbox('Riya', letter('Bhumi Holidays', 'Your Flight E-Ticket – PNR: K7P2QX', 'Your ticket is attached.', `<div style="margin-top:9px;font-weight:600;display:flex;gap:8px;align-items:center" class="att" data-k="pdf">${ICON.clip}E-Ticket_K7P2QX.pdf</div>`))); await x.rec('E-ticket', 'K7P2QX', ['IndiGo 6E-983, 22 Jan', 'Riya and Arjun Mehta'], 'Issued', 'g'); await x.tap('pdf'); x.lit('pdf') }],
+    ['And it stays in My trips', 'When Riya signs in with the same email, the trip is waiting for her, with the ticket to download.', async (x) => { await x.scr('L', site(trip('<p class="mut">Web check-in opens Wed, 20 Jan, 7:40 am</p>'))); await x.move('dl') }],
+  ] },
+
+{ id: 'trips', role: 'traveller', title: 'Sign in and follow a trip', ends: 'Riya is checked in on time',
+  sub: 'A code by email, My trips and check-in reminders',
+  L: { ...RIYA, html: site(`<div class="cen" style="padding-top:16px"><p class="hd1">Sign in to Bhumi Holidays</p></div>${f('mail', 'Email address', 'you@example.com')}${b('otp', 'Send code')}<p class="mut cen" style="margin-top:14px">Don't have an account? Sign up free</p>`) },
+  R: { pic: 'mail', name: 'Email', job: 'Riya\'s inbox', dev: 'laptop', html: inbox('Riya', '<p class="mut" data-k="none">No new messages</p>') },
+  steps: [
+    ['There is no password', 'Riya enters her email. New customers do the same, then add their profile and billing details once.', async (x) => { await x.type('mail', 'riya@…'); await x.tap('otp') }],
+    ['A code arrives by email', 'It has 6 digits, works once and is valid for 10 minutes.', async (x) => {
+      await x.fly('mail', 'LR', 'sign-in code'); x.text('none', ''); await x.add('inbox', letter('Bhumi Holidays', 'Your sign-in code', '<span class="big" style="letter-spacing:.12em">4 8 2 9 1 6</span>'))
+      await x.scr('L', site(`<div class="cen" style="padding-top:16px"><p class="hd1">Enter the 6-digit code</p><p class="mut">sent to riya@…</p><div class="code">${[0, 1, 2, 3, 4, 5].map((i) => `<i data-k="d${i}"></i>`).join('')}</div></div>${b('ver', 'Verify and sign in')}`)); await x.move('d0'); for (let i = 0; i < 6; i++) { x.text('d' + i, '482916'[i]); x.on('d' + i); await wait(150) } await x.tap('ver') }],
+    ['My trips shows what comes next', 'The next trip is on top, with a countdown, the times, the PNR and the ticket. Later and past trips are below.', async (x) => { await x.scr('L', site(trip(`<div data-k="open" style="background:#e8efff;border-radius:10px;padding:9px 11px"><b>Web check-in opens Wed, 20 Jan, 7:40 am</b><div class="b o" style="margin-top:7px;font-size:14px" data-k="cal">Add reminder to calendar</div></div>`))); await wait(500); await x.move('count'); x.lit('count') }],
+    ['A reminder for check-in', 'She saves it in her calendar. Her phone will alert her when web check-in opens, 48 hours before departure.', async (x) => { await x.tap('cal'); await x.scr('R', `<div class="ui"><div class="bar"><span>Riya's calendar</span></div><div class="bd"><p class="hd1">Wednesday, 20 January</p><div class="k" style="border-left:6px solid #1d4ed8"><b>7:40 am</b><p>Web check-in opens: flight to Delhi</p></div></div></div>`); hot('R') }],
+    ['Two days before the flight', 'Now the page says it is time to check in and links to the airline. In the last hour it sends her to the airport counter instead.', async (x) => {
+      await x.later('20 January'); hot('L'); x.put('count', 'In 2 days'); x.put('ci', `<div style="background:#d6f5e6;border-radius:10px;padding:9px 11px"><b class="gr">Time to check in</b><p>Have your PNR ready.</p><div class="b" style="margin-top:7px;font-size:14px" data-k="ind">Check in with IndiGo</div></div>`); await wait(500); await x.tap('ind') }],
+  ] },
+
+{ id: 'abroad', role: 'traveller', title: 'Ask for a flight abroad', ends: 'The team answers with options',
+  sub: 'No live fares here, so it goes to WhatsApp',
+  L: { ...RIYA, html: site(searchForm({ to: 'Dubai (DXB)', date: '22 Jan 2027', pax: '2 adults' })) }, R: { ...TEAMWA, html: wa('Riya') },
+  steps: [
+    ['Riya searches for Dubai', 'Live fares cover flights within India only. The website notices that Dubai is abroad.', async (x) => {
+      await x.move('to'); x.lit('to'); await wait(300); await x.tap('go'); await x.scr('L', site(`<div class="k cen" style="padding:18px 14px;margin-top:20px"><p class="hd1">We book international flights on WhatsApp</p><p class="mut">Share this trip with us and our team will reply with the options.</p><div class="k" style="background:#f8fafc;margin-top:12px"><b>Ahmedabad to Dubai</b><br>22 Jan 2027, 2 adults</div>${b('sharet', 'Share this trip on WhatsApp', 'g')}</div>`)) }],
+    ['One tap prepares the message', 'Route, date and travellers are already filled in. Riya presses Send.', async (x) => {
+      await x.tap('sharet'); await x.scr('L', wa('Bhumi Holidays', '', 'Hi Bhumi Holidays, please share…')); await x.tap('send'); x.text('draft', ''); const t = 'Hi Bhumi Holidays, please share international flight options for this trip:\nAhmedabad to Dubai\n22 Jan 2027, 2 adults'; await x.add('chat', m(t, 1)); await x.fly('chat', 'LR', 'on WhatsApp'); await x.add('chat', m(t)); }],
+    ['The team replies in the chat', 'This request goes straight to WhatsApp, so it gets no enquiry number. The conversation continues there.', async (x) => {
+      const t = 'Hi Riya, two good options: a non-stop in the evening, or a cheaper one with a stop. Which do you prefer?'
+      hot('R'); await x.type('draft', t); await x.tap('send'); x.text('draft', ''); await x.add('chat', m(t, 1)); await x.fly('chat', 'RL', 'reply'); await x.add('chat', m(t)) }],
+  ] },
+
+{ id: 'group', role: 'traveller', title: 'Get one quote for a wedding group', ends: 'One quote for all 25 guests',
+  sub: 'Families, weddings, companies, schools',
+  L: { ...RIYA, html: site(`<div class="blue"><p class="hd1" style="margin:0">Group and wedding flights</p><p style="font-size:13px">One quote for the whole party.</p></div><div class="two">${f('occ', 'What is it for?', 'Choose')}${f('num', 'Travellers', 'e.g. 25')}${f('gf', 'From', '', 'Ahmedabad')}${f('gt', 'To', 'City')}${f('d1', 'Departure', 'Date')}${f('d2', 'Return', 'Date')}${f('gn', 'Your name')}${f('gm', 'Mobile')}</div>${b('gsend', 'Get my group quote')}`) }, R: { ...TEAM, html: blankAdm('Leads', 'No new enquiries') },
+  steps: [
+    ['A wedding with 25 guests', 'One form covers the whole party. The search also suggests it as soon as someone looks for 7 or more travellers.', async (x) => {
+      await x.tap('occ'); x.text('occ', 'Wedding'); await x.type('num', '25'); await x.type('gt', 'Udaipur'); await x.tap('d1'); x.text('d1', '20 Jan 2027'); await x.tap('d2'); x.text('d2', '24 Jan 2027'); await x.type('gn', 'Riya Mehta'); await x.type('gm', '98••• ••210') }],
+    ['Saved with its own number', 'Riya sees when the team will reply, and can continue on WhatsApp.', async (x) => { await x.tap('gsend'); await x.scr('L', saved('ENQ-10037')); await x.rec('Enquiry', 'ENQ-10037', ['Wedding, 25 travellers', 'Ahmedabad to Udaipur'], 'New') }],
+    ['The team looks for 25 seats', 'The enquiry shows the occasion, the dates and the size of the group. One person takes care of it.', async (x) => {
+      await x.fly('mail', 'LR', 'email alert'); await x.scr('R', leads(leadCard({ name: 'Riya Mehta', no: 'ENQ-10037', when: 'just now', trip: 'Ahmedabad to Udaipur', rows: { Travellers: '25', Occasion: 'Wedding', Dates: '20 to 24 Jan 2027', 'Came from': 'Group booking' } }))); await x.tap('status'); x.put('status', 'Contacted'); key('status').className = 'ch pop'; await x.stamp('Contacted', 'b') }],
+    ['One answer for everyone', 'Riya sees the fare rules and all charges first. After her yes, the team needs every name exactly as on the photo ID.', async (x) => {
+      await x.tap('wabtn'); await x.fly('chat', 'RL', 'group quote'); await x.scr('L', wa('Bhumi Holidays')); await x.add('chat', m(`${att('Group quote, 25 guests.pdf')}Hi Riya, here is one quote for all 25 guests, with the rules for changes and cancellation.`)); await x.add('chat', m('Perfect. I will send you the names tomorrow.', 1)); await x.stamp('Quoted', 'b') }],
+  ] },
+
+/* ── AGENT ─────────────────────────────────────────────────── */
+{ id: 'apply', role: 'agent', title: 'Become a travel agent', ends: 'Sunrise Travels is approved',
+  sub: 'Apply, wait for a decision, get access',
+  L: { ...KARAN, html: web(`<p class="hd1">Agent account</p><p class="mut" style="margin-bottom:12px">For travel agencies. Once we approve your application, you search flights and send us bookings at agent prices.</p>${f('ae', 'Your work email')}${b('acode', 'Send code')}<div data-k="ac" style="margin-top:12px"></div>`) }, R: { ...TEAM, html: blankAdm('Agents', 'No applications yet') },
+  steps: [
+    ['Karan runs a small travel agency', 'He finds "Agent login" at the bottom of the website. First he proves that the email is his, with a code.', async (x) => { await x.type('ae', 'karan@sunrise…'); await x.tap('acode'); x.put('ac', f('acd', 'Code from the email', '6 digits')); await x.type('acd', '730 518') }],
+    ['He applies with his agency', 'Agency name, contact person, mobile, city, and a GST number or PAN. One of the two is enough.', async (x) => {
+      await x.scr('L', web(`<p class="hd1">Your agency</p>${f('an', 'Agency name')}<div class="two">${f('ap', 'Contact person')}${f('am', 'Mobile number')}${f('ay', 'City')}${f('ag', 'GST number or PAN')}</div>${b('asend', 'Send application')}`)); await x.type('an', 'Sunrise Travels'); await x.type('ap', 'Karan Shah'); await x.type('am', '97••• ••034'); await x.type('ay', 'Surat'); await x.type('ag', '24•••••••••1Z5'); await x.tap('asend')
+      await x.scr('L', web(`<div class="cen" style="padding-top:50px">${okBox}<p class="hd1">We are checking your application</p><p class="mut">We send you an email when we have decided.</p></div>`)); await x.rec('Application', 'Sunrise Travels', ['Karan Shah, Surat'], 'Pending') }],
+    ['The team gets an email', 'The buttons in the email only open the page. Nothing is decided before an admin has signed in.', async (x) => {
+      await x.fly('mail', 'LR', 'new application'); await x.scr('R', inbox('Bhumi team', letter('Website', 'New agent application', 'Sunrise Travels, Surat', b('rev', 'Open the application', 's')))); await x.tap('rev')
+      await x.scr('R', adm('Agents', `<p class="hd1">Sunrise Travels</p><span class="ch a" data-k="ast">Waiting for you</span><div class="k" style="margin-top:9px">${dl({ Contact: 'Karan Shah', City: 'Surat', Mobile: '97••• ••034', GST: '24•••••••••1Z5' })}</div><div data-k="q" style="display:flex;gap:7px"><span class="b s" data-k="appr">Approve</span><span class="b o s" data-k="rej">Reject</span><span class="b r s" data-k="blk">Block</span></div>`)) }],
+    ['An admin decides', 'Approve needs a second click, so nobody approves by accident. The admin can add a coupon for this agent right away.', async (x) => {
+      await x.tap('appr'); x.put('q', `<div style="flex:1"><p style="font-weight:600;margin-bottom:8px">Approve this agent? They get an email and can see agent prices at once.</p><span class="b s" data-k="yesa">Approve and add a coupon</span></div>`); await x.tap('yesa'); x.put('ast', 'Approved'); key('ast').className = 'ch g pop'; x.put('q', '<b class="gr">Sunrise Travels: approved</b>'); await x.stamp('Approved', 'g') }],
+    ['The agent area opens', 'Karan gets an email and can start. He has his own search, his enquiries, his coupons and a profile.', async (x) => {
+      await x.fly('mail', 'RL', 'approved'); await x.scr('L', agt('Search', `<p class="hd1">Search flights</p><div class="two">${f('', 'From', '', 'Ahmedabad (AMD)')}${f('', 'To', 'City or airport')}</div>${b('', 'Search flights')}<p style="font-weight:700;margin-top:14px">Your coupon</p><div class="k rw"><b>5% off flights</b><span class="mut">Applied by itself</span></div>`)); for (const t of ['Search', 'My enquiries', 'My coupons', 'Profile']) { await x.move('tab-' + t); await wait(220) } }],
+    ['If the answer is no', 'A rejected agency can apply again later. A blocked agency loses its access at once, even where it is already signed in.', async (x) => {
+      await x.scr('R', adm('Agents', `<p class="hd1">What an admin can decide</p><div class="k rw" data-k="o1"><b>Approve</b><span class="ch g">Agent area opens</span></div><div class="k rw" data-k="o2"><b>Reject</b><span class="ch x">Can apply again</span></div><div class="k rw" data-k="o3"><b>Block</b><span class="ch r">Access ends at once</span></div><div class="k rw" data-k="o4"><b>Unblock</b><span class="ch">Back as before</span></div>`)); for (const o of ['o2', 'o3', 'o4']) { await x.move(o); x.lit(o); await wait(450); x.lit(o, false) } }],
+  ] },
+
+{ id: 'asearch', role: 'agent', short: 1, title: 'Send a booking at agent prices', ends: 'The booking request is with the team',
+  sub: 'Search, see the discount, send passenger names',
+  L: { ...KARAN, html: agt('Search', `<div class="two">${f('af', 'From', '', 'Ahmedabad (AMD)')}${f('at', 'To', 'City or airport')}${f('ad', 'Travel date', 'Choose')}${f('ax', 'Travellers', '1 adult')}</div>${b('ago', 'Search flights')}<p style="font-weight:700;margin:12px 0 6px">Your coupon</p><div class="k rw" data-k="cpn"><b>5% off flights</b><span class="mut">Applied by itself</span></div>`) }, R: { ...TEAM, html: blankAdm('Agent bookings', 'Nothing waiting') },
+  steps: [
+    ['Karan searches for his customers', 'It is the same live search as on the website. His coupon works by itself, so he never types a code.', async (x) => { await x.type('at', 'New Delhi (DEL)'); await x.tap('ad'); x.text('ad', '22 Jan 2027'); await x.tap('ax'); x.text('ax', '2 adults'); await x.see('cpn'); x.lit('cpn'); await wait(500); await x.tap('ago') }],
+    ['He sees his own price', 'Each flight shows the normal price, the discount and the agent price for the whole booking. Prices hold for 30 minutes.', async (x) => {
+      await x.scr('L', agt('Search', `<div class="rw" style="margin-bottom:8px"><b style="font-size:16px">79 flights</b><span class="ch a" data-k="hold">Prices hold until 3:10 pm</span></div>` + [[F1, '₹13,600', '₹680', '₹12,920', 'bk'], [F2, '₹14,150', '₹707', '₹13,443', 'bk2']].map(([q, n, d, p, k]) => `<div class="k"><div class="rw"><b>${q.air}</b><span class="mut">22 Jan 2027</span></div><p style="font-weight:700;margin:2px 0">${q.dep} AMD → ${q.arr} DEL · Non-stop</p><div class="rw"><span><span class="mut">Normal price ${n}, discount ${d}</span><br><span class="big gr" data-k="${k}p">${p}</span></span><span class="b s" data-k="${k}">Book this flight</span></div></div>`).join(''))); await x.move('hold'); await wait(500); await x.move('bkp'); x.lit('bkp') }],
+    ['He enters the passengers', 'Full names, exactly as on the photo ID. The price comes from the saved search and cannot be changed in the browser.', async (x) => {
+      await x.tap('bk'); await x.scr('L', agt('Search', `<p class="hd1">Check your request</p><div class="k"><b>Ahmedabad to New Delhi</b><br><span class="mut">IndiGo 6E-983, 22 Jan 2027, 07:40</span><p class="big gr">₹12,920</p></div><div class="two">${f('p1', 'Adult 1')}${f('p2', 'Adult 2')}</div>${b('bsend', 'Send booking request')}`)); await x.type('p1', 'Meera Patel'); await x.type('p2', 'Dev Patel') }],
+    ['The request is saved', 'It gets its own number, and one use of the coupon is reserved. The team answers within 24 hours.', async (x) => {
+      await x.tap('bsend'); await x.scr('L', agt('Search', `<div class="cen" style="padding-top:8px">${okBox}<p class="hd1">Request saved</p><p><b>AGT-10012</b> · Ahmedabad to New Delhi</p><p class="big gr" style="margin:6px 0">₹12,920</p><p class="mut" style="margin-bottom:11px">The fare is not final until our team confirms it.</p>${b('awa', 'Open WhatsApp', 'g')}</div>`)); await x.rec('Agent booking', 'AGT-10012', ['IndiGo 6E-983, 22 Jan', 'Agent pays ₹12,920'], 'Waiting') }],
+    ['The team sees it at once', 'Agency, flight, passengers, normal price, discount and what the agent pays are all in one place.', async (x) => { await x.fly('slip', 'LR', 'booking request'); await x.scr('R', agBook('Waiting for us', 'a', `<span class="b s" data-k="conf">Confirm fare</span> <span class="b o s">Mark issued</span>`)); x.lit('agb') }],
+  ] },
+
+{ id: 'aissue', role: 'agent', short: 1, title: 'From request to ticket', ends: 'Karan has the ticket for his customers',
+  sub: 'Fare confirmed, payment checked, ticket issued',
+  L: { ...KARAN, html: agt('My enquiries', '') }, R: { ...TEAM, html: '' },
+  init: (x) => { box.L.querySelector('.scr').innerHTML = mine('Waiting for us', 'a', '<p class="mut">We answer before 30 Dec, 2:41 pm</p>'); box.R.querySelector('.scr').innerHTML = agBook('Waiting for us', 'a', '<span class="b s" data-k="conf">Confirm fare</span> <span class="b o s">Mark issued</span>') },
+  steps: [
+    ['An admin checks the fare', 'If the price is still right, one click confirms it. Karan sees the new status in his enquiries.', async (x) => { hot('R'); await x.rec('Agent booking', 'AGT-10012', ['IndiGo 6E-983, 22 Jan', 'Agent pays ₹12,920'], 'Waiting'); await x.tap('conf'); x.put('agst', 'Fare confirmed'); key('agst').className = 'ch pop'; await x.stamp('Confirmed', 'b') }],
+    ['Karan sees how to pay', 'The page lists the amount and the next two steps. He can also write to the team, with the booking number already in the message.', async (x) => { await x.fly('slip', 'RL', 'new status'); await x.scr('L', mine('Fare confirmed', '', `<p style="font-weight:700">Our team confirmed this price. To book it:</p><p>1. Pay ₹12,920 to one of our bank accounts.</p><p data-k="s2">2. Send us the payment screenshot on WhatsApp.</p>`)); await x.move('s2') }],
+    ['He pays and sends the proof', 'Agents pay by bank transfer or UPI, just like customers. The team checks that the money has arrived.', async (x) => { await x.fly('money', 'LR', 'bank transfer or UPI'); hot('L'); await x.scr('L', wa('Bhumi Holidays')); await x.add('chat', m(`${att('Payment.jpg')}Booking request AGT-10012 from Sunrise Travels. Paid ₹12,920.`, 1)); await x.fly('chat', 'LR', 'screenshot') }],
+    ['The admin marks it as issued', 'The PNR is required. With the cost, the page shows the profit and warns when it is too low. A PDF ticket can be added.', async (x) => {
+      await x.scr('R', adm('Agent bookings', `<p class="hd1">Mark AGT-10012 issued</p><div class="two">${f('ipnr', 'PNR')}${f('icost', 'Our cost')}</div>${f('ipdf', 'Ticket (PDF, up to 5 MB)', 'Choose a file')}<p data-k="profit" style="font-weight:700;min-height:22px;margin-bottom:8px"></p>${b('isend', 'Mark issued')}`)); await x.type('ipnr', 'M4T8WR'); await x.type('icost', '₹12,600'); x.put('profit', '<span class="gr">Profit ₹320</span>'); await x.tap('ipdf'); x.text('ipdf', 'Ticket_M4T8WR.pdf'); await x.tap('isend')
+      await x.scr('R', agBook('Issued', 'g', '<b>PNR M4T8WR</b> · <span class="gr">Profit ₹320</span>')); await x.stamp('Issued', 'g') }],
+    ['The ticket is ready', 'Karan downloads it and sends it to his customers. The coupon now counts as used.', async (x) => { await x.fly('pdf', 'RL', 'ticket'); await x.scr('L', mine('Issued', 'g', `<div class="rw"><span>PNR <b>M4T8WR</b></span><span class="b o s" data-k="adl">Download ticket</span></div>`)); await x.tap('adl') }],
+  ] },
+
+{ id: 'achange', role: 'agent', title: 'When a booking does not go to plan', ends: 'Every case has a clear end',
+  sub: 'New price, cancelled, or no answer in time',
+  L: { ...KARAN }, R: { ...TEAM },
+  init: () => { box.L.querySelector('.scr').innerHTML = mine('Waiting for us', 'a', '<p class="mut">We answer before 30 Dec, 2:41 pm</p>'); box.R.querySelector('.scr').innerHTML = agBook('Waiting for us', 'a', '<span class="b s" data-k="conf">Confirm fare</span>') },
+  steps: [
+    ['Case 1: the fare went up', 'The admin enters the new price. The discount is worked out again and the old price stays in the history.', async (x) => { hot('R'); await x.rec('Agent booking', 'AGT-10012', ['IndiGo 6E-983, 22 Jan', 'Agent pays ₹12,920'], 'Waiting'); await x.tap('conf'); await x.scr('R', adm('Agent bookings', `<p class="hd1">Confirm the fare</p>${f('np', 'Normal price', '', '₹13,600')}<p data-k="calc" style="min-height:44px"></p>${b('nps', 'Confirm fare')}`)); await x.type('np', '₹14,200'); x.put('calc', 'Discount 5%: − ₹710<br><b>Agent pays ₹13,490</b>'); await x.tap('nps'); x.recLine('Agent pays ₹13,490'); await x.stamp('Confirmed', 'b') }],
+    ['Karan sees both prices', 'He knows what changed before he pays. He can accept the new price, or ask the team to cancel.', async (x) => { await x.fly('slip', 'RL', 'new price'); await x.scr('L', mine('Fare confirmed', '', '<p class="am" style="font-weight:700" data-k="chg">Price changed. It was ₹12,920.</p>', '₹13,490', '₹14,200 less ₹710')); await x.move('chg'); x.lit('chg') }],
+    ['Case 2: the customer changes their mind', 'While a request is still waiting, Karan can cancel it himself. The coupon becomes free again.', async (x) => { await x.clear(); await x.scr('L', mine('Waiting for us', 'a', `<div data-k="cq"><span class="b r s" data-k="cc">Cancel request</span></div>`)); await x.rec('Agent booking', 'AGT-10013', ['IndiGo 6E-983, 22 Jan', 'Coupon reserved'], 'Waiting'); await x.tap('cc'); x.put('cq', '<span class="b r s" data-k="cy">Yes, cancel it</span> <span class="b o s">Keep it</span>'); await x.tap('cy'); x.put('mst', 'Cancelled'); key('mst').className = 'ch x pop'; x.put('cq', ''); x.recLine('Coupon free again'); await x.stamp('Cancelled', 'x') }],
+    ['Case 3: nobody answers in time', 'After 24 hours a waiting request expires by itself and the coupon is free. The team can still confirm or issue it later.', async (x) => { await x.clear(); await x.scr('R', agBook('Waiting for us', 'a', '')); await x.rec('Agent booking', 'AGT-10014', ['IndiGo 6E-983, 22 Jan', 'Coupon reserved'], 'Waiting'); await x.later('24 hours later'); x.put('agst', 'Expired'); key('agst').className = 'ch x pop'; hot('R'); x.recLine('Coupon free again'); await x.stamp('Expired', 'x'); await x.add('agb', '<p class="am" style="margin-top:7px;font-weight:600">Nobody answered in time. You can still confirm or issue it.</p>') }],
+  ] },
+
+{ id: 'arate', role: 'agent', title: 'Ask for a hotel or package rate', ends: 'Karan has a price for the hotel',
+  sub: 'For everything without a live search',
+  L: { ...KARAN, html: agt('Search', `<p class="hd1">Ask for a rate</p><div class="two" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:9px"><div class="opt" data-k="ho" style="padding:8px 4px;font-size:14px">Hotel</div><div class="opt" style="padding:8px 4px;font-size:14px">Package</div><div class="opt" style="padding:8px 4px;font-size:14px">Flight abroad</div></div><div class="two">${f('rw', 'Where?', 'City or country')}${f('rt', 'Travellers', 'e.g. 4')}</div>${f('rd', 'Dates and wishes', 'Nights, rooms, meals')}${b('rs', 'Send request')}`) }, R: { ...TEAM, html: blankAdm('Agent bookings', 'Nothing waiting') },
+  steps: [
+    ['A hotel has no live price here', 'For hotels, holiday packages and flights abroad, Karan describes what his customers need.', async (x) => { await x.tap('ho'); x.on('ho'); await x.type('rw', 'Udaipur'); await x.type('rt', '4'); await x.type('rd', '20 to 23 Jan, 2 rooms, lake view'); await x.tap('rs') }],
+    ['The request starts without a price', 'It gets a number like every other booking. The team looks up the rate.', async (x) => { await x.rec('Agent booking', 'AGT-10016', ['Hotel in Udaipur, 4 travellers', 'We will send the price'], 'Waiting'); await x.fly('slip', 'LR', 'rate request'); await x.scr('R', adm('Agent bookings', `<div class="k"><div class="rw"><b>AGT-10016</b><span class="ch a" data-k="agst">Waiting for us</span></div><p class="mut">Sunrise Travels</p><p style="font-weight:700;margin:4px 0">Hotel in Udaipur</p><p>20 to 23 Jan, 2 rooms, lake view. 4 travellers.</p></div>${f('rp', 'Normal price', 'Enter the price')}${b('rps', 'Send the price')}`)) }],
+    ['The team enters the price', 'If Karan has a coupon for hotels, the discount is taken off now. From here it works like a flight: pay, then get the booking code.', async (x) => { await x.type('rp', '₹24,000'); await x.tap('rps'); x.put('agst', 'Fare confirmed'); key('agst').className = 'ch pop'; x.recLine('₹24,000 for 3 nights'); await x.stamp('Confirmed', 'b'); await x.fly('slip', 'RL', 'price'); await x.scr('L', agt('My enquiries', `<p class="hd1">My enquiries</p><div class="k"><div class="rw"><b>AGT-10016</b><span class="ch">Fare confirmed</span></div><p style="font-weight:700;margin:4px 0">Hotel in Udaipur</p><p class="mut">20 to 23 Jan, 2 rooms, lake view</p><p class="big gr" data-k="rpr" style="margin:6px 0">₹24,000</p><p>1. Pay to one of our bank accounts.</p><p>2. Send us the payment screenshot.</p></div>`)); await x.move('rpr'); x.lit('rpr') }],
+  ] },
+
+/* ── ADMIN ─────────────────────────────────────────────────── */
+{ id: 'lead', role: 'admin', short: 1, title: 'Answer a new enquiry', ends: 'The enquiry became a booking',
+  sub: 'From the first email to Booked or Lost',
+  L: { ...RIYA, html: wa('Bhumi Holidays') }, R: { ...TEAM, html: leads(leadCard({ name: 'Riya Mehta', no: 'ENQ-10024', when: '10:05 am', trip: 'Ahmedabad to Dubai', w: '', wait: '<span class="mut">Waiting 4 min of office time</span>', rows: { Month: 'March 2027', 'Has a quote': 'Yes, ₹1,85,000', 'Came from': 'Homepage', 'Reply promised': 'within 30 minutes' } }) + f('note', 'Notes', 'Only the team sees this'), '3 leads') },
+  steps: [
+    ['Every enquiry lands in one list', 'It shows who asked, for which trip, from which page, and what reply time the customer was promised.', async (x) => { hot('R'); await x.rec('Enquiry', 'ENQ-10024', ['Ahmedabad to Dubai', 'Reply within 30 minutes'], 'New'); await x.move('lead'); x.lit('lead') }],
+    ['The clock is visible', 'Waiting time counts only while the office is open. From 20 minutes on, the enquiry turns red.', async (x) => { await x.later('16 minutes later'); hot('R'); x.lit('lead', false); key('lead').classList.add('hotk'); x.put('waiting', '<span class="rd">Waiting 20 min of office time</span>'); await wait(500) }],
+    ['One tap opens the chat', 'The greeting already has the customer\'s name and enquiry number. The admin only adds the answer.', async (x) => { await x.tap('wabtn'); await x.fly('chat', 'RL', 'on WhatsApp'); await x.add('chat', m('Hi Riya, this is Bhumi Holidays about your enquiry ENQ-10024. We found two things missing in your quote.')); await x.add('chat', m('Oh! What are they?', 1)) }],
+    ['The status tells the story', 'New, Contacted, Quoted, then Booked or Lost. Everyone in the team sees where each enquiry stands.', async (x) => { for (const [s, c, t] of [['Contacted', '', 'b'], ['Quoted', '', 'b'], ['Booked', 'g', 'g']]) { await x.tap('status'); x.put('status', s); key('status').className = 'ch pop ' + c; if (s === 'Contacted') { key('lead').classList.remove('hotk'); x.put('waiting', '') } await x.stamp(s, t); await wait(300) } }],
+    ['Notes stay with the enquiry', 'For example what the customer prefers. Billing details from the customer\'s account are one click away when an invoice is needed.', async (x) => { await x.type('note', 'Prefers morning flights. Vegetarian meals.') }],
+    ['Finding things again', 'Search by name, phone or number, filter by status, or download the list for Excel. Enquiries without a booking are deleted after 12 months.', async (x) => { await x.scr('R', adm('Leads', `<p class="hd1">Leads</p>${f('lsr', 'Search', 'Name, phone or ENQ number')}<div class="rw" style="margin-bottom:10px"><span class="ch x">Every status</span><span class="ch x">Has a quote</span><span class="b o s" data-k="csv">Download CSV</span></div>${['Riya Mehta|Dubai|Booked|g', 'Amit Desai|Goa|Quoted|', 'Neha Joshi|Kerala|Lost|x'].map((r) => { const [n, t, s, c] = r.split('|'); return `<div class="k rw" style="padding:8px 12px"><span><b>${n}</b> <span class="mut">${t}</span></span><span class="ch ${c}">${s}</span></div>` }).join('')}`)); await x.type('lsr', 'Riya'); await x.tap('csv') }],
+  ] },
+
+{ id: 'eticket', role: 'admin', title: 'Create an e-ticket', ends: 'The customer has the ticket',
+  sub: 'Only admins can do this',
+  L: { ...RIYA, html: inbox('Riya', '<p class="mut" data-k="none">No new messages</p>') }, R: { ...TEAM, job: 'Website, signed in as admin', html: web(results(), 'Admin') },
+  steps: [
+    ['The admin finds the flight', 'It is the normal search page. Only an admin sees the extra button "Get ticket" on each flight.', async (x) => { hot('R'); key('enq').insertAdjacentHTML('afterend', '<span class="b o s" data-k="get">Get ticket</span>'); await x.move('get'); x.lit('get'); await wait(400); await x.tap('get') }],
+    ['The PNR comes from the airline', 'The team has already booked the seat in the airline\'s or supplier\'s system. This page only makes the document.', async (x) => { await x.scr('R', web(`<p class="hd1">Create ticket</p><p class="mut" style="margin-bottom:8px">IndiGo 6E-983 · AMD to DEL · 22 Jan 2027</p><div class="two">${f('t1', 'Adult 1')}${f('t2', 'Adult 2')}${f('pnr', 'PNR')}${f('tm', 'Email')}${f('tp', 'Price per person', '', '₹6,800')}${f('td', 'Discount per person', '', '₹0')}</div><div class="tick" data-k="shp">Show prices on the ticket</div><div class="two"><div class="b o" data-k="dld">Download</div><div class="b" data-k="eml">Email ticket</div></div>`, 'Admin')); await x.type('t1', 'Riya Mehta'); await x.type('t2', 'Arjun Mehta'); await x.type('pnr', 'K7P2QX'); await x.type('tm', 'riya@…'); await x.tap('shp'); x.on('shp') }],
+    ['One click makes and sends it', 'Email creates the PDF and sends it to the customer. Download only creates it. Both save a copy.', async (x) => { await x.tap('eml'); await x.scr('R', web(`<div class="pdf"><div class="rw"><img alt="" src="${LOGO}" style="height:44px"><b style="font-size:18px">E-Ticket</b></div><hr style="border:0;border-top:1px solid #dfe3ea">${dl({ PNR: 'K7P2QX', Flight: 'IndiGo 6E-983', From: 'Ahmedabad, 07:40', To: 'New Delhi, 09:15', Date: '22 Jan 2027', Passengers: 'Riya Mehta, Arjun Mehta', Baggage: '15 kg check-in, 7 kg cabin', Total: '₹13,600' })}</div>`, 'Admin')); await x.rec('E-ticket', 'K7P2QX', ['IndiGo 6E-983, 22 Jan', 'Riya and Arjun Mehta'], 'Issued', 'g') }],
+    ['It finds the right customer', 'The ticket goes to that email address and appears in My trips of the account with the same email.', async (x) => { await x.fly('pdf', 'RL', 'e-ticket by email'); x.text('none', ''); await x.add('inbox', letter('Bhumi Holidays', 'Your Flight E-Ticket – PNR: K7P2QX', 'Your ticket is attached.')); await wait(900); await x.scr('L', site(trip('<p class="mut">Web check-in opens Wed, 20 Jan, 7:40 am</p>'))) }],
+  ] },
+
+{ id: 'acoupon', role: 'admin', title: 'Give an agent better prices', ends: 'Sunrise Travels now pays less',
+  sub: 'Agent coupons, groups and limits',
+  L: { ...KARAN, html: '' }, R: { ...TEAM, html: adm('Agent coupons', `<p class="hd1">New agent coupon</p><div class="two">${f('cf', 'For', 'Agent or group')}${f('cc', 'Code')}${f('cs', 'Service', '', 'Flights')}${f('cp', 'Percentage off')}${f('cm', 'Largest discount')}${f('cl', 'Last day')}</div><p class="mut" data-k="lim" style="margin-bottom:5px">A discount never takes more than 5% off. You can change that in Settings.</p>${b('cgo', 'Create coupon')}`) },
+  init: () => { box.L.querySelector('.scr').innerHTML = priceView(false) },
+  steps: [
+    ['Without a coupon', 'Karan sees the same normal prices as every visitor of the website.', async (x) => { await x.move('pv'); x.lit('pv') }],
+    ['The admin sets the terms', 'Who gets it, for flights, hotels or packages, how much, and until when. The number of uses can be limited too.', async (x) => { await x.tap('cf'); x.text('cf', 'Sunrise Travels'); await x.type('cc', 'SUNRISE5'); await x.type('cp', '5'); await x.type('cm', '₹1,000'); await x.tap('cl'); x.text('cl', '31 Jan 2027') }],
+    ['A limit protects the business', 'Nobody can give away too much by mistake. The discount never goes above the limit in Settings.', async (x) => { await x.move('lim'); x.lit('lim'); await wait(700); await x.tap('cgo'); await x.rec('Agent coupon', 'SUNRISE5', ['5% off flights', 'Up to ₹1,000, until 31 Jan'], 'Active', 'g') }],
+    ['The price changes by itself', 'Karan does nothing. His next search uses the coupon that saves him the most.', async (x) => { await x.fly('slip', 'RL', 'new coupon'); await x.scr('L', priceView(true)); await x.move('pv'); x.lit('pv') }],
+    ['One coupon for several agencies', 'Groups let several approved agents share one coupon. An admin can stop a coupon at any time.', async (x) => { await x.scr('R', adm('Agent coupons', `<p class="hd1">Groups</p><div class="k" data-k="gr"><b>Surat agencies</b><p class="mut">Sunrise Travels, Coastline Tours, Om Yatra</p></div><p class="hd1" style="margin-top:12px">Agent coupons</p><div class="k"><div class="rw"><b>SUNRISE5</b><span class="ch g" data-k="cst">Active</span></div><p class="mut">5% off flights, for Sunrise Travels. 1 used or reserved.</p><span class="b r s" data-k="stop" style="margin-top:7px">Stop</span></div>`)); await x.move('gr'); x.lit('gr'); await wait(700); x.lit('gr', false); await x.move('stop') }],
+  ] },
+
+{ id: 'ccoupon', role: 'admin', title: 'Give one customer a discount', ends: 'Riya sees her discount',
+  sub: 'A personal coupon for one account',
+  L: { ...RIYA, html: site(results()) }, R: { ...TEAM, html: adm('Traveller coupons', `<p class="hd1">New coupon</p><div class="two">${f('kc', 'Code')}${f('kp', 'Percentage off')}${f('kl', 'Lowest fare in ₹')}${f('km', 'Saves at most, ₹')}</div>${f('ke', 'Only for one customer (optional)', 'The email of their account')}${b('kgo', 'Create coupon')}`) },
+  steps: [
+    ['Visitors never see coupons', 'The website does not advertise discounts. A coupon is something the team gives to a customer it knows.', async (x) => { await x.move('f1'); x.lit('f1') }],
+    ['The admin makes a personal coupon', 'With an email address it works only for that customer. Without one, every signed-in customer who knows the code can use it.', async (x) => { hot('R'); await x.type('kc', 'RIYA5'); await x.type('kp', '5'); await x.type('kl', '2,500'); await x.type('km', '1,000'); await x.type('ke', 'riya@…'); await x.tap('kgo'); await x.rec('Traveller coupon', 'RIYA5', ['5% off, only for Riya'], 'Active', 'g') }],
+    ['Riya signs in and searches', 'Her coupon is applied by itself. She sees the old fare, the new fare and what she saves.', async (x) => { await x.fly('slip', 'RL', 'her coupon'); await x.scr('L', site(`<div class="rw" style="margin-bottom:8px"><b style="font-size:16px">77 flights found</b><span class="ch g">Coupon RIYA5</span></div>` + flight({ k: 'cf1', ...F1, price: '₹6,460', sub: '<s>₹6,800</s> per person<br>Total ₹12,920', tag: '<span class="ch r" data-k="sv">Save ₹340</span>', btn: '<span class="b g s">Enquire</span><span class="b o s">Share</span>' }) + flight({ ...F2, price: '₹6,722', sub: '<s>₹7,075</s> per person<br>Total ₹13,443', tag: '<span class="ch r">Save ₹353</span>', btn: '<span class="b g s">Enquire</span>' }))); await x.move('sv'); x.lit('sv') }],
+  ] },
+
+{ id: 'settings', role: 'admin', title: 'Set the rules', ends: 'The website follows the new rules at once',
+  sub: 'Reply time, holidays, limits for agents',
+  L: { pic: 'traveller', name: 'The website', job: 'What visitors see', dev: 'phone', html: site(`<div class="blue"><p class="hd1" style="margin:0">Planning a holiday? Send us your quote before you pay.</p><div data-k="pr" style="margin-top:12px;background:#ffffff26;border-radius:10px;padding:9px 11px;font-weight:700">Reply within 30 minutes</div></div><p class="hd1">Send us a message</p>${f('', 'Full name', '')}${f('', 'Phone', '')}${b('', 'Send message')}<p class="cen" style="margin-top:9px;font-weight:700" data-k="pr2">We'll reply within 30 minutes.</p>`) },
+  R: { ...TEAM, html: adm('Settings', `<p class="hd1">Website</p>${f('sr', 'Reply time in minutes', '', '30')}<div class="rw" style="margin-bottom:10px"><span style="font-weight:600">Holidays</span><span class="b o s" data-k="sh">Add day</span></div><div data-k="shl"></div>${b('ss', 'Save settings')}`) },
+  steps: [
+    ['How fast do we answer?', 'The admin sets the reply time. The website promises exactly this, everywhere.', async (x) => { hot('R'); await x.type('sr', '60'); await x.tap('ss'); await x.fly('slip', 'RL', 'new reply time'); x.put('pr', 'Reply within 60 minutes'); x.put('pr2', "We'll reply within 60 minutes."); x.lit('pr'); await wait(500) }],
+    ['When the office is closed', 'On holidays and outside office hours, the promise changes by itself and names the time after the next opening.', async (x) => { await x.tap('sh'); x.put('shl', '<div class="k rw" style="padding:8px 12px"><b>29 December 2026</b><span class="ch x">Closed</span></div>'); await x.tap('ss'); await x.fly('slip', 'RL', 'holiday'); await x.see('pr2'); x.put('pr2', "We'll reply by 10:00 am tomorrow."); x.lit('pr2'); await wait(500) }],
+    ['Rules for agents', 'The highest discount for each service, the lowest profit before a warning, how long prices hold, and how fast the team answers.', async (x) => { await x.scr('R', adm('Settings', `<p class="hd1">Travel agents</p><div class="two">${f('g1', 'Flights, most % off', '', '5')}${f('g2', 'Hotels, most % off', '', '5')}${f('g3', 'Packages, most % off', '', '10')}${f('g4', 'Least profit, ₹')}${f('g5', 'Fare holds, minutes', '', '30')}${f('g6', 'We answer in, hours', '', '24')}</div>${b('gs', 'Save agent settings')}`)); await x.type('g4', '200'); await x.tap('gs'); for (const k of ['g1', 'g5', 'g6']) { x.lit(k); await wait(450); x.lit(k, false) } }],
+  ] },
+
+/* ── ASSISTANT ─────────────────────────────────────────────── */
+{ id: 'chat', role: 'bot', title: 'Ask the WhatsApp assistant', ends: 'The booking team has everything it needs',
+  sub: 'It finds flights and collects the details',
+  L: { pic: 'traveller', name: 'Riya', job: 'Traveller, on WhatsApp', dev: 'phone', html: wa('Bhumi assistant') }, R: { ...FARES, html: supplier('<p class="mut">Waiting for a search</p>').replace('Ahmedabad to Delhi, 22 Jan 2027', 'Delhi to Goa, 30 Dec 2026') },
+  steps: [
+    ['Riya writes in her own words', 'No form and no website. If the route or the date is missing, the assistant asks for it.', async (x) => { await x.type('draft', 'Delhi to Goa tomorrow, 2 adults'); await x.tap('send'); x.text('draft', ''); await x.add('chat', m('Delhi to Goa tomorrow, 2 adults', 1)) }],
+    ['It looks up real fares', 'Prices, times and airlines come only from the live search. The assistant never invents them.', async (x) => { await x.fly('fares', 'LR', 'asks for fares'); await x.scr('R', supplier(['IndiGo 09:20|₹14,480', 'Air India 13:05|₹15,260', 'Akasa Air 17:45|₹15,900'].map((r) => { const [a, c] = r.split('|'); return `<div class="k rw"><b>${a}</b><b class="gr">${c}</b></div>` }).join('')).replace('Ahmedabad to Delhi, 22 Jan 2027', 'Delhi to Goa, 30 Dec 2026')); await x.fly('fares', 'RL', 'cheapest first'); await x.add('chat', m('Here are the cheapest flights for 2 adults:\n<b>101</b> IndiGo, 09:20, ₹14,480\n<b>102</b> Air India, 13:05, ₹15,260\n<b>103</b> Akasa Air, 17:45, ₹15,900\nWhich Flight ID would you like?')) }],
+    ['She picks a number', 'It shows up to 5 flights, each with a Flight ID. A quoted fare is valid for 30 minutes. After that it searches again.', async (x) => { await x.type('draft', '101'); await x.tap('send'); x.text('draft', ''); await x.add('chat', m('101', 1)); await x.add('chat', m('Good choice. Please send the full name and email of each passenger.')) }],
+    ['It collects the passengers', 'The details can come in one message or several. One email is enough for everyone.', async (x) => { await x.type('draft', 'Riya Mehta, Arjun Mehta, riya@…'); await x.tap('send'); x.text('draft', ''); await x.add('chat', m('Riya Mehta, Arjun Mehta, riya@…', 1)) }],
+    ['It writes a summary', 'Riya forwards it to the booking team. The assistant never books, takes payment or promises a seat.', async (x) => { await x.add('chat', m('<b>Booking summary</b>\nIndiGo, Delhi to Goa, 30 Dec, 09:20\nRiya Mehta, Arjun Mehta\nTotal ₹14,480\nPlease forward this to our booking team.')); await x.rec('Summary', 'Delhi to Goa', ['IndiGo, 30 Dec, 09:20', '2 adults, ₹14,480'], 'Ready', 'b'); x.who('R', { ...TEAMWA, name: 'Booking team', html: wa('Riya') }); hot('L'); await x.fly('chat', 'LR', 'Riya forwards it') }],
+    ['A person takes over', 'From here it is the normal way: the team checks the fare, Riya pays, and the ticket is issued.', async (x) => { const t = 'Booking summary\nIndiGo, Delhi to Goa, 30 Dec, 09:20\nRiya Mehta, Arjun Mehta\nTotal ₹14,480'; await x.add('chat', m(t)); await x.add('chat', m('Thank you Riya. I am checking the fare now.', 1)); await x.stamp('With the team', 'g') }],
+  ] },
+]
+
+/* screens of the agent flow */
+function agBook(st, c, foot) {
+  return adm('Agent bookings', `<div class="k" data-k="agb"><div class="rw"><b>AGT-10012</b><span class="ch ${c}" data-k="agst">${st}</span></div><p class="mut">Sunrise Travels · Karan Shah</p><p style="font-weight:700;margin:4px 0">Ahmedabad to New Delhi</p><p>IndiGo 6E-983, 22 Jan 2027, 07:40</p><p>Meera Patel, Dev Patel</p>${dl({ 'Normal price': '₹13,600', Discount: '− ₹680', 'Agent pays': '₹12,920' })}<div style="margin-top:9px">${foot}</div></div>`)
+}
+function mine(st, c, foot, price = '₹12,920', how = '₹13,600 less ₹680') {
+  return agt('My enquiries', `<div class="k"><div class="rw"><b>AGT-10012</b><span class="ch ${c}" data-k="mst">${st}</span></div><p style="font-weight:700;margin:4px 0">Ahmedabad to New Delhi</p><p>IndiGo 6E-983, 22 Jan 2027, 07:40</p><p>Meera Patel, Dev Patel</p><p class="big gr" style="margin-top:5px">${price}</p><p class="mut">${how}</p><hr style="border:0;border-top:1px solid #e3e6ec;margin:9px 0">${foot}</div>`)
+}
+function priceView(yes) {
+  return agt('Search', `<b style="font-size:16px">79 flights</b><div class="k" style="margin-top:8px"><div class="rw"><b>IndiGo 6E-983</b><span class="mut">22 Jan 2027</span></div><p style="font-weight:700;margin:3px 0">07:40 AMD → 09:15 DEL · Non-stop</p><div data-k="pv" style="margin-top:6px">${yes ? '<span class="mut">Normal price ₹13,600, discount ₹680</span>' : '<span class="mut">Normal price, 2 adults</span>'}<br><span class="big gr">${yes ? '₹12,920' : '₹13,600'}</span></div></div><p style="font-weight:700;margin:10px 0 6px">Your coupon</p><div class="k rw">${yes ? '<b>5% off flights</b><span class="mut">Applied by itself</span>' : '<span class="mut">You have no active coupon. You see normal prices until we add one.</span>'}</div>`)
+}
+
+/* ── front page ───────────────────────────────────────────── */
+const WHO = {
+  traveller: { line: 'Wants a fair price and a ticket, with someone to ask.', duty: 'Asks for a trip and decides. Needs an account only for tickets and coupons.',
+    list: ['Sends an enquiry or a quote', 'Checks names and the bank account', 'Says yes before anything is booked', 'Pays by bank transfer or UPI'] },
+  agent: { line: 'A travel agency that books for its own customers.', duty: 'Sells trips to their own customers and lets the Bhumi team issue them.',
+    list: ['Applies once and waits for approval', 'Searches at agent prices', 'Sends passenger names exactly as on the ID', 'Pays, then downloads the ticket'] },
+  admin: { line: 'The people who answer, check and issue.', duty: 'Finishes every booking. Only the team can confirm a price or create a ticket.',
+    list: ['Answers enquiries in the promised time', 'Confirms fares and checks payments', 'Issues tickets', 'Approves agents, sets discounts and rules'] },
+  bot: { line: 'An automatic helper in WhatsApp.', duty: 'Finds flights in a chat and collects the details. It hands over to a person.',
+    list: ['Quotes only fares from the live search', 'Collects names and email', 'Writes the summary', 'Never books and never takes payment'] },
+}
+const PERM = [['Search flights and send enquiries', 1, 1, 1, 1], ['Use a customer coupon', 0, 1, 1, 1], ['My trips and own tickets', 0, 1, 1, 1], ['Agent prices and booking requests', 0, 0, 1, 0], ['Answer enquiries, approve agents', 0, 0, 0, 1], ['Create e-tickets', 0, 0, 0, 1], ['Coupons and settings', 0, 0, 0, 1]]
+const TINT = { traveller: '#fde9c0', agent: '#f9d9e2', admin: '#efdfd6', bot: '#cfebdd' }
+const row = (s) => `<button class="sc" data-id="${s.id}"><i>${ICON.play}</i><span><b>${s.title}</b><small>${s.sub}</small></span><time>${clockText(secs(s))}</time></button>`
+const roleHead = (r) => `<header><div class="pic">${PIC[r]()}</div><div><h3>${ROLE[r].name}</h3><p>${WHO[r].line}</p></div></header>`
+
+document.querySelectorAll('[data-pic]').forEach((e) => { e.innerHTML = PIC[e.dataset.pic]() })
+$('#cols').innerHTML = ['traveller', 'agent', 'admin'].map((r) => {
+  const l = S.filter((s) => s.role === r)
+  return `<section class="role" style="--tint:${TINT[r]};--c:${r === 'traveller' ? '#b87400' : ROLE[r].c}">${roleHead(r)}${l.map(row).join('')}<button class="all" data-play="${r}">Play these ${l.length} scenes</button></section>`
+}).join('')
+$('#botrow').innerHTML = `<section class="role bot" style="--tint:${TINT.bot};--c:var(--bot)">${roleHead('bot')}${S.filter((s) => s.role === 'bot').map(row).join('')}</section>`
+$('#duty').innerHTML = Object.keys(WHO).map((r) => `<div><div class="pic">${PIC[r]()}</div><h3>${ROLE[r].name}</h3><p>${WHO[r].duty}</p><ul>${WHO[r].list.map((l) => `<li>${l}</li>`).join('')}</ul></div>`).join('')
+$('#perm').innerHTML = `<thead><tr><th>What they can do on the website</th>${['Guest', 'Traveller', 'Agent', 'Admin'].map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${PERM.map(([t, ...v]) => `<tr><th scope="row">${t}</th>${v.map((y) => `<td><span class="${y ? 'y' : 'n'}" role="img" aria-label="${y ? 'Yes' : 'No'}"></span></td>`).join('')}</tr>`).join('')}</tbody>`
+$('#always').innerHTML = ['Nothing is booked until the customer says yes.', 'A person confirms the price before anyone pays.', 'Forms save the enquiry before WhatsApp opens, so nothing is lost.', 'Money goes only to the official accounts in the name BHUMI HOLIDAYS.', 'Everyone sees only their own trips, tickets and bookings.', 'Only an admin can create a ticket.'].map((t) => `<li>${t}</li>`).join('')
+$('#never').innerHTML = ['Online payment on the website', 'Automatic booking with an airline, or holding a seat', 'Return and multi-city search', 'Live search for hotels, packages, trains and flights abroad', 'Following an enquiry\'s status on the website', 'Messages sent on WhatsApp by themselves, except the assistant\'s replies'].map((t) => `<li>${t}</li>`).join('')
+
+const LISTS = { all: S, short: S.filter((s) => s.short) }
+const total = (l) => clockText(l.reduce((a, s) => a + secs(s) + 4, 0))
+$('#allLabel').textContent = `Play all ${S.length} scenes (${total(LISTS.all)})`
+$('#shortLabel').textContent = `Play the short version (${total(LISTS.short)})`
+document.addEventListener('click', (e) => {
+  const p = e.target.closest('[data-play]'), s = e.target.closest('[data-id]')
+  if (p) { const l = LISTS[p.dataset.play] || S.filter((x) => x.role === p.dataset.play); open(l[0], l) }
+  if (s) { const x = S.find((y) => y.id === s.dataset.id); open(x, S.filter((y) => y.role === x.role)) }
+})
+
+/* requests travel along the lines to the team, tickets travel on */
+const map = $('#map'), svg = $('.lines'); let paths = [], slips = []
+function routes() {
+  const w = map.clientWidth, h = map.clientHeight, small = w < 690
+  const P = small ? { nT: [w * .17, 74], nA: [w * .5, 74], nB: [w * .83, 74], nO: [w * .5, 322], nP: [w * .5, 556] }
+    : { nT: [w * .085, h - 111], nA: [w * .25, h - 111], nB: [w * .415, h - 111], nO: [w * .665, h - 160], nP: [w * .865, -110] }
+  for (const k in P) { const e = $('#' + k); e.style.left = P[k][0] + 'px'; e.style.top = P[k][1] + 'px' }
+  const [ox, oy] = P.nO, [px, py] = P.nP
+  const curve = small
+    ? [...['nT', 'nA', 'nB'].map((k) => `M${P[k][0]} 150 C${P[k][0]} 200 ${ox} 180 ${ox} 226`), `M${ox} 436 L${ox} 484`]
+    : [...['nT', 'nA', 'nB'].map((k, i) => `M${P[k][0]} ${P[k][1] - 84} C${P[k][0] + 30} ${P[k][1] - 190 + i * 34} ${ox - 210 + i * 24} ${oy - 150 + i * 34} ${ox - 100} ${oy - 34 + i * 16}`), `M${ox + 100} ${oy - 44} C${ox + 330} ${oy - 70} ${px + 150} ${py + 250} ${px + 20} ${py + 124}`]
+  svg.innerHTML = curve.map((d) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="1 11" stroke-linecap="round"/>`).join('')
+  paths = [...svg.children].map((p) => [p, p.getTotalLength()])
+}
+const SL = [[0, 0, '#b87400'], [1, .33, '#c93a68'], [2, .66, '#1c7a58'], [3, .1, '#3a2221'], [3, .6, '#3a2221']]
+slips = SL.map(([, , c]) => { const e = document.createElement('div'); e.className = 'tk'; e.innerHTML = slip(c); map.append(e); return e })
+const drift = (t) => {
+  if (!scn) SL.forEach(([i, o], n) => { const [p, l] = paths[i], q = REDUCE ? .5 : (t / 5200 + o) % 1, z = p.getPointAtLength(l * ease(q)); slips[n].style.transform = `translate(${z.x}px,${z.y}px)`; slips[n].style.opacity = Math.min(1, q * 8, (1 - q) * 8) })
+  if (!REDUCE) requestAnimationFrame(drift)
+}
+routes(); requestAnimationFrame(drift); requestAnimationFrame(tick); setPlaying(false)
+/** A link such as #pay opens that scene. */
+const fromLink = () => { const s = S.find((y) => '#' + y.id === location.hash); if (s && s !== scn) open(s, S.filter((y) => y.role === s.role)) }
+fromLink(); addEventListener('hashchange', fromLink)
+/** For checking the demo: plays a scene without waiting and returns the length of every step in milliseconds. */
+window.demoCheck = async (id, upTo) => {
+  const s = S.find((y) => y.id === id), out = []; queue = [s]; $('#player').classList.add('open'); fit(); run++; jobs.clear(); setPlaying(false)
+  scn = null; const n = upTo ?? s.steps.length; $('#steps').innerHTML = s.steps.map((x, i) => `<button data-i="${i}"><i></i></button>`).join(''); scn = s; at = 0; $('#pTitle').textContent = s.title; $('#pRole').textContent = ROLE[s.role].name; $('#pRole').style.setProperty('--c', ROLE[s.role].c); $('#end').classList.remove('on')
+  setStage(s); fast = true
+  for (let i = 0; i < n; i++) { at = i; caption(); skipped = 0; await s.steps[i][2](X); out.push(skipped) }
+  fast = false; return out
+}
+window.demoScenes = S.map((s) => [s.id, s.steps.length])
+
+}
+</script>
+</body>
+</html>

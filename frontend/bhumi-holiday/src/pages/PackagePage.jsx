@@ -49,7 +49,7 @@ function PackageDetails({ trip, darkMode, setDarkMode }) {
 
       <PageHeader title={`${trip.name} holiday package`} intro={trip.intro} />
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 space-y-10">
+      <main id="content" className="max-w-5xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 space-y-10">
         {!trip.published && (
           <p role="status" className="rounded-2xl bg-amber-100 text-amber-900 px-5 py-4 text-sm">
             <strong>Preview. This page is not on the website.</strong> Still empty: {missingFields(trip).join(', ') || 'nothing'}.

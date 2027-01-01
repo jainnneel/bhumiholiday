@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import FormField from '../../components/FormField'
 import { hasLetter, rupeesText } from '../../utils/enquiry'
-import { airportCity, stopsText, travellersText } from '../../utils/flightUtils'
+import { airportCity, arrivalText, stopsText, travellersText } from '../../utils/flightUtils'
 import useDialog from '../../utils/useDialog'
 
 /** Last look at a flight before it is requested, with the names we need for the ticket. */
@@ -35,7 +35,7 @@ export default function ReviewBooking({ flight, fare, search, sending, onSend, o
         <p className="font-semibold text-gray-900 dark:text-white mt-3">{airportCity(search.from)} to {airportCity(search.to)}</p>
         <p className="text-sm text-gray-700 dark:text-gray-200">
           {flight.airlineInfo}<br />
-          {flight.formattedDate}, {flight.fromc} {flight.fromTime} to {flight.toc} {flight.toTime}<br />
+          {flight.formattedDate}, {flight.fromc} {flight.fromTime} to {flight.toc} {arrivalText(flight)}<br />
           {flight.duration}, {stopsText(flight.stops).toLowerCase()}. {travellersText(adults, children)}
         </p>
         <p className="text-2xl font-black text-gray-900 dark:text-white mt-3">{rupeesText(fare.agentPrice)}</p>
@@ -52,7 +52,7 @@ export default function ReviewBooking({ flight, fare, search, sending, onSend, o
             <FormField key={i} id={`passenger-${i}`} label={labelOf(i)} error={errors[i]}>
               <input id={`passenger-${i}`} value={name} onChange={(e) => change(i, e.target.value)} maxLength={100} autoComplete="off"
                 aria-invalid={!!errors[i]} aria-describedby={errors[i] ? `passenger-${i}-error` : undefined}
-                className={`input-premium !py-2.5 ${errors[i] ? '!border-red-400' : ''}`} />
+                className={`input-premium !py-2.5 ${errors[i] ? '!border-red-500' : ''}`} />
             </FormField>
           ))}
         </div>

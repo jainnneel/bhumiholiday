@@ -1,3 +1,5 @@
+@import './icons.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -27,6 +29,9 @@
     outline-offset: 2px;
   }
   :focus:not(:focus-visible) { outline: none; }
+  /* Gets the focus after a page change or from "Skip to content", but is not a control. */
+  :is(h1, main)[tabindex="-1"]:focus-visible { outline: none; }
+  main { scroll-margin-top: 5rem; }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -44,16 +49,16 @@
 
   /* ── Premium input ── */
   .input-premium {
-    @apply w-full px-4 py-3 rounded-xl
-           border border-gray-200 dark:border-gray-600
+    @apply w-full px-3 sm:px-4 py-3 rounded-xl
+           border border-field
            bg-gray-50 dark:bg-gray-700/60
            text-gray-900 dark:text-white
            placeholder:text-gray-500 dark:placeholder:text-gray-400
            text-sm font-medium
-           focus:outline-none focus:border-brand-400 dark:focus:border-brand-500
+           focus:outline-none focus:border-brand-600 dark:focus:border-brand-400
            focus:bg-white dark:focus:bg-gray-700
-           focus:ring-4 focus:ring-brand-500/10
-           hover:border-brand-300 dark:hover:border-brand-600
+           focus:ring-4 focus:ring-brand-500/25
+           hover:border-gray-600 dark:hover:border-gray-400
            transition-all duration-200;
   }
 
@@ -110,7 +115,7 @@
 
   /* ── Coupon card (dashboard / discovery) ── */
   .coupon-card {
-    background: linear-gradient(135deg, #1340d8 0%, #0ea5e9 100%);
+    background: linear-gradient(135deg, #1340d8 0%, #0369a1 100%);
     @apply relative overflow-hidden rounded-3xl p-8 text-white shadow-xl shadow-brand-700/30;
   }
   .coupon-card::before {
@@ -121,7 +126,7 @@
 
   /* Larger premium version used in landing page */
   .coupon-card-premium {
-    background: linear-gradient(135deg, #0d1a7a 0%, #1340d8 50%, #0ea5e9 100%);
+    background: linear-gradient(135deg, #0d1a7a 0%, #1340d8 50%, #0369a1 100%);
     @apply relative overflow-hidden rounded-3xl p-10 text-white
            shadow-2xl shadow-brand-900/40;
   }
@@ -177,8 +182,12 @@
            bg-gradient-to-r from-brand-600 to-sky-400;
   }
 
+  /* White text has to stay readable (4.5:1) everywhere on these two, so neither gets lighter than sky-700. */
   .bg-hero {
-    background: linear-gradient(160deg, #0d1a7a 0%, #1340d8 40%, #0ea5e9 75%, #38bdf8 100%);
+    background: linear-gradient(160deg, #0d1a7a 0%, #1340d8 55%, #0369a1 100%);
+  }
+  .bg-banner {
+    background: linear-gradient(135deg, #0d1a7a 0%, #1340d8 55%, #0369a1 100%);
   }
 
   /* Hide scrollbar cross-browser */
@@ -249,10 +258,24 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    Reduced-motion preference
 ───────────────────────────────────────────────────────────────────────────── */
+/* framer-motion follows the same setting through MotionConfig in AppRoot.jsx. */
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Touch screens
+   iPhones zoom into a field with text below 16px and do not zoom back out. :is() makes this stronger
+   than text-sm on all three, and a field can still ask for larger text with !text-2xl.
+───────────────────────────────────────────────────────────────────────────── */
+@media (pointer: coarse) {
+  :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; }
+
+  /* A finger needs about 44px. */
+  .btn-primary, .btn-secondary, .btn-whatsapp, .btn-ghost, .btn-danger { min-height: 44px; }
 }

@@ -105,7 +105,7 @@ export const PAGES = {
   group: {
     path: '/group-booking',
     title: 'Group and Wedding Flight Quotes',
-    description: 'Flying with ten or more people for a wedding, family trip or company event? Send the route, dates and number of travellers and get a group quote on WhatsApp.',
+    description: 'Flying as a group for a wedding, family trip or company event? Send the route, dates and number of travellers and get a group quote on WhatsApp.',
     jsonLd: jsonLd(breadcrumb('Group and wedding flights', '/group-booking')),
   },
   privacy: {

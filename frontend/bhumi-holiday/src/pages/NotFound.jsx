@@ -16,7 +16,7 @@ export default function NotFound({ darkMode, setDarkMode }) {
   return (
     <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-950">
       <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
-      <main className="flex-1 flex items-center justify-center px-6 pt-24 pb-16 text-center">
+      <main id="content" className="flex-1 flex items-center justify-center px-6 pt-24 pb-16 text-center">
         <div className="max-w-md">
           <div className="w-20 h-20 bg-brand-50 dark:bg-brand-900/30 rounded-3xl flex items-center justify-center mx-auto mb-5">
             <i className="fas fa-map-signs text-brand-500 text-3xl" />
