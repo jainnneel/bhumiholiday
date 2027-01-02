@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
-import Navbar from '../components/Navbar'
-import Footer from '../components/Footer'
+import OpenNow from '../components/OpenNow'
+import SiteFrame from '../components/SiteFrame'
+import { BRAND } from '../utils/constants'
 import usePageMeta from '../utils/usePageMeta'
 import { PAGES } from '../utils/pageMeta'
 
@@ -10,31 +11,26 @@ import { PAGES } from '../utils/pageMeta'
  * homepage. The build also writes this page to dist/404.html, which Vercel
  * serves with a real 404 status.
  */
-export default function NotFound({ darkMode, setDarkMode }) {
+export default function NotFound(theme) {
   usePageMeta(PAGES.notFound)
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-950">
-      <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
-      <main id="content" className="flex-1 flex items-center justify-center px-6 pt-24 pb-16 text-center">
-        <div className="max-w-md">
-          <div className="w-20 h-20 bg-brand-50 dark:bg-brand-900/30 rounded-3xl flex items-center justify-center mx-auto mb-5">
-            <i className="fas fa-map-signs text-brand-500 text-3xl" />
-          </div>
-          <p className="text-sm font-bold text-brand-600 dark:text-brand-400 mb-2">404</p>
-          <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white mb-3">Page not found</h1>
-          <p className="text-gray-500 dark:text-gray-400 mb-8">
-            The page you're looking for doesn't exist or has moved.
-          </p>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <Link to="/" className="btn-primary px-6 py-2.5 text-sm">Go to homepage</Link>
-            <Link to="/search" className="btn-secondary px-6 py-2.5 text-sm">
-              <i className="fas fa-search mr-1.5" />Search flights
-            </Link>
-          </div>
+    <SiteFrame {...theme}>
+      <div className="wrap py-16 lg:py-28">
+        <h1 className="head-page">Page not found</h1>
+        <p className="text-lg text-ink-2 max-w-xl mt-4">
+          The page you&apos;re looking for doesn&apos;t exist or has moved (error 404).
+        </p>
+        <div className="flex flex-wrap gap-3 mt-8">
+          <Link to="/" className="btn btn-primary">Go to homepage</Link>
+          <Link to="/search" className="btn btn-secondary">Search flights</Link>
+          <Link to="/check-my-quote" className="btn btn-secondary">Check my quote</Link>
         </div>
-      </main>
-      <Footer />
-    </div>
+        <p className="mt-8">
+          Or ask a person: <a href={BRAND.phoneTel} className="link tap">{BRAND.phoneIntl}</a>
+          <OpenNow className="block text-ink-2" />
+        </p>
+      </div>
+    </SiteFrame>
   )
 }

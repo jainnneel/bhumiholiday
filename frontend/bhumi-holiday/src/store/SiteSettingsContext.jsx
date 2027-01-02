@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { siteSettingsAPI } from '../services/api'
-import { replyTime } from '../utils/officeHours'
+import { nextHoliday, officeStatus, replyTime } from '../utils/officeHours'
+import useNow from '../utils/useNow'
 
 /** Until the settings arrive, and when they cannot: no time promise and nothing about trains. */
 const NOT_LOADED = { loaded: false, replyMinutes: null, holidays: [], trainsEnabled: false }
@@ -43,20 +44,19 @@ export const useUpdateSiteSettings = () => useContext(UpdateContext)
 /** The reply time to show right now, or null when we cannot promise one. Moves on with the clock. */
 export function useReplyTime() {
   const { loaded, replyMinutes, holidays } = useSiteSettings()
-  const [now, setNow] = useState(() => Date.now())
-
-  useEffect(() => {
-    if (!loaded) return undefined
-    const tick = () => setNow(Date.now())
-    tick()
-    const timer = setInterval(tick, 20_000)
-    // Phones pause timers in the background, so an old tab would still show this morning's promise.
-    document.addEventListener('visibilitychange', tick)
-    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick) }
-  }, [loaded])
-
+  const now = useNow(loaded)
   return useMemo(
     () => (loaded ? replyTime(now, { replyMinutes, holidays }) : null),
     [loaded, now, replyMinutes, holidays],
+  )
+}
+
+/** Open or closed right now, and the next holiday. Null until the holidays are known. */
+export function useOfficeStatus() {
+  const { loaded, holidays } = useSiteSettings()
+  const now = useNow(loaded)
+  return useMemo(
+    () => (loaded ? { ...officeStatus(now, holidays), holiday: nextHoliday(now, holidays) } : null),
+    [loaded, now, holidays],
   )
 }

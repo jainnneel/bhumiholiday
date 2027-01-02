@@ -57,8 +57,7 @@ const KEY_MOVES = {
   PageDown:   (day) => addMonths(day, 1),
 }
 
-const monthButtonCls = `w-10 h-10 flex items-center justify-center rounded-lg text-gray-600 dark:text-gray-300
-  hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors aria-disabled:opacity-30 aria-disabled:cursor-not-allowed`
+const monthButtonCls = 'w-11 h-11 rounded text-ink hover:bg-paper-2 transition-colors aria-disabled:opacity-30 aria-disabled:cursor-not-allowed'
 
 /**
  * Button that opens a calendar. Keyboard: arrow keys move by day and week, Home and End to the ends of
@@ -185,11 +184,6 @@ export default function CustomDatePicker({
     ...Array.from({ length: daysInMonth }, (_, i) => new Date(year, month, i + 1)),
   ]
 
-  const triggerCls = `w-full rounded-xl border border-field bg-gray-50 dark:bg-gray-700/60 text-sm font-medium
-    focus:outline-none focus:border-brand-600 dark:focus:border-brand-400 focus:ring-4 focus:ring-brand-500/25
-    hover:border-gray-600 dark:hover:border-gray-400 transition-all duration-200
-    ${compact ? 'h-11 pl-9 pr-3' : 'pl-10 pr-4 py-3.5'}`
-
   const calendar = (
     <div
       ref={dropRef}
@@ -197,8 +191,8 @@ export default function CustomDatePicker({
       aria-modal="true"
       aria-label={`Choose: ${label.toLowerCase()}`}
       onKeyDown={handleKeyDown}
-      style={{ position: 'fixed', ...pos, zIndex: 99999 }}
-      className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 p-3"
+      style={{ position: 'fixed', ...pos }}
+      className="pop z-[300] p-3"
     >
       {/* Month nav */}
       <div className="flex items-center justify-between mb-2">
@@ -207,7 +201,7 @@ export default function CustomDatePicker({
           onClick={() => { if (!noEarlierMonth) setDay(notBeforeMin(addMonths(day, -1))) }} className={monthButtonCls}>
           <i className="fas fa-chevron-left text-xs" />
         </button>
-        <span aria-live="polite" className="text-sm font-bold text-gray-900 dark:text-white select-none">
+        <span aria-live="polite" className="font-semibold select-none">
           {MONTH_NAMES[month]} {year}
         </span>
         <button type="button" aria-label="Next month"
@@ -219,7 +213,7 @@ export default function CustomDatePicker({
       {/* Day headers. Each day says its weekday itself. */}
       <div aria-hidden="true" className="grid grid-cols-7 mb-1">
         {DAY_LABELS.map((d) => (
-          <div key={d} className="text-center text-xs font-bold text-gray-500 dark:text-gray-400 py-1 select-none">{d}</div>
+          <div key={d} className="text-center text-xs text-ink-2 py-1 select-none">{d}</div>
         ))}
       </div>
 
@@ -240,16 +234,10 @@ export default function CustomDatePicker({
               aria-current={sameDay(date, today) ? 'date' : undefined}
               onClick={() => choose(date)}
               disabled={disabled}
-              className={[
-                'w-full aspect-square flex items-center justify-center rounded-lg text-sm font-semibold transition-colors duration-100',
-                disabled
-                  ? 'text-gray-300 dark:text-gray-600 cursor-not-allowed'
-                  : isSelected
-                  ? 'bg-brand-600 text-white'
-                  : sameDay(date, today)
-                  ? 'border-2 border-brand-500 text-brand-600 dark:text-brand-300 hover:bg-brand-50 dark:hover:bg-brand-900/20'
-                  : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700',
-              ].join(' ')}
+              className={`w-full aspect-square rounded text-sm font-semibold transition-colors ${
+                disabled ? 'text-ink-2 opacity-40 cursor-not-allowed'
+                  : isSelected ? 'bg-action text-action-on'
+                    : `hover:bg-paper-3 ${sameDay(date, today) ? 'border border-field' : ''}`}`}
             >
               {date.getDate()}
             </button>
@@ -261,7 +249,7 @@ export default function CustomDatePicker({
       {(!minDate || today >= minDate) && (
         <button type="button"
           onClick={() => choose(today)}
-          className="mt-2 w-full text-sm font-semibold text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 rounded-lg py-2 transition-colors">
+          className="btn btn-ghost btn-sm w-full mt-2">
           Today
         </button>
       )}
@@ -280,17 +268,11 @@ export default function CustomDatePicker({
         aria-label={`${label}, ${selected ? formatDisplay(selected) : placeholder}`}
         aria-describedby={describedBy}
         onClick={() => (open ? close() : openCalendar())}
-        className={`${triggerCls} flex items-center text-left ${invalid ? '!border-red-500' : ''} ${selected ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}
+        className={`field flex items-center gap-2.5 text-left ${compact ? 'field-sm' : ''} ${invalid ? '!border-error' : ''}`}
       >
-        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 pointer-events-none">
-          <i className={`far fa-calendar-alt ${compact ? 'text-xs' : 'text-sm'}`} />
-        </span>
-        <span className="flex-1 truncate">
-          {selected ? formatDisplay(selected) : placeholder}
-        </span>
-        <span className="ml-2 text-gray-500 dark:text-gray-400 text-xs pointer-events-none">
-          <i className={`fas ${open ? 'fa-chevron-up' : 'fa-chevron-down'}`} />
-        </span>
+        <i className="far fa-calendar-alt text-sm text-ink-2" />
+        <span className={`flex-1 truncate ${selected ? '' : 'text-ink-2'}`}>{selected ? formatDisplay(selected) : placeholder}</span>
+        <i className={`fas ${open ? 'fa-chevron-up' : 'fa-chevron-down'} text-xs text-ink-2`} />
       </button>
 
       {open && createPortal(calendar, document.body)}

@@ -1,0 +1,86 @@
+/*
+ * Every colour, font, corner and shadow of the website. Nothing outside this file names one.
+ * tailwind.config.js turns them into classes: bg-paper, text-ink-2, font-display, shadow-pop.
+ * What each is for is in DESIGNSYSTEM.md. All text pairs are at least 4.5:1, lines of fields and focus rings 3:1.
+ */
+:root {
+  color-scheme: light;
+
+  --color-paper: #fdfbfb;
+  --color-paper-2: #f3ecea;
+  --color-paper-3: #e8dcd7;
+  --color-ink: #2b1a17;
+  --color-ink-2: #644c45;
+  --color-line: #dccfca;
+  --color-field: #8a736c;
+  --color-link: #7d4a31;
+
+  /* The dark ground of page headers and the payment rule. From the lowest sail of the logo. */
+  --color-umber: #3c2420;
+  --color-on-umber: #fdfbfb;
+  --color-on-umber-2: #e6d6cf;
+
+  --color-action: #3c2420;
+  --color-action-2: #5a3a33;
+  --color-on-action: #fdfbfb;
+  --color-mark: #f6c945;
+  --color-on-mark: #2b1a17;
+  --color-focus: #9c6448;
+
+  --color-done: #1f6b42;
+  --color-done-bg: #e3f0e8;
+  --color-wait: #7a4f00;
+  --color-wait-bg: #fbeecb;
+  --color-error: #a3241c;
+  --color-error-bg: #fae8e5;
+  --color-whatsapp: #0f7a41;
+  --color-whatsapp-2: #0c6636;
+  --color-on-whatsapp: #fdfbfb;
+  --color-scrim: rgb(43 26 23 / 0.6);
+
+  --font-display: 'Rasa', 'Rasa fallback', Georgia, serif;
+  --font-body: 'Mukta Vaani', 'Mukta fallback', system-ui, sans-serif;
+
+  --radius: 3px;
+  --shadow-pop: 0 16px 40px -16px rgb(43 26 23 / 0.45);
+}
+
+/* The same system on a dark ground: raised surfaces get lighter, and marigold takes over the main button. */
+.dark {
+  color-scheme: dark;
+
+  --color-paper: #1b1210;
+  --color-paper-2: #281c19;
+  --color-paper-3: #382824;
+  --color-ink: #f4eae6;
+  --color-ink-2: #cbb7af;
+  --color-line: #4b3832;
+  --color-field: #9a8178;
+  --color-link: #e6b499;
+
+  --color-umber: #2f1c18;
+  --color-on-umber: #f4eae6;
+  --color-on-umber-2: #d8c4bc;
+
+  --color-action: #f0c75a;
+  --color-action-2: #f8d983;
+  --color-on-action: #2b1a17;
+  --color-mark: #f0c75a;
+  --color-focus: #e6b499;
+
+  --color-done: #86d0a6;
+  --color-done-bg: #1a3325;
+  --color-wait: #f0c75a;
+  --color-wait-bg: #3b2d10;
+  --color-error: #f4a79e;
+  --color-error-bg: #43201c;
+  --color-whatsapp: #128049;
+  --color-whatsapp-2: #0f7a41;
+  --color-scrim: rgb(12 7 6 / 0.72);
+
+  --shadow-pop: 0 0 0 1px var(--color-line);
+}
+
+/* Stand-ins with the same width until the fonts are there, so that lines do not move. */
+@font-face { font-family: 'Rasa fallback'; src: local('Georgia'); size-adjust: 86%; ascent-override: 92%; descent-override: 36%; line-gap-override: 0%; }
+@font-face { font-family: 'Mukta fallback'; src: local('Arial'); size-adjust: 95%; ascent-override: 119%; descent-override: 56%; line-gap-override: 0%; }

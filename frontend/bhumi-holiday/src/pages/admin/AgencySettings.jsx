@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import FormField from '../../components/FormField'
+import Notice from '../../components/Notice'
 import { adminAPI } from '../../services/api'
+import useUnsavedWarning from '../../utils/useUnsavedWarning'
 import { showAdminError } from './adminMessages'
+import SaveRow from './SaveRow'
 
 const FIELDS = [
   { key: 'maxFlightPercent',  label: 'Flights, most % off',  min: 0, max: 100 },
@@ -26,10 +29,14 @@ export default function AgencySettings() {
   const [form, setForm] = useState(null)
   const [failed, setFailed] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState('') // the form as the server has it, for noticing changes
+  const unsaved = !!form && JSON.stringify(form) !== saved
+  useUnsavedWarning(unsaved)
 
-  useEffect(() => { adminAPI.agencySettings().then(({ data }) => setForm(toForm(data))).catch(() => setFailed(true)) }, [])
+  const show = (settings) => { const shown = toForm(settings); setForm(shown); setSaved(JSON.stringify(shown)) }
+  useEffect(() => { adminAPI.agencySettings().then(({ data }) => show(data)).catch(() => setFailed(true)) }, [])
 
-  if (failed) return <p role="alert" className="text-sm text-red-700 dark:text-red-400">Could not load the agent settings.</p>
+  if (failed) return <Notice tone="error" role="alert">Could not load the agent settings. Reload the page to try again.</Notice>
   if (!form) return null
 
   const bad = FIELDS.filter((field) => isBad(field, form))
@@ -41,7 +48,7 @@ export default function AgencySettings() {
     try {
       const { data } = await adminAPI.saveAgencySettings(
         Object.fromEntries(FIELDS.map(({ key }) => [key, form[key].trim() ? Number(form[key]) : null])))
-      setForm(toForm(data))
+      show(data)
       toast.success('Agent settings saved')
     } catch (err) {
       showAdminError(err, 'Not saved. Please try again.')
@@ -50,20 +57,24 @@ export default function AgencySettings() {
   }
 
   return (
-    <form onSubmit={save} noValidate className="max-w-2xl mt-8 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5 sm:p-6">
-      <h2 className="font-bold text-gray-900 dark:text-white">Travel agents</h2>
-      <p className="text-xs text-gray-600 dark:text-gray-300 mt-1 mb-4">
+    <form onSubmit={save} noValidate>
+      <h2 className="head-3">Travel agents</h2>
+      <p className="text-ink-2 mt-2 mb-5">
         No agent coupon can take more off than these percentages. 0 switches discounts off. You get a warning when a booking with a known cost earns less than the least profit.
       </p>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {FIELDS.map((field) => (
-          <FormField key={field.key} id={`agency-${field.key}`} label={field.label} error={isBad(field, form) ? `From ${field.min} to ${field.max}` : ''}>
-            <input id={`agency-${field.key}`} inputMode="decimal" maxLength={10} value={form[field.key]} placeholder={field.optional ? 'No warning' : ''}
-              onChange={(e) => setForm({ ...form, [field.key]: e.target.value })} className="input-premium" />
-          </FormField>
-        ))}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5 items-start">
+        {FIELDS.map((field) => {
+          const wrong = isBad(field, form)
+          return (
+            <FormField key={field.key} id={`agency-${field.key}`} label={field.label} error={wrong ? `From ${field.min} to ${field.max}` : ''}>
+              <input id={`agency-${field.key}`} inputMode="decimal" maxLength={10} value={form[field.key]} placeholder={field.optional ? 'No warning' : ''}
+                aria-invalid={wrong} aria-describedby={wrong ? `agency-${field.key}-error` : undefined}
+                onChange={(e) => setForm({ ...form, [field.key]: e.target.value })} className="field field-sm" />
+            </FormField>
+          )
+        })}
       </div>
-      <button type="submit" disabled={saving || bad.length > 0} className="btn-primary !py-2.5 text-sm mt-5">{saving ? 'Saving' : 'Save agent settings'}</button>
+      <SaveRow saving={saving} disabled={saving || bad.length > 0} unsaved={unsaved} label="Save agent settings" />
     </form>
   )
 }

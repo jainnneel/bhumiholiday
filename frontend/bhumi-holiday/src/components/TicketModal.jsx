@@ -1,31 +1,19 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { useAuth } from '../store/AuthContext'
 import { ticketAPI, isSignInExpired } from '../services/api'
 import { stopsText } from '../utils/flightUtils'
-import useDialog from '../utils/useDialog'
+import { rupeesText } from '../utils/enquiry'
+import Dialog from './Dialog'
+import FormField from './FormField'
+import Notice from './Notice'
 
-function Toggle({ id, label, checked, onChange }) {
-  return (
-    <label htmlFor={id} className="flex items-center justify-between cursor-pointer group">
-      <span className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
-        {label}
-      </span>
-      <div
-        className={`relative w-10 h-5 rounded-full transition-colors duration-200 flex-shrink-0 ${
-          checked ? 'bg-brand-600' : 'bg-gray-200 dark:bg-gray-600'
-        }`}
-        onClick={() => onChange(!checked)}
-      >
-        <div className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200 ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
-      </div>
-    </label>
-  )
-}
-
-export default function TicketModal({ flight, lastSearch, userEmail, userName, onClose }) {
+/**
+ * Makes an e-ticket for a flight, as an admin. Downloading and emailing both save it to the account of
+ * the email address, so the name and the address start empty: they belong to the customer, not to us.
+ */
+export default function TicketModal({ flight, onClose }) {
   const { logout } = useAuth()
   const navigate   = useNavigate()
 
@@ -43,22 +31,17 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
     ? Math.max(0, grossPerPerson - netPerPerson)
     : 0
 
-  const [passengerNames,         setPassengerNames]         = useState(() => {
-    const names = Array(totalPassengers).fill('')
-    if (userName) names[0] = userName
-    return names
-  })
-  const [email,                  setEmail]                  = useState(userEmail || '')
+  const [passengerNames,         setPassengerNames]         = useState(() => Array(totalPassengers).fill(''))
+  const [email,                  setEmail]                  = useState('')
   const [pnr,                    setPnr]                    = useState('')
   const [pricePerPerson,         setPricePerPerson]         = useState(String(grossPerPerson))
-  const [includeCompanyDetails,  setIncludeCompanyDetails]  = useState(true)
   const [showPricingInformation, setShowPricingInformation] = useState(true)
   const [discountAmount,         setDiscountAmount]         = useState(discountPerPerson.toFixed(2))
   const [loadingDownload,        setLoadingDownload]        = useState(false)
   const [loadingEmail,           setLoadingEmail]           = useState(false)
+  const [errors,                 setErrors]                 = useState({})
 
   const isbusy = loadingDownload || loadingEmail
-  const dialogRef = useDialog(() => { if (!isbusy) onClose() })
 
   const paxLabel = (idx) => {
     if (idx < adults)            return `Adult ${idx + 1}`
@@ -88,7 +71,7 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
     infants,
     email:                 email.trim(),
     pnr:                   pnr.trim().toUpperCase(),
-    includeCompanyDetails,
+    includeCompanyDetails: true,
     showPricingInformation,
     discountAmount:        parseFloat(discountAmount) || 0,
     totalPassengers,
@@ -96,11 +79,14 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
   })
 
   const validate = () => {
-    if (!pnr.trim()) { toast.error('PNR number is required'); return false }
-    if (!email.trim()) { toast.error('Please enter recipient email'); return false }
-    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRe.test(email.trim())) { toast.error('Please enter a valid email address'); return false }
-    return true
+    const found = {}
+    if (!email.trim()) found.email = 'Enter the email of the customer'
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) found.email = 'Enter a valid email address'
+    if (!pnr.trim()) found.pnr = 'Enter the PNR from the airline'
+    setErrors(found)
+    const first = Object.keys(found)[0]
+    if (first) document.getElementById(`ticket-${first}`)?.focus()
+    return !first
   }
 
   const handleFailure = (err, message) => {
@@ -121,10 +107,10 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
       a.download = `E-Ticket_${flight.fromc}-${flight.toc}.pdf`
       a.click()
       URL.revokeObjectURL(url)
-      toast.success('Ticket downloaded successfully!')
+      toast.success('Ticket created and downloaded')
       onClose()
     } catch (err) {
-      handleFailure(err, 'Failed to download ticket. Please try again.')
+      handleFailure(err, 'The ticket was not created. Please try again.')
     } finally {
       setLoadingDownload(false)
     }
@@ -135,229 +121,93 @@ export default function TicketModal({ flight, lastSearch, userEmail, userName, o
     setLoadingEmail(true)
     try {
       await ticketAPI.emailTicket(buildDto())
-      toast.success(`Ticket emailed to ${email.trim()}`)
+      toast.success(`Ticket created and emailed to ${email.trim()}`)
       onClose()
     } catch (err) {
-      handleFailure(err, 'Failed to send email. Please try again.')
+      handleFailure(err, 'The ticket was not sent. Please try again.')
     } finally {
       setLoadingEmail(false)
     }
   }
 
+  const field = (key) => ({
+    id: `ticket-${key}`,
+    'aria-invalid': !!errors[key],
+    'aria-describedby': errors[key] ? `ticket-${key}-error` : undefined,
+    className: 'field field-sm',
+  })
+  const clear = (key) => setErrors(({ [key]: _, ...rest }) => rest)
+  const price    = parseFloat(pricePerPerson) || 0
+  const discount = parseFloat(discountAmount) || 0
+  const unnamed  = passengerNames.flatMap((name, i) => (name.trim() ? [] : [i + 1]))
+  const started  = unnamed.length < totalPassengers || pnr.trim() || email.trim() // no warning on an untouched form
 
   return (
-    <div
-      className="fixed inset-0 bg-black/60 z-[200] flex items-center justify-center p-4"
-      onClick={(e) => { if (e.target === e.currentTarget && !isbusy) onClose() }}
-    >
-      <motion.div
-        ref={dialogRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="ticket-title"
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col outline-none"
-      >
-        {/* Header */}
-        <div className="flex items-start justify-between p-6 border-b border-gray-100 dark:border-gray-700">
-          <div>
-            <h2 id="ticket-title" className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <i className="fas fa-ticket-alt text-brand-500" />
-              Download ticket
-            </h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              {flight.flightName} · {flight.fromc} → {flight.toc} · {flight.formattedDate}
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            disabled={isbusy}
-            aria-label="Close ticket form"
-            className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 disabled:opacity-40"
-          >
-            <i className="fas fa-times text-lg" />
+    <Dialog title="Create e-ticket" onClose={onClose} closeLabel="Close ticket form" busy={isbusy}
+      footer={(
+        <div className="flex flex-col sm:flex-row gap-3">
+          <button type="button" onClick={handleEmail} disabled={isbusy} className="btn btn-primary btn-sm flex-1">
+            {loadingEmail ? 'Sending' : 'Create and email'}
+          </button>
+          <button type="button" onClick={handleDownload} disabled={isbusy} className="btn btn-secondary btn-sm flex-1">
+            {loadingDownload ? 'Creating' : 'Create and download'}
           </button>
         </div>
+      )}>
+      <p className="font-semibold">{flight.airlineInfo}</p>
+      <p className="text-sm text-ink-2">
+        {flight.formattedDate}, {flight.fromc} {flight.fromTime} to {flight.toc} {flight.toTime}, {flight.duration}.{' '}
+        {totalPassengers} {totalPassengers === 1 ? 'passenger' : 'passengers'}
+      </p>
 
-        {/* Flight summary strip */}
-        <div className="mx-6 mt-4 bg-gray-50 dark:bg-gray-700/50 rounded-xl px-4 py-3 flex flex-wrap gap-4 text-sm">
-          <span className="flex items-center gap-1.5 text-brand-600 dark:text-brand-400 font-semibold">
-            <i className="fas fa-plane-departure text-xs" />{flight.fromTime}
-          </span>
-          <span className="text-gray-300">→</span>
-          <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
-            <i className="fas fa-plane-arrival text-xs" />{flight.toTime}
-          </span>
-          <span className="text-gray-300">|</span>
-          <span className="text-gray-500 dark:text-gray-400">
-            <i className="fas fa-clock mr-1 text-xs" />{flight.duration}
-          </span>
-          <span className="text-gray-500 dark:text-gray-400">
-            <i className="fas fa-users mr-1 text-xs" />{totalPassengers} {totalPassengers === 1 ? 'passenger' : 'passengers'}
-          </span>
-        </div>
-
-        {/* Form */}
-        <div className="overflow-y-auto flex-1 p-6 space-y-4">
-
-          {/* Passenger Names */}
+      <div className="space-y-5 mt-6">
+        <fieldset>
+          <legend className="label">Passenger names, as on the photo ID</legend>
           <div className="space-y-2">
-            <p className="block text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-1.5">
-              Passenger names
-            </p>
             {passengerNames.map((name, idx) => (
-              <div key={idx} className="flex items-center gap-2">
-                <span className="text-xs font-medium text-gray-500 dark:text-gray-400 w-20 flex-shrink-0">
-                  {paxLabel(idx)}
-                </span>
-                <input
-                  type="text"
-                  aria-label={`Name of ${paxLabel(idx).toLowerCase()}`}
-                  value={name}
-                  onChange={(e) => updateName(idx, e.target.value)}
-                  placeholder={`e.g. Rahul Sharma`}
-                  className="input-premium flex-1 py-2 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                />
+              <div key={idx} className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-2">
+                <span className="text-sm text-ink-2">{paxLabel(idx)}</span>
+                <input type="text" aria-label={`Name of ${paxLabel(idx).toLowerCase()}`} value={name} autoComplete="off"
+                  onChange={(e) => updateName(idx, e.target.value)} className="field field-sm" />
               </div>
             ))}
           </div>
-
-          {/* Email */}
-          <div>
-            <label htmlFor="ticket-email" className="block text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-1.5">
-              Email <span className="text-red-600 dark:text-red-400">*</span>
-            </label>
-            <input
-              id="ticket-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="ticket@example.com"
-              className="input-premium w-full py-2.5 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-            />
-          </div>
-
-          {/* PNR */}
-          <div>
-            <label htmlFor="ticket-pnr" className="block text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-1.5">
-              PNR <span className="text-red-600 dark:text-red-400">*</span>
-            </label>
-            <input
-              id="ticket-pnr"
-              type="text"
-              value={pnr}
-              onChange={(e) => setPnr(e.target.value.toUpperCase())}
-              placeholder="e.g. ABC123"
-              maxLength={12}
-              className="input-premium w-full py-2.5 text-sm font-mono font-bold tracking-wider uppercase dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-            />
-          </div>
-
-          {/* Price per Person */}
-          <div>
-            <label htmlFor="ticket-price" className="block text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-1.5">
-              Price per person <span className="text-red-600 dark:text-red-400">*</span>
-            </label>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-sm font-medium">₹</span>
-              <input
-                id="ticket-price"
-                type="number"
-                min="0"
-                value={pricePerPerson}
-                onChange={(e) => setPricePerPerson(e.target.value)}
-                placeholder="0"
-                className="input-premium w-full pl-7 py-2.5 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-              />
-            </div>
-          </div>
-
-          {/* Discount Amount */}
-          <div>
-            <label htmlFor="ticket-discount" className="block text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-1.5">
-              Discount per person
-            </label>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-sm font-medium">₹</span>
-              <input
-                id="ticket-discount"
-                type="number"
-                min="0"
-                value={discountAmount}
-                onChange={(e) => setDiscountAmount(e.target.value)}
-                placeholder="0"
-                className="input-premium w-full pl-7 py-2.5 text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-              />
-            </div>
-          </div>
-
-          {/* Toggles */}
-          <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 space-y-3">
-            <Toggle
-              id="company"
-              label="Include company details"
-              checked={includeCompanyDetails}
-              onChange={setIncludeCompanyDetails}
-            />
-            <div className="h-px bg-gray-200 dark:bg-gray-600" />
-            <Toggle
-              id="pricing"
-              label="Show pricing information"
-              checked={showPricingInformation}
-              onChange={setShowPricingInformation}
-            />
-          </div>
-
-          {/* Price preview */}
-          {showPricingInformation && (
-            <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-700 rounded-xl px-4 py-3 text-sm">
-              <div className="flex justify-between text-gray-600 dark:text-gray-400">
-                <span>Price per person</span>
-                <span>₹{Number(parseFloat(pricePerPerson) || 0).toLocaleString()}</span>
-              </div>
-              {parseFloat(discountAmount) > 0 && (
-                <div className="flex justify-between text-gray-500 dark:text-gray-400 text-xs mt-1">
-                  <span>Discount applied</span>
-                  <span>− ₹{Number(discountAmount).toLocaleString()}</span>
-                </div>
-              )}
-              <div className="flex justify-between font-bold text-emerald-700 dark:text-emerald-400 mt-2 pt-2 border-t border-emerald-200 dark:border-emerald-700">
-                <span>Total for {totalPassengers}</span>
-                <span>
-                  ₹{(((parseFloat(pricePerPerson) || 0) - (parseFloat(discountAmount) || 0)) * totalPassengers).toLocaleString()}
-                </span>
-              </div>
-            </div>
+          {unnamed.length > 0 && started && (
+            <Notice tone="wait" role="status" className="mt-3">
+              The ticket prints {unnamed.map((n) => `"Passenger ${n}"`).join(', ')} where the name is empty.
+            </Notice>
           )}
-        </div>{/* end scrollable form */}
+        </fieldset>
 
-        {/* Actions — fixed outside scroll */}
-        <div className="flex gap-3 px-6 py-4 border-t border-gray-100 dark:border-gray-700" data-avoid-fab>
-          <button
-            onClick={handleDownload}
-            disabled={isbusy}
-            className="flex-1 flex items-center justify-center gap-2 btn-primary py-3 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {loadingDownload
-              ? <><i className="fas fa-circle-notch fa-spin" />Generating…</>
-              : <><i className="fas fa-download" />Download</>
-            }
-          </button>
-          <button
-            onClick={handleEmail}
-            disabled={isbusy}
-            className="flex-1 flex items-center justify-center gap-2 py-3 text-sm font-semibold rounded-xl border-2 border-brand-600 text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {loadingEmail
-              ? <><i className="fas fa-circle-notch fa-spin" />Sending…</>
-              : <><i className="fas fa-envelope" />Email ticket</>
-            }
-          </button>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5 items-start">
+          <FormField id="ticket-email" label="Customer's email" error={errors.email} help="The ticket appears in their account.">
+            <input {...field('email')} type="email" autoComplete="off" value={email} onChange={(e) => { setEmail(e.target.value); clear('email') }} />
+          </FormField>
+          <FormField id="ticket-pnr" label="PNR" error={errors.pnr}>
+            <input {...field('pnr')} type="text" autoComplete="off" value={pnr} maxLength={12}
+              onChange={(e) => { setPnr(e.target.value.toUpperCase()); clear('pnr') }} />
+          </FormField>
+          <FormField id="ticket-price" label="Price per person, ₹">
+            <input {...field('price')} type="number" min="0" value={pricePerPerson} onChange={(e) => setPricePerPerson(e.target.value)} />
+          </FormField>
+          <FormField id="ticket-discount" label="Discount per person, ₹">
+            <input {...field('discount')} type="number" min="0" value={discountAmount} onChange={(e) => setDiscountAmount(e.target.value)} />
+          </FormField>
         </div>
-      </motion.div>
-    </div>
+
+        <label className="flex items-center gap-3 cursor-pointer min-h-[44px]">
+          <input id="ticket-pricing" type="checkbox" checked={showPricingInformation} onChange={(e) => setShowPricingInformation(e.target.checked)} className="check !mt-0" />
+          Show the price on the ticket
+        </label>
+
+        {showPricingInformation && (
+          <dl className="rows text-sm">
+            <div className="flex justify-between py-2"><dt>Price per person</dt><dd>{rupeesText(price)}</dd></div>
+            {discount > 0 && <div className="flex justify-between py-2"><dt>Discount per person</dt><dd>less {rupeesText(discount)}</dd></div>}
+            <div className="flex justify-between py-2 text-base font-semibold"><dt>Total for {totalPassengers}</dt><dd>{rupeesText((price - discount) * totalPassengers)}</dd></div>
+          </dl>
+        )}
+      </div>
+    </Dialog>
   )
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import FormField from '../../components/FormField'
+import Notice from '../../components/Notice'
 import { adminAPI } from '../../services/api'
 import { rupeesText } from '../../utils/enquiry'
 import usePageMeta from '../../utils/usePageMeta'
@@ -130,7 +131,7 @@ export default function AdminCoupons() {
 
   const number = (key, label) => (
     <FormField id={`coupon-${key}`} label={label}>
-      <input id={`coupon-${key}`} inputMode="decimal" maxLength={7} value={form[key]} onChange={(e) => set(key, e.target.value)} className="input-premium" />
+      <input id={`coupon-${key}`} inputMode="decimal" maxLength={7} value={form[key]} onChange={(e) => set(key, e.target.value)} className="field field-sm" />
     </FormField>
   )
 
@@ -138,37 +139,35 @@ export default function AdminCoupons() {
 
   return (
     <>
-      <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-4">Traveller coupons</h1>
-      <div className="grid grid-cols-1 lg:grid-cols-[22rem_1fr] gap-6 items-start">
+      <h1 className="head-app mb-6">Traveller coupons</h1>
+      <div className="grid grid-cols-1 lg:grid-cols-[23rem_minmax(0,1fr)] gap-12 items-start">
 
-        <form onSubmit={save} noValidate className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-5 space-y-4">
-          <h2 className="font-bold text-gray-900 dark:text-white">{form.id ? 'Change coupon' : 'New coupon'}</h2>
+        <form onSubmit={save} noValidate className="panel !p-5 space-y-4">
+          <h2 className="head-3">{form.id ? 'Change coupon' : 'New coupon'}</h2>
           <FormField id="coupon-code" label="Code">
-            <input id="coupon-code" value={form.code} maxLength={40} autoComplete="off" onChange={(e) => set('code', e.target.value.toUpperCase())}
-              className="input-premium font-mono" />
+            <input id="coupon-code" value={form.code} maxLength={40} autoComplete="off" onChange={(e) => set('code', e.target.value.toUpperCase())} className="field field-sm" />
           </FormField>
           <FormField id="coupon-type" label="Discount">
-            <select id="coupon-type" value={form.type} onChange={(e) => set('type', e.target.value)} className="input-premium">
+            <select id="coupon-type" value={form.type} onChange={(e) => set('type', e.target.value)} className="field field-sm">
               {TYPES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
             </select>
           </FormField>
 
           {form.type === 'RANGE' ? (
             <fieldset>
-              <legend className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Fare per person in ₹</legend>
+              <legend className="label">Fare per person in ₹</legend>
               {form.ranges.map((range, i) => (
                 <div key={i} className="flex items-center gap-2 mb-2">
                   {[['from', 'From'], ['to', 'To'], ['value', '₹ off']].map(([key, label]) => (
                     <input key={key} aria-label={`${label}, range ${i + 1}`} placeholder={label} inputMode="numeric" maxLength={7} value={range[key]}
-                      onChange={(e) => setRange(i, key, e.target.value)} className="input-premium !px-2.5 min-w-0" />
+                      onChange={(e) => setRange(i, key, e.target.value)} className="field field-sm !px-2.5 min-w-0" />
                   ))}
                   <button type="button" aria-label={`Remove range ${i + 1}`} disabled={form.ranges.length === 1}
                     onClick={() => set('ranges', form.ranges.filter((_, j) => j !== i))}
-                    className="w-8 h-8 flex-shrink-0 text-gray-500 dark:text-gray-400 disabled:opacity-30"><i className="fas fa-times" /></button>
+                    className="w-11 h-11 flex-shrink-0 text-ink-2 hover:text-ink disabled:opacity-30"><i className="fas fa-times" /></button>
                 </div>
               ))}
-              <button type="button" onClick={() => set('ranges', [...form.ranges, NEW_RANGE])}
-                className="text-sm font-semibold text-brand-600 dark:text-brand-400">Add a range</button>
+              <button type="button" onClick={() => set('ranges', [...form.ranges, NEW_RANGE])} className="link tap my-0">Add a range</button>
             </fieldset>
           ) : (
             <>
@@ -183,50 +182,59 @@ export default function AdminCoupons() {
 
           <FormField id="coupon-ownerEmail" label="Only for one customer (optional)" help="The email of their account. Empty: every signed-in customer who knows the code can use it.">
             <input id="coupon-ownerEmail" type="email" autoComplete="off" maxLength={150} value={form.ownerEmail} aria-describedby="coupon-ownerEmail-help"
-              onChange={(e) => set('ownerEmail', e.target.value)} className="input-premium" />
+              onChange={(e) => set('ownerEmail', e.target.value)} className="field field-sm" />
           </FormField>
 
-          {problem && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{problem}</p>}
+          {problem && <p role="alert" className="text-sm text-error">{problem}</p>}
           <div className="flex gap-2">
-            <button type="submit" disabled={saving} className="btn-primary flex-1 !py-2.5 text-sm">
-              {saving ? 'Saving' : form.id ? 'Save changes' : 'Create coupon'}
-            </button>
-            {form.id && <button type="button" onClick={() => { setForm(EMPTY); setProblem('') }} className="btn-ghost text-sm">Cancel</button>}
+            <button type="submit" disabled={saving} className="btn btn-primary flex-1">{saving ? 'Saving' : form.id ? 'Save changes' : 'Create coupon'}</button>
+            {form.id && <button type="button" onClick={() => { setForm(EMPTY); setProblem('') }} className="btn btn-ghost">Cancel</button>}
           </div>
         </form>
 
         <section aria-label="All coupons">
           <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search coupons"
-            placeholder="Search by code or customer email" className="input-premium mb-3" />
-          {failed && <p role="alert" className="text-sm text-red-700 dark:text-red-400 mb-3">Could not load the coupons. <button onClick={load} className="font-semibold underline">Try again</button></p>}
-          {!coupons && !failed && <p className="text-sm text-gray-500 dark:text-gray-400">Loading</p>}
-          {coupons && !shown.length && <p className="text-sm text-gray-600 dark:text-gray-300">{coupons.length ? 'No coupon matches.' : 'No coupons yet.'}</p>}
-          <ul className="space-y-2">
-            {shown.map((coupon) => (
-              <li key={coupon.coupenId} className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 px-4 py-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-mono font-bold text-gray-900 dark:text-white break-all">{coupon.coupenCode.toUpperCase()}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">{summary(coupon)}</p>
-                    {coupon.ownerEmail
-                      ? <p className="text-sm text-gray-600 dark:text-gray-300 break-all">Only for {coupon.ownerEmail}</p>
-                      : <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">Open to every signed-in customer</p>}
-                  </div>
-                  <div className="flex gap-3 flex-shrink-0 text-sm font-semibold">
-                    <button onClick={() => startEdit(coupon)} className="text-brand-600 dark:text-brand-400 py-1">Edit</button>
-                    <button onClick={() => setDeleting(coupon.coupenId)} className="text-red-700 dark:text-red-400 py-1">Delete</button>
-                  </div>
-                </div>
-                {deleting === coupon.coupenId && (
-                  <div className="flex flex-wrap items-center gap-3 mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
-                    <p className="text-sm text-gray-800 dark:text-gray-100 flex-1 min-w-[12rem]">Delete it for good? A customer who has this coupon loses it.</p>
-                    <button onClick={() => remove(coupon)} className="btn-danger !py-1.5 text-sm">Yes, delete</button>
-                    <button onClick={() => setDeleting(null)} className="btn-ghost !py-1.5 text-sm">Keep it</button>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
+            placeholder="Search by code or customer email" className="field field-sm mb-4" />
+          {failed && (
+            <Notice tone="error" role="alert" className="mb-4">
+              Could not load the coupons. <button type="button" onClick={load} className="link">Try again</button>
+            </Notice>
+          )}
+          {!coupons && !failed && <p className="text-ink-2">Loading</p>}
+          {coupons && !shown.length && <p role="status" className="text-ink-2">{coupons.length ? 'No coupon matches.' : 'No coupons yet.'}</p>}
+          {shown.length > 0 && (
+            <ul className="rows">
+              {shown.map((coupon) => {
+                const code = coupon.coupenCode.toUpperCase()
+                return (
+                  <li key={coupon.coupenId} className="py-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="font-semibold break-all">{code}</p>
+                        <p className="text-ink-2">{summary(coupon)}</p>
+                        {coupon.ownerEmail
+                          ? <p className="text-sm text-ink-2 break-all">Only for {coupon.ownerEmail}</p>
+                          : <p className="text-sm font-semibold text-wait">Open to every signed-in customer</p>}
+                      </div>
+                      <div className="flex gap-4 flex-shrink-0">
+                        <button type="button" onClick={() => startEdit(coupon)} className="link tap">Edit<span className="sr-only"> {code}</span></button>
+                        <button type="button" onClick={() => setDeleting(coupon.coupenId)} className="tap font-semibold text-error underline underline-offset-2">Delete<span className="sr-only"> {code}</span></button>
+                      </div>
+                    </div>
+                    {deleting === coupon.coupenId && (
+                      <Notice tone="error" role="group" aria-label="Confirm" className="mt-3" title={`Delete ${code} for good?`}>
+                        <p>A customer who has this coupon loses it.</p>
+                        <div className="flex flex-wrap gap-3 mt-3">
+                          <button type="button" onClick={() => remove(coupon)} className="btn btn-danger btn-sm">Yes, delete</button>
+                          <button type="button" onClick={() => setDeleting(null)} className="btn btn-secondary btn-sm">Keep it</button>
+                        </div>
+                      </Notice>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
         </section>
       </div>
     </>

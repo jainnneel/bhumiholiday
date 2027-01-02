@@ -78,6 +78,15 @@ export function airportCity(label) {
   return typeof label === 'string' ? label.split(',')[0].trim() : ''
 }
 
+/** "Mumbai (BOM)" from the same label. Some airports abroad have no code. */
+export function airportShort(label) {
+  const code = airportCode(label)
+  return code ? `${airportCity(label)} (${code})` : airportCity(label)
+}
+
+/** "Chhatrapati Shivaji Maharaj International Airport" from the same label, or ''. */
+export const airportName = (label) => /,\s*[A-Z]{2}\s+-\s+(.*?)\s*(?:\([A-Z0-9]{3}\))?\s*$/i.exec(label || '')?.[1] || ''
+
 /** Address of the search page that runs this search straight away. */
 export function searchPath({ from, to, date, adults, children, coupon }) {
   const q = new URLSearchParams({
@@ -298,6 +307,9 @@ export function normaliseFlights(apiResults, from, to, adults, children) {
   })
 }
 
+/** The filter "3+ stops": this many or more. */
+const MANY_STOPS = 3
+
 export function applyFlightFilters(flights, { airline, search, stops, minPrice, maxPrice }) {
   // Phone keyboards add a space after a suggestion.
   const wantedAirline = up(airline).trim()
@@ -316,7 +328,7 @@ export function applyFlightFilters(flights, { airline, search, stops, minPrice, 
         up(f.formattedDate).includes(q)
       if (!match) return false
     }
-    if (stops !== 'All' && String(f.stops) !== String(stops)) return false
+    if (stops !== 'All' && (Number(stops) === MANY_STOPS ? f.stops < MANY_STOPS : String(f.stops) !== String(stops))) return false
     const pp = parseFloat(f.perPerson) || 0
     if (pp < (minPrice || 0))      return false
     if (maxPrice && pp > maxPrice) return false

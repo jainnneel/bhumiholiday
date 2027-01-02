@@ -124,7 +124,7 @@ export function AuthProvider({ children, prerendered = false }) {
       }
       return {
         ok:    false,
-        error: err?.response?.data?.message || 'Invalid OTP. Please try again.',
+        error: err?.response?.data?.message || 'This code is not right. Please try again.',
       }
     }
   }, [])
@@ -173,8 +173,11 @@ export function AuthProvider({ children, prerendered = false }) {
   /**
    * After OTP verification the frontend calls login(email) to hydrate the user
    * profile and coupon from the backend.
+   *
+   * `notFound` in the answer: the code was right, but nobody has an account with this email yet.
+   * @param {boolean} [existingOnly]  without the local stand-in account of the dev server
    */
-  const login = useCallback(async (email) => {
+  const login = useCallback(async (email, { existingOnly = false } = {}) => {
     try {
       // GET /user/profile returns UserProfileResponse { ..., coupon, admin } of whoever just signed in
       const res      = await userAPI.getProfile()
@@ -202,8 +205,8 @@ export function AuthProvider({ children, prerendered = false }) {
 
       return { ok: true, user: userData }
     } catch (err) {
-      // 404 = new user who hasn't signed up yet, or backend unreachable
-      if (import.meta.env.DEV) {
+      const notFound = err?.response?.status === 404
+      if (import.meta.env.DEV && !notFound && !existingOnly) {
         const mockUser = {
           email,
           firstName: email.split('@')[0],
@@ -216,6 +219,7 @@ export function AuthProvider({ children, prerendered = false }) {
       }
       return {
         ok:    false,
+        notFound,
         error: err?.response?.data?.message || 'Login failed. Please try again.',
       }
     }

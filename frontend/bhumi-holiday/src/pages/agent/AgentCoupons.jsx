@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Notice from '../../components/Notice'
 import { agentAPI } from '../../services/api'
 import { couponTerms, dayText, discountText, SERVICE_NAMES, usesText } from '../../utils/agentUtils'
 
@@ -13,24 +14,28 @@ export default function AgentCoupons({ onRefused }) {
 
   return (
     <>
-      <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-1">My coupons</h1>
-      <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">You do not need to enter a code. Every price uses the coupon that saves you the most.</p>
-      {failed && <p role="alert" className="text-sm text-red-700 dark:text-red-400">Could not load your coupons. Reload the page to try again.</p>}
-      {!coupons && !failed && <p className="text-sm text-gray-500 dark:text-gray-400">Loading</p>}
-      {coupons?.length === 0 && <p className="text-sm text-gray-600 dark:text-gray-300">You have no active coupon. You see normal prices until we add one.</p>}
-      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {coupons?.map((coupon) => (
-          <li key={coupon.id} className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4">
-            <p className="text-lg font-bold text-gray-900 dark:text-white">{discountText(coupon)}</p>
-            <p className="text-sm text-gray-700 dark:text-gray-200">{SERVICE_NAMES[coupon.service]}, until {dayText(coupon.endDate)}</p>
-            <ul className="text-sm text-gray-600 dark:text-gray-300 mt-2 space-y-0.5">
-              {couponTerms(coupon).map((term) => <li key={term}>{term}</li>)}
-              {coupon.usesLeft !== null && <li>{usesText(coupon.usesLeft)}</li>}
-            </ul>
-            <p className="font-mono text-xs text-gray-500 dark:text-gray-400 mt-2">{coupon.code}</p>
-          </li>
-        ))}
-      </ul>
+      <h1 className="head-app">My coupons</h1>
+      <p className="text-ink-2 mt-2 mb-6">You do not need to enter a code. Every price uses the coupon that saves you the most.</p>
+      {failed && <Notice tone="error" role="alert">Could not load your coupons. Reload the page to try again.</Notice>}
+      {!coupons && !failed && <p className="text-ink-2">Loading</p>}
+      {coupons?.length === 0 && <p className="text-ink-2">You have no active coupon. You see normal prices until we add one.</p>}
+      {coupons?.length > 0 && (
+        <ul className="rows">
+          {coupons.map((coupon) => (
+            <li key={coupon.id} className="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-x-8 gap-y-1 py-4">
+              <p>
+                <span className="text-lg font-semibold">{discountText(coupon)}</span>
+                <span className="block text-ink-2">{SERVICE_NAMES[coupon.service]}, until {dayText(coupon.endDate)}</span>
+              </p>
+              <ul className="text-ink-2">
+                {couponTerms(coupon).map((term) => <li key={term}>{term}</li>)}
+                {coupon.usesLeft !== null && <li>{usesText(coupon.usesLeft)}</li>}
+              </ul>
+              <p className="font-semibold">{coupon.code}</p>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   )
 }

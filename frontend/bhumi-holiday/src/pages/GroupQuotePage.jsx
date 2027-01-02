@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import Navbar from '../components/Navbar'
-import Footer from '../components/Footer'
+import Choice from '../components/Choice'
 import PageHeader from '../components/PageHeader'
 import CustomDatePicker from '../components/CustomDatePicker'
 import Field from '../components/FormField'
 import LeadResult from '../components/LeadResult'
+import SiteFrame from '../components/SiteFrame'
+import { useReplyTime } from '../store/SiteSettingsContext'
 import usePageMeta from '../utils/usePageMeta'
 import useHydrated from '../utils/useHydrated'
 import { PAGES } from '../utils/pageMeta'
@@ -13,10 +14,6 @@ import { formatIsoDate, localIsoDate } from '../utils/flightUtils'
 import { PHONE_ERROR, SAME_PLACE_ERROR, SEND_NOTICE, hasLetter, phoneDigits, samePlace } from '../utils/enquiry'
 import useSaveLead from '../utils/useSaveLead'
 import { buildGroupMessage } from '../utils/whatsappMessage'
-
-const cardCls  = 'bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm'
-const h2Cls    = 'text-xl sm:text-2xl font-black text-gray-900 dark:text-white mb-4'
-const labelCls = 'block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5'
 
 const OCCASIONS = ['Wedding', 'Family or friends', 'Company', 'School or college', 'Pilgrimage', 'Other']
 
@@ -27,12 +24,7 @@ const STEPS = [
   { title: 'Get the tickets',   text: 'We need each name exactly as on the traveller’s photo ID.' },
 ]
 
-const TIPS = [
-  'Dates you could move by a day or two',
-  'Guests who start from a different city',
-  'Children and infants, with their ages',
-  'Extra baggage, such as wedding clothes or samples',
-]
+const TIPS = 'dates you could move by a day or two, guests who start from a different city, children and infants with their ages, and extra baggage such as wedding clothes or samples'
 
 const EMPTY = {
   occasion: '', from: 'Ahmedabad', to: '', departDate: '', returnDate: '',
@@ -59,7 +51,7 @@ function validate(form, isReturn) {
   return errors
 }
 
-export default function GroupQuotePage({ darkMode, setDarkMode }) {
+export default function GroupQuotePage(theme) {
   usePageMeta(PAGES.group)
   // Empty in the static HTML, which would otherwise keep the date of the last deploy.
   const today = useHydrated() ? localIsoDate() : ''
@@ -68,6 +60,7 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
   const [isReturn, setIsReturn] = useState(true)
   const [errors,   setErrors]   = useState({})
   const lead = useSaveLead()
+  const reply = useReplyTime()
 
   const set = (key, value) => {
     setForm((f) => ({ ...f, [key]: value }))
@@ -124,7 +117,7 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
       aria-invalid={!!errors[key]}
       aria-describedby={errors[key] ? `group-${key}-error` : undefined}
       maxLength={120}
-      className={`input-premium ${errors[key] ? '!border-red-500' : ''}`}
+      className="field"
       {...props}
     />
   )
@@ -140,17 +133,15 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
   })
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
-      <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
-
+    <SiteFrame {...theme}>
       <PageHeader
         title="Group and wedding flights"
         intro="One quote for the whole party. Tell us the route, dates and number of travellers, and our team replies on WhatsApp."
       />
 
-      <main id="content" className="max-w-5xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 space-y-10">
-        <section className={`${cardCls} shadow-xl p-6 sm:p-8`}>
-          <h2 className={h2Cls}>Get a group quote</h2>
+      <div className="wrap py-12 lg:py-20 grid gap-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-20">
+        <section>
+          <h2 className="head-2 mb-8">Get a group quote</h2>
           {status === 'saved' || status === 'failed' ? (
             <LeadResult
               lead={{ ...lead, reset: () => { setForm(EMPTY); lead.reset() } }}
@@ -158,96 +149,75 @@ export default function GroupQuotePage({ darkMode, setDarkMode }) {
               message={(number) => buildGroupMessage({ ...trip, number })}
             />
           ) : (
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <Field id="group-occasion" label="What is the trip for?" error={errors.occasion}>
-                <select id="group-occasion" value={form.occasion} onChange={(e) => set('occasion', e.target.value)}
-                  aria-invalid={!!errors.occasion} aria-describedby={errors.occasion ? 'group-occasion-error' : undefined}
-                  className={`input-premium ${errors.occasion ? '!border-red-500' : ''}`}>
-                  <option value="">Choose</option>
-                  {OCCASIONS.map((o) => <option key={o}>{o}</option>)}
-                </select>
-              </Field>
-              <Field id="group-travellers" label="Number of travellers" error={errors.travellers}>
-                {input('travellers', { inputMode: 'numeric', placeholder: 'e.g. 25' })}
-              </Field>
-              <Field id="group-from" label="From" error={errors.from}>
-                {input('from', { placeholder: 'City' })}
-              </Field>
-              <Field id="group-to" label="To" error={errors.to}>
-                {input('to', { placeholder: 'City, in India or abroad' })}
-              </Field>
-            </div>
-
-            <fieldset>
-              <legend className={labelCls}>Trip</legend>
-              <div className="flex gap-6">
-                {[[true, 'Return'], [false, 'One way']].map(([value, text]) => (
-                  <label key={text} className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200 cursor-pointer py-3 -my-2">
-                    <input type="radio" name="group-trip" checked={isReturn === value} onChange={() => setIsReturn(value)} className="w-4 h-4 accent-brand-600" />
-                    {text}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <Field id="group-departDate" label="Departure date" error={errors.departDate}>
-                <CustomDatePicker {...date('departDate', 'Departure date')} min={today} />
-              </Field>
-              {isReturn && (
-                <Field id="group-returnDate" label="Return date" error={errors.returnDate}>
-                  <CustomDatePicker {...date('returnDate', 'Return date')} min={form.departDate || today} />
+            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5 items-start">
+                <Field id="group-occasion" label="What is the trip for?" error={errors.occasion}>
+                  <select id="group-occasion" value={form.occasion} onChange={(e) => set('occasion', e.target.value)}
+                    aria-invalid={!!errors.occasion} aria-describedby={errors.occasion ? 'group-occasion-error' : undefined} className="field">
+                    <option value="">Choose</option>
+                    {OCCASIONS.map((o) => <option key={o}>{o}</option>)}
+                  </select>
                 </Field>
-              )}
-            </div>
+                <Field id="group-travellers" label="Number of travellers" error={errors.travellers}>
+                  {input('travellers', { inputMode: 'numeric', placeholder: 'e.g. 25' })}
+                </Field>
+                <Field id="group-from" label="From" error={errors.from}>
+                  {input('from', { placeholder: 'City' })}
+                </Field>
+                <Field id="group-to" label="To" error={errors.to}>
+                  {input('to', { placeholder: 'City, in India or abroad' })}
+                </Field>
+              </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <Field id="group-name" label="Your name" error={errors.name}>
-                {input('name', { autoComplete: 'name' })}
+              <Choice legend="Trip" name="group-trip" options={[[true, 'Return'], [false, 'One way']]} value={isReturn} onChange={setIsReturn} />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5 items-start">
+                <Field id="group-departDate" label="Departure date" error={errors.departDate}>
+                  <CustomDatePicker {...date('departDate', 'Departure date')} min={today} />
+                </Field>
+                {isReturn && (
+                  <Field id="group-returnDate" label="Return date" error={errors.returnDate}>
+                    <CustomDatePicker {...date('returnDate', 'Return date')} min={form.departDate || today} />
+                  </Field>
+                )}
+                <Field id="group-name" label="Your name" error={errors.name}>
+                  {input('name', { autoComplete: 'name' })}
+                </Field>
+                <Field id="group-mobile" label="Mobile number" error={errors.mobile}>
+                  {input('mobile', { type: 'tel', autoComplete: 'tel', placeholder: '10-digit mobile number' })}
+                </Field>
+              </div>
+
+              <Field id="group-notes" label="Anything else? (optional)" help={`Worth adding: ${TIPS}.`}>
+                <textarea id="group-notes" rows={3} maxLength={1500} value={form.notes} onChange={(e) => set('notes', e.target.value)}
+                  aria-describedby="group-notes-help" placeholder="e.g. 5 guests join from Mumbai" className="field" />
               </Field>
-              <Field id="group-mobile" label="Mobile number" error={errors.mobile}>
-                {input('mobile', { type: 'tel', autoComplete: 'tel', placeholder: '10-digit mobile number' })}
-              </Field>
-            </div>
 
-            <Field id="group-notes" label="Anything else? (optional)">
-              <textarea id="group-notes" rows={3} maxLength={1500} value={form.notes} onChange={(e) => set('notes', e.target.value)}
-                placeholder="e.g. 5 guests join from Mumbai" className="input-premium" />
-            </Field>
-
-            <button type="submit" disabled={status === 'saving'} className="btn-primary w-full py-3.5 text-base">
-              {status === 'saving' ? <><i className="fas fa-circle-notch fa-spin" />Sending</> : 'Get my group quote'}
-            </button>
-            <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-              {SEND_NOTICE} <Link to="/privacy" target="_blank" className="underline">Privacy policy</Link>
-            </p>
-          </form>
+              <div>
+                <button type="submit" disabled={status === 'saving'} className="btn btn-primary w-full">
+                  {status === 'saving' ? <><i className="fas fa-circle-notch fa-spin" />Sending</> : 'Get my group quote'}
+                </button>
+                {reply && <p className="font-semibold mt-3">We&apos;ll reply {reply.by}.</p>}
+                <p className="help mt-2">
+                  {SEND_NOTICE} <Link to="/privacy" target="_blank" className="underline">Privacy policy</Link>
+                </p>
+              </div>
+            </form>
           )}
         </section>
 
         <section>
-          <h2 className={h2Cls}>How it works</h2>
-          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <h2 className="head-3 mb-5">How it works</h2>
+          <ol className="rows">
             {STEPS.map(({ title, text }, i) => (
-              <li key={title} className={`${cardCls} p-5`}>
-                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-brand-600 text-white text-sm font-bold mb-3" aria-hidden="true">{i + 1}</span>
-                <h3 className="font-bold text-gray-900 dark:text-white mb-1">{title}</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{text}</p>
+              <li key={title} className="py-5">
+                <h3 className="text-lg font-semibold">{i + 1}. {title}</h3>
+                <p className="text-ink-2 mt-1">{text}</p>
               </li>
             ))}
           </ol>
         </section>
-
-        <section className={`${cardCls} p-6 sm:p-8`}>
-          <h2 className={h2Cls}>Worth adding to your message</h2>
-          <ul className="list-disc pl-5 space-y-2 text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
-            {TIPS.map((tip) => <li key={tip}>{tip}</li>)}
-          </ul>
-        </section>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </SiteFrame>
   )
 }

@@ -1,22 +1,25 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import Notice from '../../components/Notice'
 import { adminAPI } from '../../services/api'
 import { momentText } from '../../utils/agentUtils'
 import { rupeesText } from '../../utils/enquiry'
 import usePageMeta from '../../utils/usePageMeta'
+import useWide from '../../utils/useWide'
 import { showAdminError } from './adminMessages'
 
 const STATUS = {
-  PENDING:  { label: 'Waiting for you', cls: 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200' },
-  APPROVED: { label: 'Approved',        cls: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200' },
-  REJECTED: { label: 'Rejected',        cls: 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-200' },
-  BLOCKED:  { label: 'Blocked',         cls: 'bg-red-100 text-red-900 dark:bg-red-900/40 dark:text-red-200' },
+  PENDING:  { label: 'Waiting for you', cls: 'status-wait' },
+  APPROVED: { label: 'Approved',        cls: 'status-done' },
+  REJECTED: { label: 'Rejected',        cls: 'status-idle' },
+  BLOCKED:  { label: 'Blocked',         cls: 'status-error' },
 }
-const cardCls = 'bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700'
 
-const StatusChip = ({ status }) =>
-  <span className={`text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${STATUS[status].cls}`}>{STATUS[status].label}</span>
+const StatusChip = ({ status }) => <span className={`status ${STATUS[status].cls}`}>{STATUS[status].label}</span>
+
+const profitText = ({ profit, withoutCost }) =>
+  (profit === null ? 'No cost entered' : rupeesText(profit) + (withoutCost ? ` (${withoutCost} without cost)` : ''))
 
 /** What each status allows, in the order shown. The names are those of the server. */
 const ACTIONS = {
@@ -37,6 +40,8 @@ export function AdminAgents() {
   const [agents, setAgents] = useState(null)
   const [totals, setTotals] = useState({})
   const [failed, setFailed] = useState(false)
+  const [typed, setTyped] = useState('')
+  const wide = useWide()
 
   useEffect(() => {
     Promise.all([adminAPI.agents(), adminAPI.agentTotals()])
@@ -44,41 +49,64 @@ export function AdminAgents() {
       .catch(() => setFailed(true))
   }, [])
 
+  const words = typed.trim().toLowerCase()
+  const shown = (agents || []).filter((agent) => [agent.agencyName, agent.contactPerson, agent.city, agent.email, agent.mobile].join(' ').toLowerCase().includes(words))
+  const nameLink = (agent) => <Link to={`/admin/agents/${agent.id}`} className="link text-base break-words">{agent.agencyName}</Link>
+  const person = (agent) => <>{agent.contactPerson}, {agent.city}<br /><span className="break-all">{agent.email}</span>, +{agent.mobile}</>
+
   return (
     <>
-      <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-4">Agents</h1>
-      {failed && <p role="alert" className="text-sm text-red-700 dark:text-red-400">Could not load the agents. Reload the page to try again.</p>}
-      {!agents && !failed && <p className="text-sm text-gray-500 dark:text-gray-400">Loading</p>}
-      {agents?.length === 0 && <p className="text-sm text-gray-600 dark:text-gray-300">No applications yet. Agents apply through “Agent login” at the bottom of the website.</p>}
-      <ul className="space-y-2">
-        {agents?.map((agent) => {
-          const total = totals[agent.id]
-          return (
-            <li key={agent.id}>
-              <Link to={`/admin/agents/${agent.id}`} className={`${cardCls} block p-4 hover:border-brand-300 dark:hover:border-brand-600 transition-colors`}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-bold text-gray-900 dark:text-white break-words">{agent.agencyName}</p>
-                  <StatusChip status={agent.status} />
-                </div>
-                <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">{agent.contactPerson}, {agent.city}. Applied {momentText(agent.appliedAt)}</p>
-                <p className="text-sm text-gray-600 dark:text-gray-300 break-all">{agent.email}, +{agent.mobile}</p>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 mb-5">
+        <h1 className="head-app">Agents</h1>
+        <input type="search" value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Search agents"
+          placeholder="Agency, person, city, email or phone" className="field field-sm sm:w-80" />
+      </div>
+      {failed && <Notice tone="error" role="alert">Could not load the agents. Reload the page to try again.</Notice>}
+      {!agents && !failed && <p className="text-ink-2">Loading</p>}
+      {agents?.length === 0 && <p className="text-ink-2">No applications yet. Agents apply through &quot;Agent login&quot; at the bottom of the website.</p>}
+      {agents?.length > 0 && !shown.length && <p role="status" className="text-ink-2">No agent matches.</p>}
+
+      {shown.length > 0 && (wide ? (
+        <table className="table">
+          <thead>
+            <tr>{['Agency', 'Status', 'Applied', 'Issued', 'Discount on issued', 'Discount reserved', 'Profit'].map((head) => <th key={head} scope="col">{head}</th>)}</tr>
+          </thead>
+          <tbody>
+            {shown.map((agent) => {
+              const total = totals[agent.id]
+              return (
+                <tr key={agent.id}>
+                  <th scope="row" className="font-normal text-ink-2">{nameLink(agent)}<br />{person(agent)}</th>
+                  <td><StatusChip status={agent.status} /></td>
+                  <td>{momentText(agent.appliedAt)}</td>
+                  {total
+                    ? <><td>{total.issued}</td><td>{rupeesText(total.issuedDiscount)}</td><td>{rupeesText(total.reservedDiscount)}</td><td className="font-semibold">{profitText(total)}</td></>
+                    : <td colSpan={4} className="text-ink-2">No requests yet</td>}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      ) : (
+        <ul className="rows">
+          {shown.map((agent) => {
+            const total = totals[agent.id]
+            return (
+              <li key={agent.id} className="py-4">
+                <div className="flex items-start justify-between gap-3">{nameLink(agent)}<StatusChip status={agent.status} /></div>
+                <p className="text-sm text-ink-2 mt-1">{person(agent)}<br />Applied {momentText(agent.appliedAt)}</p>
                 {total && (
-                  <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm mt-2">
-                    {[
-                      ['Issued bookings', total.issued],
-                      ['Discount on issued', rupeesText(total.issuedDiscount)],
-                      ['Discount reserved', rupeesText(total.reservedDiscount)],
-                      ['Profit', total.profit === null ? 'No cost entered' : rupeesText(total.profit) + (total.withoutCost ? ` (${total.withoutCost} without cost)` : '')],
-                    ].map(([label, value]) => (
-                      <div key={label}><dt className="text-xs text-gray-500 dark:text-gray-400">{label}</dt><dd className="font-medium text-gray-900 dark:text-white">{value}</dd></div>
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mt-2">
+                    {[['Issued', total.issued], ['Discount on issued', rupeesText(total.issuedDiscount)], ['Discount reserved', rupeesText(total.reservedDiscount)], ['Profit', profitText(total)]].map(([label, value]) => (
+                      <div key={label}><dt className="text-ink-2">{label}</dt><dd className="font-semibold">{value}</dd></div>
                     ))}
                   </dl>
                 )}
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
+              </li>
+            )
+          })}
+        </ul>
+      ))}
     </>
   )
 }
@@ -97,8 +125,8 @@ export function AdminAgent() {
   const load = useCallback(() => adminAPI.agent(id).then(({ data }) => setAgent(data)).catch(() => setFailed(true)), [id])
   useEffect(() => { load() }, [load])
 
-  if (failed) return <p role="alert" className="text-sm text-red-700 dark:text-red-400">Could not load this agent.</p>
-  if (!agent) return <p className="text-sm text-gray-500 dark:text-gray-400">Loading</p>
+  if (failed) return <Notice tone="error" role="alert">Could not load this agent. <Link to="/admin/agents" className="link">All agents</Link></Notice>
+  if (!agent) return <p className="text-ink-2">Loading</p>
 
   const actions = ACTIONS[agent.status]
   const question = actions.includes(asking) ? asking : ''
@@ -120,8 +148,8 @@ export function AdminAgent() {
 
   const rows = [
     ['Contact person', agent.contactPerson],
-    ['Email', <a key="email" href={`mailto:${agent.email}`} className="underline">{agent.email}</a>],
-    ['Mobile', <a key="mobile" href={`https://wa.me/${agent.mobile}`} target="_blank" rel="noopener noreferrer" className="underline">+{agent.mobile}</a>],
+    ['Email', <a key="email" href={`mailto:${agent.email}`} className="link tap">{agent.email}</a>],
+    ['Mobile', <a key="mobile" href={`https://wa.me/${agent.mobile}`} target="_blank" rel="noopener noreferrer" className="link tap">+{agent.mobile}</a>],
     ['City', agent.city],
     agent.gst && ['GST number', agent.gst],
     agent.maskedPan && ['PAN', agent.maskedPan],
@@ -130,53 +158,49 @@ export function AdminAgent() {
   ].filter(Boolean)
 
   return (
-    <>
-      <Link to="/admin/agents" className="text-sm font-semibold text-brand-600 dark:text-brand-400">All agents</Link>
-      <div className={`${cardCls} max-w-2xl p-5 sm:p-6 mt-3`}>
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h1 className="text-2xl font-black text-gray-900 dark:text-white break-words">{agent.agencyName}</h1>
-          <StatusChip status={agent.status} />
-        </div>
-        <dl className="divide-y divide-gray-100 dark:divide-gray-700">
-          {rows.map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-6 py-2.5 text-sm">
-              <dt className="text-gray-600 dark:text-gray-300">{label}</dt>
-              <dd className="font-medium text-gray-900 dark:text-white text-right break-all">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">We check only that the GST number and PAN look right, not that they are real.</p>
-
-        {question ? (
-          <div role="group" aria-label="Confirm" className="mt-5 pt-5 border-t border-gray-200 dark:border-gray-700">
-            <p className="text-sm font-semibold text-gray-900 dark:text-white mb-3">{QUESTIONS[question].question}</p>
-            <div className="flex flex-wrap gap-2">
-              {question === 'APPROVE' ? (
-                <>
-                  <button onClick={() => decide(true)} disabled={busy} className="btn-primary !py-2.5 !px-5 text-sm">Approve and add a coupon</button>
-                  <button onClick={() => decide(false)} disabled={busy} className="btn-secondary !py-2.5 !px-5 text-sm">Approve without a coupon</button>
-                </>
-              ) : (
-                <button onClick={() => decide(false)} disabled={busy}
-                  className={question === 'UNBLOCK' ? 'btn-primary !py-2.5 !px-5 text-sm' : 'btn-danger !py-2.5 !px-5 text-sm'}>
-                  Yes, {QUESTIONS[question].label.toLowerCase()}
-                </button>
-              )}
-              <button onClick={() => setAsking('')} disabled={busy} className="btn-ghost text-sm">Not now</button>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-wrap gap-2 mt-5 pt-5 border-t border-gray-200 dark:border-gray-700">
-            {actions.map((action) => (
-              <button key={action} onClick={() => setAsking(action)}
-                className={action === 'APPROVE' || action === 'UNBLOCK' ? 'btn-primary !py-2.5 !px-5 text-sm' : 'btn-secondary !py-2.5 !px-5 text-sm'}>
-                {QUESTIONS[action].label}
-              </button>
-            ))}
-            {agent.status === 'APPROVED' && <Link to={`/admin/agent-coupons?agent=${agent.id}`} className="btn-primary !py-2.5 !px-5 text-sm">Add a coupon</Link>}
-          </div>
-        )}
+    <div className="max-w-2xl">
+      <Link to="/admin/agents" className="link tap">All agents</Link>
+      <div className="flex flex-wrap items-center justify-between gap-3 mt-3 mb-5">
+        <h1 className="head-app">{agent.agencyName}</h1>
+        <StatusChip status={agent.status} />
       </div>
-    </>
+      <dl className="rows">
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex justify-between gap-6 py-3">
+            <dt className="text-ink-2">{label}</dt>
+            <dd className="font-semibold text-right break-words min-w-0">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="help mt-3">We check only that the GST number and PAN look right, not that they are real.</p>
+
+      {question ? (
+        <Notice tone={question === 'REJECT' || question === 'BLOCK' ? 'error' : 'info'} role="group" aria-label="Confirm" className="mt-6">
+          <p className="font-semibold text-base">{QUESTIONS[question].question}</p>
+          <div className="flex flex-wrap gap-2 mt-4">
+            {question === 'APPROVE' ? (
+              <>
+                <button type="button" onClick={() => decide(true)} disabled={busy} className="btn btn-primary btn-sm">Approve and add a coupon</button>
+                <button type="button" onClick={() => decide(false)} disabled={busy} className="btn btn-secondary btn-sm">Approve without a coupon</button>
+              </>
+            ) : (
+              <button type="button" onClick={() => decide(false)} disabled={busy} className={`btn btn-sm ${question === 'UNBLOCK' ? 'btn-primary' : 'btn-danger'}`}>
+                Yes, {QUESTIONS[question].label.toLowerCase()}
+              </button>
+            )}
+            <button type="button" onClick={() => setAsking('')} disabled={busy} className="btn btn-ghost btn-sm">Not now</button>
+          </div>
+        </Notice>
+      ) : (
+        <div className="flex flex-wrap gap-2 mt-6">
+          {actions.map((action) => (
+            <button key={action} type="button" onClick={() => setAsking(action)} className={`btn ${action === 'APPROVE' || action === 'UNBLOCK' ? 'btn-primary' : 'btn-secondary'}`}>
+              {QUESTIONS[action].label}
+            </button>
+          ))}
+          {agent.status === 'APPROVED' && <Link to={`/admin/agent-coupons?agent=${agent.id}`} className="btn btn-primary">Add a coupon</Link>}
+        </div>
+      )}
+    </div>
   )
 }

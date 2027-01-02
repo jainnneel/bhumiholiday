@@ -1,23 +1,22 @@
 import { useSearchParams } from 'react-router-dom'
-import Navbar from '../components/Navbar'
-import Footer from '../components/Footer'
+import SiteFrame from '../components/SiteFrame'
 import PageHeader from '../components/PageHeader'
 import EnquiryForm from '../components/EnquiryForm'
+import ExampleQuote from '../components/ExampleQuote'
+import FactRows from '../components/FactRows'
+import SplitSection from '../components/SplitSection'
 import usePageMeta from '../utils/usePageMeta'
 import useHydrated from '../utils/useHydrated'
 import { PAGES } from '../utils/pageMeta'
 
-const cardCls = 'bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm'
-const h2Cls   = 'text-xl font-black text-gray-900 dark:text-white mb-4'
-
 const CHECKS = [
-  { icon: 'fa-list-check',   title: 'What is included',    text: 'Meals, transfers, sightseeing, visa and baggage. We point out what the quote leaves out.' },
-  { icon: 'fa-hotel',        title: 'Hotel names',         text: '"3-star or similar" can mean many hotels. We tell you what to ask for in writing.' },
-  { icon: 'fa-receipt',      title: 'Taxes and extras',    text: 'Whether taxes and fees are already in the total, or come on top later.' },
-  { icon: 'fa-calendar-xmark', title: 'If plans change',   text: 'What a cancellation or a new date would cost you, in plain words.' },
+  { term: 'What is included',  text: 'Meals, transfers, sightseeing, visa and baggage. We point out what the quote leaves out.' },
+  { term: 'Hotel names',       text: '"3-star or similar" can mean many hotels. We tell you what to ask for in writing.' },
+  { term: 'Taxes and extras',  text: 'Whether taxes and fees are already in the total, or come on top later.' },
+  { term: 'If plans change',   text: 'What a cancellation or a new date would cost you, in plain words.' },
 ]
 
-export default function CheckMyQuotePage({ darkMode, setDarkMode }) {
+export default function CheckMyQuotePage(theme) {
   usePageMeta(PAGES.checkQuote)
   const [params] = useSearchParams()
   const hydrated = useHydrated() // the static HTML is the same for every link
@@ -28,39 +27,23 @@ export default function CheckMyQuotePage({ darkMode, setDarkMode }) {
   const destination = hydrated ? (params.get('destination') || '').slice(0, 120) : ''
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
-      <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
-
+    <SiteFrame {...theme}>
       <PageHeader
         title="Check my travel quote"
+        crumb="Check my quote"
         intro="Got a price for a flight, hotel or holiday package? Send it to us before you pay. We'll show you what's missing and try to get you a better deal."
       />
 
-      <main id="content" className="max-w-5xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
-        <section aria-label="Enquiry form" className={`${cardCls} shadow-xl p-5 sm:p-8 lg:col-span-3`}>
+      <div className="wrap py-12 lg:py-20 grid gap-16 lg:grid-cols-2 lg:gap-16 items-start">
+        <section aria-label="Enquiry form" className="panel">
           <EnquiryForm source={packageSlug ? 'PACKAGE' : 'CHECK_MY_QUOTE'} packageSlug={packageSlug} destination={destination} withQuote />
         </section>
+        <ExampleQuote />
+      </div>
 
-        <section className="lg:col-span-2 lg:pt-12">
-          <h2 className={h2Cls}>What we look at</h2>
-          <ul className="space-y-5">
-            {CHECKS.map(({ icon, title, text }) => (
-              <li key={title} className="flex gap-3.5">
-                <i className={`fas ${icon} text-brand-600 dark:text-brand-400 w-5 text-center mt-1`} />
-                <div>
-                  <h3 className="font-bold text-gray-900 dark:text-white">{title}</h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mt-0.5">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mt-6">
-            If we can&apos;t beat your quote, we&apos;ll tell you honestly.
-          </p>
-        </section>
-      </main>
-
-      <Footer />
-    </div>
+      <SplitSection title="What we look at" intro="If we can't beat your quote, we'll tell you honestly.">
+        <FactRows rows={CHECKS} />
+      </SplitSection>
+    </SiteFrame>
   )
 }
