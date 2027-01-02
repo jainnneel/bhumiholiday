@@ -18,7 +18,7 @@ export default {
       line:     color('line'),
       field:    color('field'),
       link:     color('link'),
-      umber:    { DEFAULT: color('umber'), on: color('on-umber'), 'on-2': color('on-umber-2') },
+      umber:    { DEFAULT: color('umber'), on: color('on-umber'), 'on-2': color('on-umber-2'), line: color('umber-line') },
       action:   { DEFAULT: color('action'), 2: color('action-2'), on: color('on-action') },
       mark:     { DEFAULT: color('mark'), on: color('on-mark') },
       done:     { DEFAULT: color('done'), bg: color('done-bg') },

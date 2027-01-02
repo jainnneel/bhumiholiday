@@ -2,6 +2,14 @@
  * Centralised brand constants — update here, applies everywhere.
  */
 
+/** One line each in the footer. Elsewhere they follow each other, with commas. */
+const STREET_LINES = [
+  '11, 2nd Floor, Dolly Complex',
+  'Near Vipul Dudhiya Sweets',
+  'Stadium Circle, Commerce Six Road',
+  'Hindu Colony, Navrangpura',
+]
+
 export const BRAND = {
   name:        'Bhumi Holidays',
   phoneIntl:   '+91 89803 45600',     // the one way it is written on the site
@@ -14,7 +22,8 @@ export const BRAND = {
   state:       'Gujarat',
   // Shown in the footer, on the contact page and in the data Google reads.
   // Keep it the same as the address on the Google Business Profile.
-  street:      '11, 2nd Floor, Dolly Complex, Near Vipul Dudhiya Sweets, Stadium Circle, Commerce Six Road, Hindu Colony, Navrangpura',
+  street:      STREET_LINES.join(', '),
+  streetLines: STREET_LINES,
   pinCode:     '380009',
   // Adds a "Read our Google reviews" link to the footer. Empty on purpose: on 23 December 2026
   // Google showed the listing as "Permanently closed". Once it is marked open again, use

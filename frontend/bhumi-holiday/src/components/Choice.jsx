@@ -10,7 +10,7 @@ export default function Choice({ legend, name, options, value, onChange, error, 
   return (
     <fieldset aria-describedby={error ? errorId : undefined}>
       <legend className="label">{legend}</legend>
-      <div className="flex gap-3">
+      <div className="flex gap-4">
         {options.map(([option, text]) => (
           <label key={text}
             className={`flex-1 flex items-center justify-center gap-2.5 min-h-[50px] px-4 rounded border text-base font-semibold cursor-pointer transition-colors

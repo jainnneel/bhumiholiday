@@ -30,20 +30,25 @@ const serverMessage = (err, fallback) => {
 
 const Loading = () => <p className="text-ink-2">Loading</p>
 
-/** Agent price of the whole booking, and how it comes about. */
+/** Agent price of the whole booking. */
 function AgentPrice({ fare, travellers }) {
   return (
     <>
       <p className="text-2xl font-semibold leading-tight">{rupeesText(fare.agentPrice)}</p>
-      <p className="text-sm text-ink-2">{fare.discount > 0 ? 'Agent price' : 'Normal price'}, {travellers}</p>
-      <p className="text-sm text-ink-2">
-        {fare.discount > 0
-          ? <>Normal {rupeesText(fare.price)}, less <strong className="font-semibold text-done">{rupeesText(fare.discount)}</strong> ({fare.couponCode})</>
-          : fare.reason}
-      </p>
+      <p className="text-sm text-ink-2">{fare.discount > 0 ? 'Agent price' : 'Normal price'}<span className="max-lg:hidden">, {travellers}</span></p>
     </>
   )
 }
+
+/** How the agent price comes about, or why there is no discount. On phones also for whom, because the price has no room for it. */
+const agentNote = (fare, travellers) => (
+  <p className="text-sm text-ink-2">
+    <span className="lg:hidden">For {travellers}. </span>
+    {fare.discount > 0
+      ? <>Normal {rupeesText(fare.price)}, less <strong className="font-semibold text-done">{rupeesText(fare.discount)}</strong> ({fare.couponCode})</>
+      : fare.reason}
+  </p>
+)
 
 export default function AgentHome({ agent, onRefused }) {
   const [search, setSearch] = useState(null)     // the search the results belong to
@@ -171,7 +176,7 @@ export default function AgentHome({ agent, onRefused }) {
       {loading && (
         <div>
           <p role="status" className="pb-4"><strong className="font-semibold">Asking the airlines.</strong> This can take up to 20 seconds.</p>
-          {[1, 2, 3].map((i) => <SkeletonCard key={i} />)}
+          <div className="flight-list">{[1, 2, 3].map((i) => <SkeletonCard key={i} />)}</div>
         </div>
       )}
 
@@ -208,9 +213,9 @@ export default function AgentHome({ agent, onRefused }) {
             </Notice>
           )}
           {shown.length === 0 && <p className="text-ink-2">No flights match these filters.</p>}
-          <div className="border-b border-line">
+          <div className="flight-list">
             {shown.map(({ flight, fare }) => (
-              <FlightCard key={fare.ref} flight={flight} price={<AgentPrice fare={fare} travellers={travellers} />}>
+              <FlightCard key={fare.ref} flight={flight} price={<AgentPrice fare={fare} travellers={travellers} />} note={agentNote(fare, travellers)}>
                 <button type="button" disabled={expired} onClick={() => setReview({ flight, fare })} className="btn btn-primary btn-sm">Request this fare</button>
               </FlightCard>
             ))}

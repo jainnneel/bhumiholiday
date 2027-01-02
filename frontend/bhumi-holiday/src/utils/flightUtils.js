@@ -78,8 +78,12 @@ export function airportCity(label) {
   return typeof label === 'string' ? label.split(',')[0].trim() : ''
 }
 
-/** "Mumbai (BOM)" from the same label. Some airports abroad have no code. */
+/** True for a label from the airport list, and false for a place that someone typed, such as "Bali, Indonesia". */
+export const isAirportLabel = (text) => /,\s*[A-Z]{2}\s+-\s/.test(text || '')
+
+/** "Mumbai (BOM)" from the same label. Some airports abroad have no code. Typed text stays as it is. */
 export function airportShort(label) {
+  if (!isAirportLabel(label)) return label || ''
   const code = airportCode(label)
   return code ? `${airportCity(label)} (${code})` : airportCity(label)
 }

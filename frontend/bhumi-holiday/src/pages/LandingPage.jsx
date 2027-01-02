@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useReplyTime, useSiteSettings } from '../store/SiteSettingsContext'
+import { useSiteSettings } from '../store/SiteSettingsContext'
 import SiteFrame from '../components/SiteFrame'
 import EnquiryForm from '../components/EnquiryForm'
 import ExampleQuote from '../components/ExampleQuote'
@@ -7,6 +8,7 @@ import FlightSearchWidget from '../components/FlightSearchWidget'
 import ServiceRows from '../components/ServiceRows'
 import SplitSection from '../components/SplitSection'
 import Steps from '../components/Steps'
+import TripPromise from '../components/TripPromise'
 import TrustSection from '../components/TrustSection'
 import usePageMeta from '../utils/usePageMeta'
 import { PAGES } from '../utils/pageMeta'
@@ -17,20 +19,10 @@ import { BOOKING_STEPS, SERVICES, TRAIN_SERVICE } from '../utils/services'
 // AirAsia India (I5) into Air India Express in Oct 2024, so neither is listed.
 const AIRLINES = 'IndiGo, Air India, Air India Express, SpiceJet, Akasa Air and Star Air'
 
-/** What follows an enquiry, beside the form. The reply time is the one that holds right now. */
-function afterSending(reply, trainsEnabled) {
-  return [
-    { title: 'You get an enquiry number', text: 'Use it when you write to us on WhatsApp.' },
-    { title: reply ? `We reply ${reply.by}` : 'We reply on WhatsApp', text: reply?.fast ? 'That is our first answer. The full price may take longer.' : 'During office hours. The full price may take longer.' },
-    { title: "We'll try to beat your quote", text: "If we can't, we'll tell you honestly." },
-    ...(trainsEnabled ? [{ title: "Flight too costly? We'll check trains too", text: '15 years of railway booking experience' }] : []),
-  ]
-}
-
 export default function LandingPage(theme) {
   usePageMeta(PAGES.home)
   const { trainsEnabled } = useSiteSettings()
-  const reply = useReplyTime()
+  const [hasQuote, setHasQuote] = useState(true) // the chosen tab of the trip form. The links in the first screen choose it too
   const services = trainsEnabled ? [...SERVICES, TRAIN_SERVICE] : SERVICES
 
   return (
@@ -41,30 +33,27 @@ export default function LandingPage(theme) {
           <h1 className="head-hero">Send us your quote before you pay</h1>
           <p className="text-xl mt-6 max-w-md">We show you what&apos;s missing and try to get you a better deal.</p>
           <div className="flex flex-wrap gap-3 mt-8">
-            <a href="#enquiry" className="btn btn-primary">Check my quote</a>
+            <a href="#enquiry" onClick={() => setHasQuote(true)} className="btn btn-primary">Check my quote</a>
             <a href="#flights" className="btn btn-secondary">Find a flight</a>
           </div>
           <p className="text-ink-2 mt-6 max-w-md">
-            No quote yet? <a href="#enquiry" className="link">Tell us the trip</a>, and we look for flights, hotels and a price.
+            No quote yet? <a href="#enquiry" onClick={() => setHasQuote(false)} className="link">Tell us the trip</a>, and we look for flights, hotels and a price.
           </p>
         </div>
         <ExampleQuote />
       </section>
 
       <section id="enquiry" aria-label="Send us your trip" className="bg-paper-2 scroll-mt-16 lg:scroll-mt-20">
-        <div className="wrap band grid gap-14 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16">
-          <div>
-            <h2 className="head-2 mb-8">Tell us about the trip</h2>
-            <EnquiryForm source="HOMEPAGE" />
+        <div className="wrap pt-12 lg:pt-10 pb-16 lg:pb-20">
+          <div className="lg:flex items-baseline justify-between gap-8">
+            <h2 className="head-2">Tell us about the trip</h2>
+            <p className="text-ink-2 max-lg:mt-3">Two short steps. Free, no account needed.</p>
           </div>
-          <ol className="self-end rows border-field divide-field">
-            {afterSending(reply, trainsEnabled).map(({ title, text }) => (
-              <li key={title} className="py-6">
-                <h3 className="head-3">{title}</h3>
-                <p className="text-ink-2 mt-1.5">{text}</p>
-              </li>
-            ))}
-          </ol>
+
+          <div className="form-frame grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] mt-6">
+            <EnquiryForm source="HOMEPAGE" hasQuote={hasQuote} onHasQuoteChange={setHasQuote} />
+            <TripPromise hasQuote={hasQuote} />
+          </div>
         </div>
       </section>
 
@@ -78,7 +67,7 @@ export default function LandingPage(theme) {
         <ul className="grid sm:grid-cols-2 gap-x-10 lg:gap-x-16 border-t border-line">
           {FLIGHT_ROUTES.map((route) => (
             <li key={route.slug} className="border-b border-line">
-              <Link to={routePath(route)} className="flex flex-wrap items-baseline justify-between gap-x-4 py-3.5 hover:bg-paper-2 transition-colors">
+              <Link to={routePath(route)} className="flex flex-wrap items-baseline justify-between gap-x-4 px-2.5 py-3.5 hover:bg-paper-2 transition-colors">
                 <span className="text-lg font-semibold"><span className="sr-only">{ORIGIN.city} to </span>{route.city}</span>
                 <span className="text-sm text-ink-2">Non-stop in {route.flightTime}</span>
               </Link>

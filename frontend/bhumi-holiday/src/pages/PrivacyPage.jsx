@@ -4,7 +4,7 @@ import { BRAND } from '../utils/constants'
 import usePageMeta from '../utils/usePageMeta'
 import { PAGES } from '../utils/pageMeta'
 
-const UPDATED = '27 December 2026'
+const UPDATED = '2 January 2027'
 
 // Describes what the site and its server do today. Change it whenever a form asks for
 // something new, or a new service (analytics, payments, chat) starts receiving data.
@@ -16,6 +16,8 @@ const SECTIONS = [
       <ul>
         <li><strong>When you search:</strong> the cities, travel date and number of passengers, and your coupon code if you have one.</li>
         <li><strong>When you send an enquiry:</strong> your name, phone number, where and when you want to travel, and anything else you fill in, such as your email, number of travellers, budget, the price you were quoted, or a message. We also save the flight and fare you asked about, the time, the words you agreed to, and the reply time we showed you. This applies to the enquiry form, group booking form, contact form and flight enquiry.</li>
+        <li><strong>When you tap "Use my location":</strong> your browser asks you first, and then this page picks the nearest city with an airport. If you allowed it before, this happens when the page opens. Your position is not sent to us. Only the name of the city is, when you send the form.</li>
+        <li><strong>When you press "Speak":</strong> your browser asks for the microphone and turns your words into text. Depending on your browser, the recording goes to a service of its maker, such as Google or Apple, under their own privacy policy. It does not come to us. We receive only the text in the form, when you send it. If you type instead, nothing is recorded.</li>
         <li><strong>When you sign up:</strong> your name, email, phone number, company name, PAN, billing address and, if you give it, your GST number. If we gave you a coupon in the past, we keep it with your account.</li>
         <li><strong>When you sign in:</strong> your email and a one-time code. The code stops working after 10 minutes. We do not use passwords.</li>
         <li><strong>When you ask us to book on WhatsApp:</strong> passenger names, contact and billing details and the flight you chose.</li>

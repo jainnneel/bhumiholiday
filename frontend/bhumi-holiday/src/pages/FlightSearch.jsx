@@ -184,30 +184,40 @@ function StickySearch({ search, onSearch, loading }) {
       <div className={editing ? '' : 'hidden lg:block'}>
         <FlightSearchWidget compact loading={loading} initial={search}
           onSearch={(params) => { setEditing(false); onSearch(params) }} />
+        <button type="button" onClick={() => setEditing(false)} className="btn btn-ghost btn-sm w-full mb-2 lg:hidden">Keep this search</button>
       </div>
     </div>
   )
 }
 
 // ── Price and buttons of a result ─────────────────────────────────────────────
-/** Fare per person, with the coupon's saving when there is one. The total only when it differs. */
 function FarePrice({ flight }) {
+  return (
+    <>
+      <p className="text-2xl font-semibold leading-tight">{rupeesText(flight.dicPerPerson)}</p>
+      <p className="text-sm text-ink-2">per person</p>
+    </>
+  )
+}
+
+/** The coupon's saving when there is one, and the total when it differs from the fare. Null without either. */
+function fareNote(flight) {
+  const total = Number(flight.adult) + Number(flight.child) > 1
+  if (!flight.hasPersonDiscount && !total) return null
   const savings = flight.hasPersonDiscount
     ? Math.round(parseFloat(flight.perPerson) - parseFloat(flight.dicPerPerson))
     : 0
 
   return (
-    <>
-      <p className="text-2xl font-semibold leading-tight">{rupeesText(flight.dicPerPerson)}</p>
-      <p className="text-sm text-ink-2">per person</p>
+    <div className="flex flex-wrap justify-between gap-x-4 lg:block text-sm">
       {flight.hasPersonDiscount && (
-        <p className="text-sm text-ink-2">
+        <p className="text-ink-2">
           <s><span className="sr-only">Before the coupon </span>{rupeesText(flight.perPerson)}</s>
           {savings > 0 && <strong className="font-semibold text-done ml-2">Save {rupeesText(savings)}</strong>}
         </p>
       )}
-      {Number(flight.adult) + Number(flight.child) > 1 && <p className="text-sm">Total {rupeesText(flight.dicPrice)}</p>}
-    </>
+      {total && <p className="max-lg:ml-auto">Total {rupeesText(flight.dicPrice)}</p>}
+    </div>
   )
 }
 
@@ -240,7 +250,7 @@ function Searching({ onAsk }) {
         <span className="font-semibold">Asking the airlines.</span> This can take up to 20 seconds.
         {slow && <> Still looking. <button type="button" onClick={onAsk} className="link tap">Ask us to find a flight</button></>}
       </p>
-      {[1, 2, 3, 4].map((i) => <SkeletonCard key={i} />)}
+      <div className="flight-list">{[1, 2, 3, 4].map((i) => <SkeletonCard key={i} />)}</div>
     </div>
   )
 }
@@ -478,7 +488,7 @@ export default function FlightSearch(theme) {
                   <div>
                     <h2 className="head-app">{filtered.length} {filtered.length === 1 ? 'flight' : 'flights'} found</h2>
                     {lastSearch?.from && (
-                      <p className="text-ink-2">
+                      <p className={`text-ink-2 ${lastSearch.coupon ? '' : 'max-lg:hidden'}`}> {/* the bar above says it on phones */}
                         {airportCity(lastSearch.from)} to {airportCity(lastSearch.to)}, {formatIsoDate(lastSearch.date)}, {travellersText(lastSearch.adults, lastSearch.children)}
                         {lastSearch.coupon && <>, with coupon <span className="font-semibold text-ink">{lastSearch.coupon.toUpperCase()}</span></>}
                       </p>
@@ -496,7 +506,7 @@ export default function FlightSearch(theme) {
                 </div>
 
                 <div id="flight-filters" className={`${filtersOpen ? '' : 'hidden'} lg:block mt-4`}>
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 items-end">
                     <div>
                       <label htmlFor="filter-airline" className="label">Airline</label>
                       <input id="filter-airline" type="text" list="airline-names" value={filterAirline} onChange={(e) => setFilterAirline(e.target.value)}
@@ -531,7 +541,7 @@ export default function FlightSearch(theme) {
                   {activeFilterCount > 0 && <button type="button" onClick={clearFilters} className="link tap mt-3">Clear filters</button>}
                 </div>
 
-  <p className="mt-4 mb-5">
+  <p className="mt-4 mb-5 max-lg:text-sm max-lg:text-ink-2">
                   We confirm the fare before you pay.
                   {lastSearch.adults + lastSearch.children > 1 && ' Each person gets a separate booking code (PNR) at these fares.'}{' '}
                   Ask us for baggage and cancellation charges: they differ from fare to fare.
@@ -556,13 +566,14 @@ export default function FlightSearch(theme) {
                 </div>
               ) : (
                 <>
-                  <ul ref={listRef} className="border-b border-line">
+                  <ul ref={listRef} className="flight-list">
                     {filtered.slice(0, limit).map((flight) => (
                       <li key={flight.rowId} tabIndex={-1}>
                         <FlightCard
                           flight={flight}
                           isLowestFare={flight.rowId === lowestFareId}
                           price={<FarePrice flight={flight} />}
+                          note={fareNote(flight)}
                         >
                           <FlightActions
                             flight={flight}

@@ -1,4 +1,4 @@
-import { monthText, rupeesText } from './enquiry'
+import { datesText, rupeesText } from './enquiry'
 import { arrivalText, formatIsoDate, stopsText, travellersText } from './flightUtils'
 
 /**
@@ -130,12 +130,12 @@ export const enquiryIntro = (number) =>
   number ? `Hi Bhumi Holidays, my enquiry number is *${number}*.` : 'Hi Bhumi Holidays, I have a travel enquiry.'
 
 /** Short summary of the enquiry form. The full details are in the saved lead. */
-export function buildEnquiryMessage({ number, hasQuote, from, to, travelMonth, quotedPrice, travellers, budget, checkTrains, name }) {
+export function buildEnquiryMessage({ number, hasQuote, from, to, startDate, endDate, quotedPrice, travellers, budget, checkTrains, name }) {
   return [
     enquiryIntro(number),
     '',
     `Trip: ${from} to ${to}`,
-    `Month: ${monthText(travelMonth)}`,
+    `Dates: ${datesText(startDate, endDate)}`,
     ...(quotedPrice ? [`Quoted price: ${rupeesText(quotedPrice)}`] : []),
     ...(travellers ? [`Travellers: ${travellers}`] : []),
     ...(budget ? [`Budget: ${rupeesText(budget)}`] : []),

@@ -1,16 +1,21 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import AirportInput from '../components/AirportInput'
 import Choice from '../components/Choice'
 import PageHeader from '../components/PageHeader'
 import CustomDatePicker from '../components/CustomDatePicker'
+import DateRangePicker from '../components/DateRangePicker'
 import Field from '../components/FormField'
 import LeadResult from '../components/LeadResult'
 import SiteFrame from '../components/SiteFrame'
+import SpokenText from '../components/SpokenText'
+import StartCityInput from '../components/StartCityInput'
 import { useReplyTime } from '../store/SiteSettingsContext'
 import usePageMeta from '../utils/usePageMeta'
 import useHydrated from '../utils/useHydrated'
 import { PAGES } from '../utils/pageMeta'
-import { formatIsoDate, localIsoDate } from '../utils/flightUtils'
+import { ORIGIN } from '../utils/flightRoutes'
+import { airportShort, formatIsoDate, localIsoDate } from '../utils/flightUtils'
 import { PHONE_ERROR, SAME_PLACE_ERROR, SEND_NOTICE, hasLetter, phoneDigits, samePlace } from '../utils/enquiry'
 import useSaveLead from '../utils/useSaveLead'
 import { buildGroupMessage } from '../utils/whatsappMessage'
@@ -27,7 +32,7 @@ const STEPS = [
 const TIPS = 'dates you could move by a day or two, guests who start from a different city, children and infants with their ages, and extra baggage such as wedding clothes or samples'
 
 const EMPTY = {
-  occasion: '', from: 'Ahmedabad', to: '', departDate: '', returnDate: '',
+  occasion: '', from: null, to: '', departDate: '', returnDate: '',
   travellers: '', name: '', mobile: '', notes: '',
 }
 
@@ -56,7 +61,7 @@ export default function GroupQuotePage(theme) {
   // Empty in the static HTML, which would otherwise keep the date of the last deploy.
   const today = useHydrated() ? localIsoDate() : ''
 
-  const [form,     setForm]     = useState(EMPTY)
+  const [form,     setForm]     = useState(EMPTY) // `from` is null while untouched
   const [isReturn, setIsReturn] = useState(true)
   const [errors,   setErrors]   = useState({})
   const lead = useSaveLead()
@@ -67,9 +72,11 @@ export default function GroupQuotePage(theme) {
     setErrors(({ [key]: _, ...rest }) => rest)
   }
 
+  const from = form.from ?? ORIGIN.airport
+
   const handleSubmit = (e) => {
     e.preventDefault()
-    const found = validate(form, isReturn)
+    const found = validate({ ...form, from }, isReturn)
     setErrors(found)
     const firstWrong = Object.keys(found)[0]
     if (firstWrong) {
@@ -83,7 +90,8 @@ export default function GroupQuotePage(theme) {
 
   const trip = {
     ...form,
-    from: form.from.trim(), to: form.to.trim(), travellers: form.travellers.trim(),
+    from: airportShort(from).trim(), to: airportShort(form.to).trim(), // what the fields show: "Goa (GOI)", or the typed place
+    travellers: form.travellers.trim(),
     name: form.name.trim(), mobile: form.mobile.trim(), notes: form.notes.trim(),
     returnDate: isReturn ? form.returnDate : '',
   }
@@ -122,16 +130,6 @@ export default function GroupQuotePage(theme) {
     />
   )
 
-  const date = (key, label) => ({
-    id: `group-${key}`,
-    label,
-    value: form[key],
-    onChange: (day) => set(key, day),
-    placeholder: 'Choose a date',
-    invalid: !!errors[key],
-    describedBy: errors[key] ? `group-${key}-error` : undefined,
-  })
-
   return (
     <SiteFrame {...theme}>
       <PageHeader
@@ -144,7 +142,7 @@ export default function GroupQuotePage(theme) {
           <h2 className="head-2 mb-8">Get a group quote</h2>
           {status === 'saved' || status === 'failed' ? (
             <LeadResult
-              lead={{ ...lead, reset: () => { setForm(EMPTY); lead.reset() } }}
+              lead={{ ...lead, reset: () => { setForm({ ...EMPTY, from: form.from }); lead.reset() } }}
               onRetry={send}
               message={(number) => buildGroupMessage({ ...trip, number })}
             />
@@ -161,25 +159,27 @@ export default function GroupQuotePage(theme) {
                 <Field id="group-travellers" label="Number of travellers" error={errors.travellers}>
                   {input('travellers', { inputMode: 'numeric', placeholder: 'e.g. 25' })}
                 </Field>
-                <Field id="group-from" label="From" error={errors.from}>
-                  {input('from', { placeholder: 'City' })}
-                </Field>
-                <Field id="group-to" label="To" error={errors.to}>
-                  {input('to', { placeholder: 'City, in India or abroad' })}
-                </Field>
+                <StartCityInput id="group-from" label="From" value={from} untouched={form.from === null}
+                  error={errors.from} onChange={(value) => set('from', value)} />
+                <AirportInput id="group-to" field="to" label="To" freeText value={form.to} error={errors.to}
+                  onChange={(value) => set('to', value)} placeholder="City, in India or abroad" />
               </div>
 
               <Choice legend="Trip" name="group-trip" options={[[true, 'Return'], [false, 'One way']]} value={isReturn} onChange={setIsReturn} />
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5 items-start">
+              {isReturn ? (
+                <DateRangePicker startId="group-departDate" endId="group-returnDate" start={form.departDate} end={form.returnDate}
+                  startError={errors.departDate} endError={errors.returnDate} endRequired min={today}
+                  onChange={({ start, end }) => { set('departDate', start); set('returnDate', end) }} />
+              ) : (
                 <Field id="group-departDate" label="Departure date" error={errors.departDate}>
-                  <CustomDatePicker {...date('departDate', 'Departure date')} min={today} />
+                  <CustomDatePicker id="group-departDate" label="Departure date" value={form.departDate} onChange={(day) => set('departDate', day)}
+                    placeholder="Choose a date" min={today} invalid={!!errors.departDate}
+                    describedBy={errors.departDate ? 'group-departDate-error' : undefined} />
                 </Field>
-                {isReturn && (
-                  <Field id="group-returnDate" label="Return date" error={errors.returnDate}>
-                    <CustomDatePicker {...date('returnDate', 'Return date')} min={form.departDate || today} />
-                  </Field>
-                )}
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5 items-start">
                 <Field id="group-name" label="Your name" error={errors.name}>
                   {input('name', { autoComplete: 'name' })}
                 </Field>
@@ -189,8 +189,8 @@ export default function GroupQuotePage(theme) {
               </div>
 
               <Field id="group-notes" label="Anything else? (optional)" help={`Worth adding: ${TIPS}.`}>
-                <textarea id="group-notes" rows={3} maxLength={1500} value={form.notes} onChange={(e) => set('notes', e.target.value)}
-                  aria-describedby="group-notes-help" placeholder="e.g. 5 guests join from Mumbai" className="field" />
+                <SpokenText id="group-notes" rows={3} maxLength={1500} value={form.notes} onChange={(text) => set('notes', text)}
+                  aria-describedby="group-notes-help" placeholder="e.g. 5 guests join from Mumbai" />
               </Field>
 
               <div>

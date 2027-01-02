@@ -261,7 +261,7 @@ Every form saves a lead **before** WhatsApp is offered, so nothing is lost if th
 | Form | Page | Lead source |
 |---|---|---|
 | Trip enquiry | Home page | Homepage |
-| Trip enquiry, starting with "Yes, I have a quote" | `/check-my-quote` | Check my quote |
+| Trip enquiry | `/check-my-quote` | Check my quote |
 | The same, opened from a package page | `/check-my-quote?package=…` | Package page |
 | Flight enquiry | A search result | Flight enquiry |
 | Group quote | `/group-booking` | Group booking |
@@ -273,18 +273,24 @@ Every form saves a lead **before** WhatsApp is offered, so nothing is lost if th
 
 | Step | Field | Rule |
 |---|---|---|
-| 1 | Do you already have a quote? | Required |
-| 1 | From, destination | Required, different |
-| 1 | Travel month | Required: one of 12 months, or "Not sure yet" |
-| 1 | Quoted price | Optional, only with a quote |
-| 1 | Travellers (1 to 999), budget | Optional, only without a quote |
+| 1 | "I have a quote" or "I need a price" | Two tabs. The form starts with "I have a quote" |
+| 1 | From, destination | Required, different. Airport suggestions as in the flight search, or any typed place. From starts with Ahmedabad |
+| 1 | Use my location | Fills From with the nearest Indian city that has an airport. The browser asks first. If it was allowed before, this happens when the page opens. The position stays in the browser |
+| 1 | Departure date | Required, up to a year ahead, unless "I do not know my dates yet" is ticked. The lead saves the month, and the exact dates in its details |
+| 1 | Return date | Optional |
+| 1 | Quoted price | Optional, only under "I have a quote" |
+| 1 | Travellers (1 to 999), budget for everyone | Optional, only under "I need a price" |
 | 1 | Check trains too | Shown only while train messages are on, see 10.6 |
 | 2 | Name, WhatsApp number | Required. Filled in for signed-in people |
 | 2 | Permission to contact | Must be ticked |
 
+On the home page, "Check my quote" in the first screen opens the tab "I have a quote", and "Tell us the trip" opens "I need a price". Beside the form stands what the visitor gets: one list for each tab, then the reply time of this moment and our phone number.
+
+An address that names a part of a page, such as `/#enquiry`, opens at that part, also after a reload. After a reload further down the page, the visitor stays there.
+
 **Flight enquiry:** one name and one WhatsApp number, next to the flight and its total fare. The names of the travellers are asked for in the chat, after the fare is agreed. The email of a signed-in customer is saved with the lead. "Send, and copy the message" saves the lead too. The same form without a flight asks the team to find one.
 
-**Group quote:** occasion (must be chosen), travellers (2 to 999), from, to, departure date, return date or one way, name, mobile, notes.
+**Group quote:** occasion (must be chosen), travellers (2 to 999), from, to, departure date, return date or one way, name, mobile, notes. From and to have airport suggestions and take any typed place, and From has "Use my location", as in the trip enquiry. Departure and return share one calendar. Notes can be typed or spoken in English, Hindi or Gujarati: the browser turns the speech into text, and the recording does not reach our server. Browsers that cannot do this show no Speak button.
 
 **Contact form:** name, email, phone, subject (optional), message.
 

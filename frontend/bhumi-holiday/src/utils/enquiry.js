@@ -1,3 +1,5 @@
+import { formatIsoDate } from './flightUtils'
+
 /** Rules and wording shared by every form that saves a lead. */
 
 /** The words next to the tick box. Saved with the lead, so keep the two the same. */
@@ -54,20 +56,15 @@ export function rupees(typed) {
 /** "₹1,85,000" */
 export const rupeesText = (amount) => `₹${Number(amount).toLocaleString('en-IN')}`
 
-/** This month and the next 11, as { value: "2027-03", label: "March 2027" }. */
-export function nextMonths(today = new Date()) {
-  return Array.from({ length: 12 }, (_, i) => {
-    const month = new Date(today.getFullYear(), today.getMonth() + i, 1)
-    return {
-      value: `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`,
-      label: month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }),
-    }
-  })
-}
-
 /** "March 2027" from "2027-03", "Not sure yet" from null. */
 export function monthText(value) {
   if (!value) return 'Not sure yet'
   const [year, month] = value.split('-').map(Number)
   return new Date(year, month - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+}
+
+/** "12 Mar 2027 to 18 Mar 2027", with the return day left open, or "Not sure yet". For "YYYY-MM-DD" or ''. */
+export function datesText(start, end) {
+  if (!start) return 'Not sure yet'
+  return end ? `${formatIsoDate(start)} to ${formatIsoDate(end)}` : `${formatIsoDate(start)}, no return date`
 }

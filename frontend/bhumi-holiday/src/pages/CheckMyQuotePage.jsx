@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import SiteFrame from '../components/SiteFrame'
 import PageHeader from '../components/PageHeader'
@@ -19,6 +20,7 @@ const CHECKS = [
 export default function CheckMyQuotePage(theme) {
   usePageMeta(PAGES.checkQuote)
   const [params] = useSearchParams()
+  const [hasQuote, setHasQuote] = useState(true)
   const hydrated = useHydrated() // the static HTML is the same for every link
 
   // Package pages link here with ?destination=Vietnam&package=vietnam
@@ -35,8 +37,9 @@ export default function CheckMyQuotePage(theme) {
       />
 
       <div className="wrap py-12 lg:py-20 grid gap-16 lg:grid-cols-2 lg:gap-16 items-start">
-        <section aria-label="Enquiry form" className="panel">
-          <EnquiryForm source={packageSlug ? 'PACKAGE' : 'CHECK_MY_QUOTE'} packageSlug={packageSlug} destination={destination} withQuote />
+        <section aria-label="Enquiry form" className="form-frame">
+          <EnquiryForm source={packageSlug ? 'PACKAGE' : 'CHECK_MY_QUOTE'} packageSlug={packageSlug} destination={destination}
+            hasQuote={hasQuote} onHasQuoteChange={setHasQuote} />
         </section>
         <ExampleQuote />
       </div>

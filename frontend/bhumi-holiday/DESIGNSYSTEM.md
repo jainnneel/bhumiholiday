@@ -22,8 +22,9 @@ How the Bhumi Holidays website looks and behaves, and where each part is in the 
 6. WhatsApp green is only for links that open WhatsApp.
 7. Lines separate things. Panels are for forms and the open record. No panel inside a panel.
 8. Nothing is smaller than 14 px. Text is 17 px.
-9. Nothing moves except the placeholder while something loads. That stops for people who asked their device for less motion.
-10. Write plain sentences. No capitals for labels, no dots or dashes between facts, no arrows after links.
+9. Nothing moves except the placeholder while something loads, and new content that fades in where a click has replaced the old. Both stop for people who asked their device for less motion.
+10. A click changes something that people can see at once, near the click. What it does not change stays exactly where it is: two versions of one place have the same height.
+11. Write plain sentences. No capitals for labels, no dots or dashes between facts, no arrows after links.
 
 ## 2. Colours
 
@@ -39,7 +40,8 @@ Use the class. `tailwind.config.js` replaces Tailwind's own colours, so `bg-blue
 | `border-line` | `#dccfca` | `#4b3832` | Lines between things |
 | `border-field` | `#8a736c` | `#9a8178` | Edges of fields and buttons (3:1) |
 | `text-link` | `#7d4a31` | `#e6b499` | Links |
-| `bg-umber`, `text-umber-on`, `text-umber-on-2` | `#3c2420` | `#2f1c18` | Title bands, the payment rule, the trip card. Use the class `on-dark` |
+| `bg-umber`, `text-umber-on`, `text-umber-on-2` | `#3c2420` | `#2f1c18` | Title bands, the payment rule, the trip card, the side of the trip form. Use the class `on-dark` |
+| `border-umber-line` | `#6d4f47` | `#59413a` | Lines on that dark ground |
 | `bg-action`, `text-action-on` | `#3c2420` | `#f0c75a` | The main button |
 | `bg-mark`, `text-mark-on` | `#f6c945` | `#f0c75a` | Marked text. Use the class `marked` |
 | `text-done`, `bg-done-bg` | `#1f6b42` | `#86d0a6` | Done, saved |
@@ -67,7 +69,8 @@ The browns come from the sails of the logo. Every pair of text and ground is at 
 
 - Two weights of Mukta Vaani are loaded: 400 and 600. `font-bold` does not exist.
 - Both fonts also have Gujarati letters, for a later Gujarati version.
-- Numbers have equal widths, so that prices line up.
+- Numbers have equal widths, so that prices line up. In headings they are as high as the capitals.
+- Two fields, two answers or two progress bars side by side always have the same gap (`gap-4`), so that their edges line up down the page.
 - Mukta Vaani pulls the next word too close to a comma. `index.css` turns that off for text and leaves it on for headings.
 
 ## 4. Space, corners, widths
@@ -92,12 +95,16 @@ The browns come from the sails of the logo. Every pair of text and ground is at 
 | `link` | A link in text. Add `tap` when it stands alone, so that a finger can hit it |
 | `field`, `field-sm`, `check`, `label`, `help` | Form parts. `aria-invalid` turns the edge red |
 | `panel` | Ground for a form or an open record |
+| `form-frame` with `form-body`, `form-tab`, `form-strip` | The trip form: a white frame with two tabs on top. The chosen tab has the marigold edge and opens into the form. In step 2 a strip with the trip takes the place of the tabs, and is as high |
+| `fade-in` | Content that a click has replaced |
 | `rows` | Lines around and between the items of a list |
 | `pop` | Menus, suggestions, the calendar |
 | `status` with `status-done`, `-wait`, `-error`, `-idle` | The state of a lead, request, agent or coupon |
 | `table` | Tables |
 | `marked` | Highlighter |
 | `skeleton` | Placeholder while loading |
+| `cells` with `cell`, `cell-half`, `cell-place` | The search form on phones: one frame, a line between the fields, each label inside its cell. Does nothing from 768 px on |
+| `flight-list`, `flight-card` | Flights: framed blocks on phones and tablets, rows from 1024 px on |
 
 ### Components in `src/components/`
 
@@ -110,9 +117,14 @@ The browns come from the sails of the logo. Every pair of text and ground is at 
 | `SplitSection`, `FactRows`, `Steps`, `ServiceRows` | Sections of the information pages |
 | `FormField` | Label, field, help and error. The ids `x-error` and `x-help` belong to the field `x` |
 | `Choice` | Two or three answers as framed options |
-| `CustomDatePicker` | Date field with a calendar |
-| `FlightSearchWidget` | The search form, with airport suggestions. `compact` is the bar above results |
-| `FlightCard`, `SkeletonCard` | One flight in a list, and its placeholder |
+| `CustomDatePicker` | One date with a calendar |
+| `DateRangePicker` | Departure and return in one calendar. Two months side by side from 720 px on. The return may stay open |
+| `CalendarMonth` | The days of one month, used by both |
+| `AirportInput` | Place with airport suggestions. `freeText` also takes places that are not in the list, such as a country |
+| `SpokenText` | A text area with a Speak button, in English, Hindi and Gujarati. Without the button where the browser cannot turn speech into text |
+| `StartCityInput` | `AirportInput` for where a trip starts, with "Use my location" |
+| `FlightSearchWidget` | The search form. `compact` is the bar above results |
+| `FlightCard`, `SkeletonCard` | One flight in a list, and its placeholder. On phones times stand on the left, the price on the right, and the buttons below |
 | `RecordList`, `Pager` | Many records: a table with a side panel, or a list that opens on phones |
 | `Dialog` | A window over the page. Closes with its button, Escape, a click beside it and the phone's Back. Keeps the focus inside |
 | `Notice` | A message in the page: `info`, `wait`, `done` or `error` |
@@ -120,6 +132,8 @@ The browns come from the sails of the logo. Every pair of text and ground is at 
 | `OpenNow` | "Open now, until 8:00 pm". Empty until the holidays are known |
 | `ExampleQuote` | The quote with our notes |
 | `BankAccount` | One of our accounts. The numbers are in `utils/bankAccounts.js` |
+| `QuoteTabs` | "I have a quote" or "I need a price", on top of the trip form. Radio buttons underneath |
+| `TripPromise` | The dark side of the trip form: what people get for the chosen tab, and when we reply |
 | `LeadResult` | What follows a sent enquiry |
 
 Short messages at the bottom of the screen (toasts) are only for results that cannot be seen on the page: copied, downloaded, saved in the background.

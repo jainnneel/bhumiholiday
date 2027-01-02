@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 let sent;
 test.beforeEach(async ({ page }) => { sent = []; await page.route(/wa\.me/, r => r.abort()); await page.route(/api\./, r => { const q = r.request(); if (['GET', 'OPTIONS'].includes(q.method())) return r.continue(); sent.push(q.postData()); return r.abort(); }); });
 const search = async page => { await page.goto('/search'); await page.waitForTimeout(700); await page.getByRole('button', { name: 'Search flights' }).last().click(); await expect(page.getByText(/\d+ flights? found/i).first()).toBeVisible({ timeout: 20000 }); await page.waitForTimeout(700); };
-const step1 = async (page, to) => { await page.goto('/check-my-quote'); await page.waitForTimeout(700); await page.fill('#enquiry-to', to); await page.selectOption('#enquiry-month', { index: 2 }); await page.getByRole('button', { name: 'Continue' }).click(); };
+const step1 = async (page, to) => { await page.goto('/check-my-quote'); await page.waitForTimeout(700); await page.fill('#enquiry-to', to); await page.check('#enquiry-datesOpen'); await page.getByRole('button', { name: 'Continue' }).click(); };
 
 test('guard: quote form reaches step 2 and needs consent', async ({ page }) => { await step1(page, 'Goa'); await page.fill('#enquiry-name', 'QA Test'); await page.fill('#enquiry-phone', '9876543210'); await page.getByRole('button', { name: /Send my trip|Get a reply/ }).click(); await expect(page.locator('#enquiry-consent-error')).toHaveText(/Tick this/); expect(sent).toHaveLength(0); });
 test('guard: a failed submission is not shown as a success', async ({ page }) => { await step1(page, 'Goa'); await page.fill('#enquiry-name', 'QA Test'); await page.fill('#enquiry-phone', '9876543210'); await page.locator('#enquiry-consent').check(); await page.getByRole('button', { name: /Send my trip|Get a reply/ }).dblclick(); await expect(page.getByText("We couldn't save your details")).toBeVisible(); expect(sent).toHaveLength(1); });
@@ -15,7 +15,7 @@ test('BUG-015: refresh keeps the search', async ({ page }) => { await search(pag
 test('BUG-021: airline filter ignores spaces', async ({ page }) => { await search(page); await page.getByPlaceholder('e.g. IndiGo').last().fill(' IndiGo '); await page.waitForTimeout(500); await expect(page.getByText(/^0 flights found/i)).toHaveCount(0, { timeout: 2000 }); });
 test('BUG-008: inquiry dialog keeps keyboard focus', async ({ page }) => { await search(page); await page.getByRole('button', { name: 'Enquire' }).filter({ visible: true }).first().click(); await page.waitForTimeout(500); await page.keyboard.press('Tab'); expect(await page.evaluate(() => !!document.activeElement.closest('[role=dialog]'))).toBe(true); });
 test('BUG-023: footer services are links', async ({ page }) => { await page.goto('/'); for (const n of ['Domestic flights', 'Hotels', 'Holiday packages']) await expect(page.locator('footer').getByRole('link', { name: n, exact: true })).toHaveCount(1, { timeout: 2000 }); });
-test('BUG-019: return calendar opens on the departure month', async ({ page }) => { await page.goto('/group-booking'); await page.waitForTimeout(700); const box = n => page.getByText(n, { exact: true }).first().locator('xpath=following::button[1]'); await box('Departure date').click(); const next = page.locator('button:visible:has(.fa-chevron-right)').first(); await next.click(); await next.click(); await page.locator('[data-day="15"]').click(); await box('Return date').click(); await page.waitForTimeout(300); await expect(page.locator('[data-day="20"]')).toBeEnabled({ timeout: 2000 }); });
+test('BUG-019: return calendar opens on the departure month', async ({ page }) => { await page.goto('/group-booking'); await page.waitForTimeout(700); const box = n => page.getByText(n, { exact: true }).first().locator('xpath=following::button[1]'); await box('Departure date').click(); const next = page.locator('button:visible:has(.fa-chevron-right)').first(); await next.click(); await next.click(); await page.locator('[data-day="15"]').first().click(); await page.keyboard.press('Escape'); await box('Return date').click(); await page.waitForTimeout(300); await expect(page.locator('[data-day="20"]').first()).toBeEnabled({ timeout: 2000 }); });
 test('BUG-050: typing an airport keeps every letter', async ({ page }) => { await page.goto('/search'); await page.waitForTimeout(900); for (const [word, found] of [['goa', /\(GOI\)/], ['mumbai', /\(BOM\)/]]) { const f = page.locator('#to-f-d'); await f.click(); await page.keyboard.type(word, { delay: 80 }); await expect(f).toHaveValue(word); await page.locator('[role=option]', { hasText: found }).first().click(); await expect(f).toHaveValue(found); await page.locator('h1').first().click(); } });
 test('BUG-002: the results bar shows adults and children', async ({ page }) => { await page.goto('/search'); await page.waitForTimeout(900); await page.getByRole('button', { name: 'Increase Children' }).click(); await page.getByRole('button', { name: 'Search flights' }).last().click(); await expect(page.getByText(/\d+ flights? found/i).first()).toBeVisible({ timeout: 20000 }); await expect(page.getByRole('group', { name: 'children', exact: true }).first()).toContainText('1 child'); });
 test('BUG-010: main pages have no accessibility violations', async ({ page }) => { const { default: axe } = await import('@axe-core/playwright'); const Axe = axe.default || axe; for (const u of ['/', '/search', '/contact', '/login']) { await page.goto(u); await page.waitForTimeout(1500); const r = await new Axe({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze(); expect(r.violations.map(v => u + ' ' + v.id)).toEqual([]); } });
@@ -70,6 +70,7 @@ test('UX-04: old city names find their airport, and an unknown one says so', asy
 test('UX-05: the calendar works with the keyboard', async ({ page }) => {
   await page.goto('/group-booking');
   await page.waitForTimeout(700);
+  await page.getByText('One way', { exact: true }).click(); // one date. A return trip has its own calendar, see UX-12
   const field = page.locator('#group-departDate');
   const day = () => page.evaluate(() => document.activeElement.getAttribute('aria-label'));
   await field.focus();
@@ -132,4 +133,114 @@ test('UX-09: nothing keeps moving for people who ask for less motion', async ({ 
   const before = await plane.evaluate(e => e.getBoundingClientRect().top);
   await page.waitForTimeout(1200);
   expect(await plane.evaluate(e => e.getBoundingClientRect().top)).toBe(before);
+});
+// Trip form of 2 January 2027: places with suggestions, and two dates in one calendar
+test('UX-10: the trip form takes an airport, a typed place and two dates', async ({ page }) => {
+  await page.goto('/check-my-quote');
+  await page.waitForTimeout(700);
+  await page.click('#enquiry-from');
+  await page.keyboard.type('mumbai', { delay: 40 });
+  await page.locator('#enquiry-from-list [role=option]').first().click();
+  await expect(page.locator('#enquiry-from')).toHaveValue('Mumbai (BOM)');
+  await page.fill('#enquiry-to', 'Bali, Indonesia');
+  await page.click('#enquiry-startDate');
+  const calendar = page.getByRole('dialog', { name: 'Choose: travel dates' });
+  await calendar.getByRole('button', { name: 'Next month' }).click();
+  await page.keyboard.press('Escape');
+  await expect(calendar).toHaveCount(0);
+  await page.click('#enquiry-startDate');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(calendar).toHaveCount(0);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText('Mumbai (BOM) to Bali, Indonesia')).toBeVisible();
+  await expect(page.getByText(/\d{1,2} \w+ \d{4} to \d{1,2} \w+ \d{4}/)).toBeVisible();
+});
+test('UX-11: the trip form starts in the visitor\'s city once location is allowed', async ({ browser }) => {
+  test.skip(browser.browserType().name() === 'webkit', 'WebKit does not say that location is allowed');
+  const context = await browser.newContext({ geolocation: { latitude: 21.2, longitude: 72.84 }, permissions: ['geolocation'] });
+  const page = await context.newPage();
+  await page.goto((process.env.BASE_URL || 'https://www.bhumiholidays.in') + '/check-my-quote');
+  await expect(page.locator('#enquiry-from')).toHaveValue('Surat (STV)');
+  await context.close();
+});
+test('UX-12: the group form takes places from the list and both dates in one calendar', async ({ page }) => {
+  await page.goto('/group-booking');
+  await page.waitForTimeout(700);
+  await expect(page.getByRole('button', { name: 'Use my location' })).toBeVisible();
+  await page.click('#group-to');
+  await page.keyboard.type('mumbai', { delay: 40 });
+  await page.locator('#group-to-list [role=option]').first().click();
+  await expect(page.locator('#group-to')).toHaveValue('Mumbai (BOM)');
+  await page.click('#group-departDate');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  for (const id of ['#group-departDate', '#group-returnDate']) await expect(page.locator(id)).toContainText(/\d{1,2} \w+ \d{4}/);
+  await page.click('#group-departDate');
+  await expect(page.getByRole('dialog')).toBeVisible();
+});
+test('UX-13: notes of the group form can be spoken, and typing ends it', async ({ page }) => {
+  // A simulated engine: no microphone is opened, and nothing is sent to a speech service.
+  await page.addInitScript(() => {
+    window.SpeechRecognition = window.webkitSpeechRecognition = class {
+      start() { window.engine = this; }
+      stop() { this.onend(); }
+      abort() { this.onend?.(); }
+    };
+  });
+  await page.goto('/group-booking');
+  await page.waitForTimeout(700);
+  const notes = page.locator('#group-notes');
+  const speak = page.getByRole('button', { name: 'Speak', exact: true });
+  await notes.fill('We can move the date.');
+  await speak.click();
+  await page.evaluate(() => window.engine.onresult({ results: [[{ transcript: 'five guests join' }]] }));
+  await expect(notes).toHaveValue('We can move the date. five guests join');
+  await notes.press('End');
+  await page.keyboard.type('!');
+  await expect(speak).toBeVisible();
+  await expect(notes).toHaveValue('We can move the date. five guests join!');
+});
+test('UX-14: the homepage opens and reloads at the form that the address names', async ({ page }) => {
+  const atForm = () => page.evaluate(() => Math.abs(document.getElementById('enquiry').getBoundingClientRect().top - document.querySelector('nav').getBoundingClientRect().bottom));
+  await page.goto('/#enquiry');
+  await expect.poll(atForm, { timeout: 15000 }).toBeLessThan(3);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForTimeout(300);
+  await page.reload();
+  await expect.poll(atForm, { timeout: 15000 }).toBeLessThan(3);
+});
+test('UX-15: the links of the first screen open the matching tab of the trip form', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForTimeout(700);
+  await page.locator('main').getByRole('link', { name: 'Tell us the trip' }).click();
+  await expect(page.getByRole('radio', { name: /I need a price/ })).toBeChecked();
+  await expect(page.locator('#enquiry-budget')).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.locator('main').getByRole('link', { name: 'Check my quote' }).first().click();
+  await expect(page.locator('#enquiry-hasQuote')).toBeChecked();
+  await expect(page.locator('#enquiry-quotedPrice')).toBeVisible();
+});
+test('UX-16: a tab of the trip form changes what we promise, and moves nothing', async ({ page }) => {
+  await page.goto('/#enquiry');
+  const places = () => page.evaluate(() => ['#enquiry-to', '#enquiry form button[type=submit]', '#enquiry a[href^="tel:"]'].map((part) => Math.round(document.querySelector(part).getBoundingClientRect().top + window.scrollY)));
+  let before;
+  await expect.poll(async () => { // fonts and office hours can still move the page while it loads
+    const last = before;
+    before = await places();
+    return String(last) === String(before);
+  }, { intervals: [500], timeout: 15000 }).toBe(true);
+  await expect(page.getByRole('heading', { name: 'We read your quote line by line' })).toBeVisible();
+  await page.getByText('I need a price').click();
+  await expect(page.getByRole('heading', { name: 'We look for the trip you want' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'We read your quote line by line' })).toHaveCount(0);
+  expect(await places()).toEqual(before);
+  await page.locator('#enquiry-noQuote').focus(); // Safari does not focus what is clicked
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('#enquiry-hasQuote')).toBeChecked();
 });

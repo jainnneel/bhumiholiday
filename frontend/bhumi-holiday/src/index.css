@@ -34,7 +34,8 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  .font-display, [class*="head-"] { font-kerning: normal; }
+  input, select, textarea, button { font-kerning: inherit; } /* browsers start these from their own font settings */
+  .font-display, [class*="head-"] { font-kerning: normal; font-variant-numeric: lining-nums tabular-nums; } /* figures as high as capitals */
   h1, h2, h3 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
   p { text-wrap: pretty; }
   b, strong { font-weight: 600; } /* the bold weight that is loaded */
@@ -58,7 +59,7 @@
   .band  { @apply py-16 lg:py-28; }
 
   /* ── Headings ── */
-  .head-hero { @apply font-display font-medium; font-size: clamp(2.75rem, 6.2vw, 5.75rem); line-height: 1; letter-spacing: -0.01em; }
+  .head-hero { @apply font-display font-medium; font-size: clamp(2.75rem, 6.2vw, 5.75rem); line-height: 1; letter-spacing: -0.01em; margin-left: -0.035em; } /* large letters start with some air: this puts them on the edge of the text below */
   .head-page { @apply font-display font-medium; font-size: clamp(2.25rem, 4.6vw, 3.75rem); line-height: 1.04; }
   .head-2    { @apply font-display font-medium; font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.06; }
   .head-3    { @apply font-display font-medium text-2xl; }
@@ -103,6 +104,17 @@
 
   /* ── Surfaces ── */
   .panel { @apply bg-paper-2 rounded p-5 sm:p-8; }
+  /* A form in a frame of its own. Tabs on top of it open into it: the chosen one has no line below. */
+  .form-frame { @apply bg-paper border border-field rounded overflow-clip; }
+  .form-body  { @apply p-4 pt-5 sm:p-8 sm:pt-7; }
+  .form-strip { @apply min-h-[5.125rem] bg-paper-3 border-b border-field px-4 sm:px-8 py-3; }
+  .form-tab   {
+    @apply relative cursor-pointer min-h-[5.125rem] px-4 sm:px-8 pt-2.5 pb-3 bg-paper-3 text-ink-2 border-t-4 border-t-transparent border-b border-b-field
+           hover:text-ink hover:border-t-field transition-colors;
+  }
+  .form-tab + .form-tab { @apply border-l border-l-field; }
+  .form-tab-on, .form-tab-on:hover { @apply bg-paper text-ink border-t-mark border-b-transparent; }
+  .form-tab:has(:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: -5px; }
   .rows  { @apply border-y border-line divide-y divide-line; }
   .pop   { @apply bg-paper rounded border border-field shadow-pop; }
 
@@ -127,10 +139,35 @@
   .tab  { @apply inline-flex items-center gap-2 min-h-[44px] border-b-2 border-transparent text-sm font-semibold text-ink-2 whitespace-nowrap hover:text-ink hover:border-field transition-colors; }
   .tab[aria-current="page"] { @apply text-ink border-action; }
 
-  /* ── A flight in a list ── */
-  .flight-card { @apply border-t border-line; }
+  /* ── A flight in a list: a framed block on phones and tablets, a row on wide screens ── */
+  .flight-list { @apply max-lg:space-y-3 lg:border-b border-line; }
+  .flight-card { @apply border-line max-lg:border max-lg:rounded max-lg:p-4 lg:border-t lg:py-5; }
+
+  /* ── Search form on phones: one frame, with a line between the fields and each label inside its cell ── */
+  @media (max-width: 767px) {
+    .cells             { @apply border border-field rounded; }
+    .cells .cell       { @apply relative px-3.5 border-t border-line; }
+    .cells .cell:first-child { @apply border-t-0; }
+    .cells .cell-half + .cell-half { @apply border-l; }
+    .cells .cell-place { @apply pr-16; } /* room for the swap button, which lies on the line between From and To */
+    .cells .label      { @apply font-normal text-ink-2 mb-0; }
+    .cells .label-row  { height: auto; }
+    .cells .help       { @apply hidden; }
+    .cells .field      { @apply border-0 rounded-none bg-transparent p-0 min-h-[44px]; }
+    .cells .label-row + div .field, .cells .label + div .field { margin-top: -0.625rem; } /* close to its label, and still 44px for a finger */
+    .cells [id$="-error"] { @apply mt-0 pb-2.5; }
+    .cells .stepper    { @apply border-0 h-11 -mx-3.5; }
+
+    /* The ring goes around the whole cell. Browsers without :has keep it around the field. */
+    @supports selector(:has(a)) {
+      .cells .field:focus-visible { outline: none; }
+      .cells .cell:has(.field:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: -1px; z-index: 5; }
+      .cells .cell:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 1px var(--color-error); }
+    }
+  }
 
   /* ── Waiting ── */
+  .fade-in  { animation: fade-in 220ms ease-out; } /* content that a click has replaced */
   .skeleton { @apply bg-paper-3 rounded; animation: breathe 1.6s ease-in-out infinite; }
 }
 
@@ -138,6 +175,8 @@
   .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
   .scrollbar-hide::-webkit-scrollbar { display: none; }
 }
+
+@keyframes fade-in { from { opacity: 0; } }
 
 @keyframes breathe {
   0%, 100% { opacity: 1; }

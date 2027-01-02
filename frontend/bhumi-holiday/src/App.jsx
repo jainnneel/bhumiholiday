@@ -1,7 +1,8 @@
 import { Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom'
 import { useAuth } from './store/AuthContext'
-import { lazy, Suspense, useState, useEffect } from 'react'
+import { lazy, Suspense, useState, useEffect, useRef } from 'react'
 import useHydrated from './utils/useHydrated'
+import openAtPart from './utils/openAtPart'
 import { afterSignIn } from './utils/signIn'
 
 import LandingPage    from './pages/LandingPage'
@@ -44,15 +45,24 @@ function GuestRoute({ children }) {
 }
 
 /**
+ * @param {boolean} ready  false while the session is restored and the page is not there yet
+ *
  * Start a newly opened page at its top, with the focus on its heading, so that screen readers read the
  * new page and Tab goes on from there. Back and Forward keep the browser's position.
  */
-function useStartAtTop() {
+function useStartAtTop(ready) {
   const { pathname, hash, key } = useLocation()
   const navigationType = useNavigationType()
+  const justOpened = useRef(true)
   useEffect(() => {
-    if (navigationType === 'POP') return
+    if (!ready) return
+    const opened = justOpened.current
+    justOpened.current = false
     const target = hash && document.getElementById(hash.slice(1))
+    if (navigationType === 'POP') {
+      if (opened && target) openAtPart(target)
+      return
+    }
     // 'instant': index.css turns on smooth scrolling, which would glide up the new page.
     if (target) { target.scrollIntoView({ behavior: 'instant' }); return }
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -60,7 +70,7 @@ function useStartAtTop() {
     if (!document.activeElement?.closest('main')) focusOn(document.querySelector('h1'))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   // key: a second click on a link to a part of this same page scrolls there again
-  }, [pathname, hash, hash && key])
+  }, [ready, pathname, hash, hash && key])
 }
 
 /** For a heading or a page part, which cannot have the focus by itself. */
@@ -99,7 +109,7 @@ export default function App() {
     localStorage.setItem('bh_dark', darkMode)
   }, [hydrated, darkMode])
 
-  useStartAtTop()
+  useStartAtTop(!loading)
 
   if (loading) return <LoadingScreen />
 
