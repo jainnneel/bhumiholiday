@@ -52,6 +52,15 @@ function dayText(day, today) {
   return `on ${weekdayOf(day)}, ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`
 }
 
+/** "on Thursday, 14 January": the next day we are closed that the admin entered, within the next 30 days. Or null. */
+export function nextHoliday(now, holidays) {
+  const { day: today } = indiaTime(now)
+  for (let day = today; day <= today + LOOK_AHEAD_DAYS; day += 1) {
+    if (holidays.includes(isoOf(day))) return dayText(day, today)
+  }
+  return null
+}
+
 /**
  * What we can promise someone who writes at `now` (milliseconds).
  *
@@ -79,6 +88,26 @@ export function replyTime(now, { replyMinutes, holidays }) {
     }
   }
   return { fast: false, by: 'when our office opens again', at: null }
+}
+
+/**
+ * Whether someone is at the office right now.
+ *
+ * @returns {{open: boolean, text: string}} "Open now, until 8:00 pm" or "Closed now. Opens 9:00 am tomorrow"
+ */
+export function officeStatus(now, holidays) {
+  const { day: today, minute } = indiaTime(now)
+  const open = openingOn(today, holidays)
+  if (open && minute >= open.opens && minute < open.closes) {
+    return { open: true, text: `Open now, until ${clockText(open.closes)}` }
+  }
+  for (let day = today; day <= today + LOOK_AHEAD_DAYS; day += 1) {
+    const hours = openingOn(day, holidays)
+    if (hours && (day > today || minute < hours.opens)) {
+      return { open: false, text: `Closed now. Opens ${clockText(hours.opens)} ${dayText(day, today)}` }
+    }
+  }
+  return { open: false, text: 'Closed now' }
 }
 
 /** Minutes the office was open between two moments. Used for how long a lead has waited. */

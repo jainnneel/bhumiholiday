@@ -4,12 +4,13 @@ import { rupeesText } from './enquiry'
 
 export const SERVICE_NAMES = { FLIGHT: 'Flights', HOTEL: 'Hotels', PACKAGE: 'Packages' }
 
+/** `agentLabel` is how the agent reads it, where "us" would be the agency. */
 export const BOOKING_STATUS = {
-  SENT:      { label: 'Waiting for us', cls: 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200' },
-  CONFIRMED: { label: 'Fare confirmed', cls: 'bg-blue-100 text-blue-900 dark:bg-blue-900/40 dark:text-blue-200' },
-  ISSUED:    { label: 'Issued',         cls: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200' },
-  CANCELLED: { label: 'Cancelled',      cls: 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-200' },
-  EXPIRED:   { label: 'Expired',        cls: 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-200' },
+  SENT:      { label: 'Waiting for us', agentLabel: 'Waiting for Bhumi', cls: 'status-wait' },
+  CONFIRMED: { label: 'Fare confirmed', cls: 'status-done' },
+  ISSUED:    { label: 'Issued',         cls: 'status-idle' },
+  CANCELLED: { label: 'Cancelled',      cls: 'status-idle' },
+  EXPIRED:   { label: 'Expired',        cls: 'status-idle' },
 }
 
 const INDIA = { timeZone: 'Asia/Kolkata' }
@@ -17,6 +18,9 @@ const INDIA = { timeZone: 'Asia/Kolkata' }
 /** "27 Dec, 3:45 pm" in India */
 export const momentText = (iso) =>
   new Date(iso).toLocaleString('en-IN', { ...INDIA, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+
+/** "27 December" in India */
+export const longDayText = (iso) => new Date(iso).toLocaleDateString('en-IN', { ...INDIA, day: 'numeric', month: 'long' })
 
 /** "3:45 pm" in India */
 export const clockText = (iso) => new Date(iso).toLocaleTimeString('en-IN', { ...INDIA, hour: 'numeric', minute: '2-digit' })

@@ -13,18 +13,16 @@ export default function AgentProfile({ agent }) {
 
   return (
     <>
-      <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-4">Profile</h1>
-      <dl className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700 max-w-xl">
+      <h1 className="head-app mb-5">Profile</h1>
+      <dl className="rows max-w-2xl">
         {rows.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-6 px-5 py-3 text-sm">
-            <dt className="text-gray-600 dark:text-gray-300">{label}</dt>
-            <dd className="font-semibold text-gray-900 dark:text-white text-right break-all">{value}</dd>
+          <div key={label} className="flex justify-between gap-6 py-3">
+            <dt className="text-ink-2">{label}</dt>
+            <dd className="font-semibold text-right break-words min-w-0">{value}</dd>
           </div>
         ))}
       </dl>
-      <p className="text-sm text-gray-600 dark:text-gray-300 mt-4">
-        Something changed? <Link to="/contact" className="font-semibold text-brand-600 dark:text-brand-400 underline">Tell us</Link> and we correct it.
-      </p>
+      <p className="mt-5">Something changed? <Link to="/contact" className="link">Tell us</Link> and we correct it.</p>
     </>
   )
 }

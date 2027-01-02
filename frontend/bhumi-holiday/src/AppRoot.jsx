@@ -1,5 +1,4 @@
 import { StrictMode } from 'react'
-import { MotionConfig } from 'framer-motion'
 import { Toaster } from 'react-hot-toast'
 import App from './App'
 import { AuthProvider } from './store/AuthContext'
@@ -18,28 +17,23 @@ export default function AppRoot({ prerendered = false }) {
       <AuthProvider prerendered={prerendered}>
         <ErrorBoundary>
           <SiteSettingsProvider>
-            {/* Nothing slides or floats for people who asked their device for less motion. */}
-            <MotionConfig reducedMotion="user">
-              <App prerendered={prerendered} />
-            </MotionConfig>
+            <App />
           </SiteSettingsProvider>
         </ErrorBoundary>
+        {/* At the bottom, where it covers neither the logo nor the menu. Colours from tokens.css. */}
         <Toaster
-          position="top-right"
+          position="bottom-center"
           toastOptions={{
-            duration: 3500,
+            duration: 4000,
             style: {
-              borderRadius: '12px',
-              fontFamily: 'Inter, sans-serif',
-              fontSize: '14px',
-              fontWeight: 500,
+              borderRadius: 'var(--radius)',
+              background: 'var(--color-ink)',
+              color: 'var(--color-paper)',
+              fontSize: '1rem',
+              maxWidth: '30rem',
             },
-            success: {
-              iconTheme: { primary: '#10b981', secondary: '#fff' },
-            },
-            error: {
-              iconTheme: { primary: '#ef4444', secondary: '#fff' },
-            },
+            success: { iconTheme: { primary: 'var(--color-mark)', secondary: 'var(--color-on-mark)' } },
+            error:   { duration: 6000, iconTheme: { primary: 'var(--color-mark)', secondary: 'var(--color-on-mark)' } },
           }}
         />
       </AuthProvider>

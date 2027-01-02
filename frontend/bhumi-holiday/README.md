@@ -5,8 +5,7 @@ Modern React frontend for the Bhumi Holiday flight booking platform.
 ## Tech Stack
 
 - **React 18** + **Vite**
-- **Tailwind CSS** – utility-first styling
-- **Framer Motion** – animations & page transitions
+- **Tailwind CSS** – styling, with our own colours, fonts and sizes. Read [DESIGNSYSTEM.md](DESIGNSYSTEM.md) before you change how something looks
 - **React Router v6** – client-side routing
 - **Axios** – HTTP client
 - **React Hot Toast** – notifications
@@ -51,26 +50,15 @@ Delete the downloaded file and the `package` folder afterwards.
 
 ```
 src/
-├── assets/          # Logo and static images
-├── components/
-│   ├── CouponCard.jsx   # Reusable coupon display/toggle
-│   ├── Footer.jsx
-│   ├── LoadingScreen.jsx
-│   └── Navbar.jsx       # Sticky navbar with dark mode toggle
-├── pages/
-│   ├── LandingPage.jsx  # Hero + features + how it works
-│   ├── Login.jsx        # Email → OTP → Dashboard
-│   ├── Signup.jsx       # 3-step: Email → OTP → Profile
-│   ├── CouponSuccess.jsx # Celebration screen with confetti
-│   ├── Dashboard.jsx    # User dashboard with coupon card
-│   └── FlightSearch.jsx # Full-featured flight search (feature parity)
-├── services/
-│   └── api.js           # Axios instances for all backend calls
-├── store/
-│   └── AuthContext.jsx  # Global auth + coupon state
-└── utils/
-    ├── flightUtils.js   # Flight normalisation & filtering
-    └── whatsappMessage.js # WhatsApp message builder (exact format)
+├── tokens.css       # Every colour, font, corner and shadow, for light and dark
+├── index.css        # Buttons, fields, tables and other shared classes
+├── components/      # Shared parts. DESIGNSYSTEM.md lists them
+├── pages/           # One file for each page
+│   ├── agent/       # Everything under /agent, loaded only there
+│   └── admin/       # Everything under /admin, loaded only there
+├── services/api.js  # All calls to the server
+├── store/           # Session and coupon, and the settings an admin can change
+└── utils/           # Rules, texts and data: fares, office hours, messages, routes, bank accounts
 ```
 
 ## API Endpoints (Backend)
@@ -87,21 +75,6 @@ src/
 | `/user/coupon` | GET | Get user coupon |
 
 > **Dev mode**: If auth endpoints don't exist yet, OTP is mocked via `sessionStorage`. The mock OTP is shown in a toast notification.
-
-## Features
-
-- ✅ OTP-based authentication (Login + 3-step Signup)
-- ✅ Exclusive coupon generation on signup
-- ✅ Coupon auto-applied by default, removable/re-applicable
-- ✅ Flight search with all fields matching `index.html`
-- ✅ Airport autocomplete via `/search/{key}`
-- ✅ Filter by airline, keyword, stops, price range
-- ✅ WhatsApp booking inquiry (exact message format preserved)
-- ✅ Celebration screen with confetti on signup
-- ✅ Dashboard with profile + coupon card
-- ✅ Dark mode toggle
-- ✅ Fully responsive (mobile-first)
-- ✅ Smooth Framer Motion animations
 
 ## Environment Variables
 

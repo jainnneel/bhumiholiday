@@ -1,14 +1,11 @@
 import { Link } from 'react-router-dom'
-import Navbar from '../components/Navbar'
-import Footer from '../components/Footer'
+import FactRows from '../components/FactRows'
 import PageHeader from '../components/PageHeader'
+import SiteFrame from '../components/SiteFrame'
+import SplitSection from '../components/SplitSection'
 import usePageMeta from '../utils/usePageMeta'
 import { PAGES } from '../utils/pageMeta'
 import { BRAND, waLink, WA_MSG_PAYMENT } from '../utils/constants'
-
-const cardCls = 'bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm'
-const h2Cls   = 'text-xl sm:text-2xl font-black text-gray-900 dark:text-white mb-4'
-const linkCls = 'font-semibold text-brand-600 dark:text-brand-400 underline'
 
 // Keep in step with "Booking and payment" on the Terms page.
 const STEPS = [
@@ -25,7 +22,7 @@ const STEPS = [
     text: (
       <>
         Pay by bank transfer or UPI. Compare the account with the{' '}
-        <Link to="/contact#bank-details" className={linkCls}>bank details on our contact page</Link> first. The name must
+        <Link to="/contact#bank-details" className="link">bank details on our contact page</Link> first. The name must
         be BHUMI HOLIDAYS.
       </>
     ),
@@ -46,89 +43,70 @@ const STEPS = [
 
 const QUESTIONS = [
   {
-    q: 'Can I pay on this website?',
-    a: 'No. This site has no payment page and never asks for your card number. Do not share a UPI PIN or bank password with anyone, including us.',
+    term: 'Can I pay on this website?',
+    text: 'No. This site has no payment page and never asks for your card number. Do not share a UPI PIN or bank password with anyone, including us.',
   },
   {
-    q: 'Someone sent me different account details. What do I do?',
-    a: <>Do not pay. Call us on <a href={BRAND.phoneTel} className={linkCls}>{BRAND.phoneIntl}</a> and we will check with you.</>,
+    term: 'Someone sent me different account details. What do I do?',
+    text: <>Do not pay. Call us on <a href={BRAND.phoneTel} className="link whitespace-nowrap">{BRAND.phoneIntl}</a> and we will check with you.</>,
   },
   {
-    q: 'What if I need to cancel?',
-    a: (
+    term: 'What if I need to cancel?',
+    text: (
       <>
         The airline&apos;s fare rules decide what you get back, so ask us for the charges before you pay. We tell you
-        every charge, including any fee of ours, before we cancel anything. Our <Link to="/terms" className={linkCls}>terms</Link> explain
+        every charge, including any fee of ours, before we cancel anything. Our <Link to="/terms" className="link">terms</Link> explain
         this in full.
       </>
     ),
   },
 ]
 
-export default function PaymentPage({ darkMode, setDarkMode }) {
+export default function PaymentPage(theme) {
   usePageMeta(PAGES.payment)
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
-      <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
-
+    <SiteFrame {...theme}>
       <PageHeader
         title="How payment works"
         intro="You pay after we confirm the fare, directly to our business account. Then you can check your ticket with the airline yourself."
       />
 
-      <main id="content" className="max-w-4xl mx-auto px-4 sm:px-6 w-full flex-1 -mt-8 pb-16 space-y-10">
-        <section className={`${cardCls} shadow-xl p-6 sm:p-8`}>
-          <h2 className={h2Cls}>From request to ticket</h2>
-          <ol className="space-y-6">
+      <div className="wrap py-12 lg:py-20 grid gap-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-20 items-start">
+        <section>
+          <h2 className="head-2 mb-8">From request to ticket</h2>
+          <ol className="divide-y divide-line">
             {STEPS.map(({ title, text }, i) => (
-              <li key={title} className="flex gap-4">
-                <span className="flex-shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-full bg-brand-600 text-white text-sm font-bold" aria-hidden="true">{i + 1}</span>
+              <li key={title} className="grid grid-cols-[2.5rem_minmax(0,1fr)] py-6 first:pt-0">
+                <span className="head-3" aria-hidden="true">{i + 1}</span>
                 <div>
-                  <h3 className="font-bold text-gray-900 dark:text-white mb-1">{title}</h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{text}</p>
+                  <h3 className="head-3">{title}</h3>
+                  <p className="text-ink-2 mt-1.5">{text}</p>
                 </div>
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-6 sm:p-8">
-          <h2 className={`${h2Cls} flex items-center gap-3`}>
-            <i className="fas fa-shield-alt text-amber-600 dark:text-amber-400 text-lg" />Three checks before you pay
-          </h2>
-          <ul className="list-disc pl-5 space-y-2 text-sm text-gray-700 dark:text-gray-200 leading-relaxed">
-            <li>The account is listed on our <Link to="/contact#bank-details" className={linkCls}>contact page</Link>. We have no others.</li>
+        <section className="on-dark rounded p-6 sm:p-8 lg:sticky lg:top-28">
+          <h2 className="head-2">Three checks before you pay</h2>
+          <ol className="list-decimal pl-5 space-y-4 mt-6 text-umber-on-2">
+            <li>The account is listed on our <Link to="/contact#bank-details" className="link">contact page</Link>. We have no others.</li>
             <li>Your bank or UPI app shows the name BHUMI HOLIDAYS, not a person&apos;s name.</li>
             <li>You are talking to us on {BRAND.phoneIntl}, the number on this site.</li>
-          </ul>
-          <Link to="/contact#bank-details" className="btn-primary mt-6 text-sm">
-            <i className="fas fa-university" />See our bank details
-          </Link>
+          </ol>
+          <Link to="/contact#bank-details" className="btn btn-mark mt-8">See our bank details</Link>
         </section>
+      </div>
 
-        <section>
-          <h2 className={h2Cls}>Common questions</h2>
-          <dl className="space-y-4">
-            {QUESTIONS.map(({ q, a }) => (
-              <div key={q} className={`${cardCls} p-5`}>
-                <dt className="font-bold text-gray-900 dark:text-white mb-1">{q}</dt>
-                <dd className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{a}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section className={`${cardCls} p-6 sm:p-8`}>
-          <h2 className={h2Cls}>Not sure about something?</h2>
-          <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-5">Ask us before you pay.</p>
-          <a href={waLink(WA_MSG_PAYMENT)} target="_blank" rel="noopener noreferrer" className="btn-whatsapp">
-            <i className="fab fa-whatsapp text-lg" />Ask on WhatsApp
-          </a>
-        </section>
-      </main>
-
-      <Footer />
-    </div>
+      <SplitSection title="Common questions">
+        <FactRows rows={QUESTIONS} />
+        <h3 className="head-3 mt-14">Not sure about something?</h3>
+        <p className="text-ink-2 mt-2 mb-5">Ask us before you pay.</p>
+        <a href={waLink(WA_MSG_PAYMENT)} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
+          <i className="fab fa-whatsapp text-xl" />Ask on WhatsApp
+        </a>
+      </SplitSection>
+    </SiteFrame>
   )
 }

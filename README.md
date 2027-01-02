@@ -142,7 +142,8 @@ Business details, opening hours, bank details, routes and packages are in the we
 | To change | File in `frontend/bhumi-holiday/src/` |
 |---|---|
 | Phone, address, email, opening hours, owner, GST number, reviews | `utils/constants.js` |
-| Bank and UPI details | `pages/ContactPage.jsx` |
+| Bank and UPI details | `utils/bankAccounts.js` |
+| Colours, fonts, corners | `tokens.css`. See [DESIGNSYSTEM.md](frontend/bhumi-holiday/DESIGNSYSTEM.md) |
 | Services and booking steps | `utils/services.js` |
 | Route pages | `utils/flightRoutes.js` |
 | Holiday packages | `utils/packages.js` |

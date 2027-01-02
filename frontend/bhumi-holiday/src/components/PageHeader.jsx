@@ -1,17 +1,20 @@
 import { Link } from 'react-router-dom'
 
-/** Blue title band with a "Home / …" trail, used by the route pages and the About page. */
-export default function PageHeader({ title, crumb = title, intro }) {
+/** Dark title band with a "Home / …" trail, used by every public page except the homepage and legal texts. */
+export default function PageHeader({ title, crumb = title, intro, children }) {
   return (
-    <header className="bg-hero pt-20 pb-16">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 text-center">
-        <nav aria-label="Breadcrumb" className="text-xs text-white/90 mb-3">
-          <Link to="/" className="hover:text-white underline-offset-2 hover:underline">Home</Link>
-          <span className="mx-2" aria-hidden="true">/</span>
-          <span aria-current="page">{crumb}</span>
-        </nav>
-        <h1 className="text-3xl sm:text-4xl font-black text-white mb-3">{title}</h1>
-        <p className="text-white/90 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">{intro}</p>
+    <header className="on-dark">
+      <div className="wrap pt-8 pb-10 lg:pt-12 lg:pb-14">
+        {crumb && (
+          <nav aria-label="Breadcrumb" className="text-sm text-umber-on-2 mb-4">
+            <Link to="/" className="tap underline underline-offset-2 hover:text-umber-on">Home</Link>
+            <span className="mx-2" aria-hidden="true">/</span>
+            <span aria-current="page">{crumb}</span>
+          </nav>
+        )}
+        <h1 className="head-page max-w-3xl">{title}</h1>
+        {intro && <p className="text-lg text-umber-on-2 max-w-2xl mt-4">{intro}</p>}
+        {children}
       </div>
     </header>
   )

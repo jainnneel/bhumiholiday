@@ -1,5 +1,4 @@
 import { Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom'
-import { AnimatePresence } from 'framer-motion'
 import { useAuth } from './store/AuthContext'
 import { lazy, Suspense, useState, useEffect } from 'react'
 import useHydrated from './utils/useHydrated'
@@ -82,13 +81,13 @@ function SkipLink() {
   return (
     <a href="#content" onClick={skip}
       className="sr-only focus:not-sr-only focus:fixed focus:z-[400] focus:top-3 focus:left-3 focus:px-4 focus:py-3
-                 focus:rounded-xl focus:bg-white focus:text-brand-700 focus:font-semibold focus:shadow-xl">
+                 focus:rounded focus:bg-paper focus:text-ink focus:font-semibold focus:shadow-pop">
       Skip to content
     </a>
   )
 }
 
-export default function App({ prerendered = false }) {
+export default function App() {
   const { loading } = useAuth()
   const hydrated = useHydrated()
   const [darkChoice, setDarkMode] = useState(null) // null until the visitor uses the switch
@@ -104,106 +103,101 @@ export default function App({ prerendered = false }) {
 
   if (loading) return <LoadingScreen />
 
-  // initial={false}: the entrance animations start from opacity 0, which would put
-  // invisible text in the static HTML. They are skipped on a prerendered first page
-  // only, and play as before on every page opened after it.
   return (
-    <AnimatePresence initial={!prerendered}>
-      <div key="app" className={darkMode ? 'dark' : ''}>
-        <SkipLink />
-        <Routes>
-          <Route path="/" element={
-            <LandingPage darkMode={darkMode} setDarkMode={setDarkMode} />
-          } />
+    <>
+      <SkipLink />
+      <Routes>
+        <Route path="/" element={
+          <LandingPage darkMode={darkMode} setDarkMode={setDarkMode} />
+        } />
 
-          <Route path="/login" element={
-            <GuestRoute>
-              <Login darkMode={darkMode} setDarkMode={setDarkMode} />
-            </GuestRoute>
-          } />
+        <Route path="/login" element={
+          <GuestRoute>
+            <Login darkMode={darkMode} setDarkMode={setDarkMode} />
+          </GuestRoute>
+        } />
 
-          <Route path="/signup" element={
-            <GuestRoute>
-              <Signup darkMode={darkMode} setDarkMode={setDarkMode} />
-            </GuestRoute>
-          } />
+        <Route path="/signup" element={
+          <GuestRoute>
+            <Signup darkMode={darkMode} setDarkMode={setDarkMode} />
+          </GuestRoute>
+        } />
 
-          <Route path="/coupon-success" element={
-            <ProtectedRoute>
-              <CouponSuccess darkMode={darkMode} setDarkMode={setDarkMode} />
-            </ProtectedRoute>
-          } />
+        <Route path="/coupon-success" element={
+          <ProtectedRoute>
+            <CouponSuccess darkMode={darkMode} setDarkMode={setDarkMode} />
+          </ProtectedRoute>
+        } />
 
-          <Route path="/dashboard" element={
-            <ProtectedRoute>
-              <Dashboard darkMode={darkMode} setDarkMode={setDarkMode} />
-            </ProtectedRoute>
-          } />
+        <Route path="/dashboard" element={
+          <ProtectedRoute>
+            <Dashboard darkMode={darkMode} setDarkMode={setDarkMode} />
+          </ProtectedRoute>
+        } />
 
-          <Route path="/search" element={
-            <FlightSearch darkMode={darkMode} setDarkMode={setDarkMode} />
-          } />
+        <Route path="/search" element={
+          <FlightSearch darkMode={darkMode} setDarkMode={setDarkMode} />
+        } />
 
-          <Route path="/contact" element={
-            <ContactPage darkMode={darkMode} setDarkMode={setDarkMode} />
-          } />
+        <Route path="/contact" element={
+          <ContactPage darkMode={darkMode} setDarkMode={setDarkMode} />
+        } />
 
-          <Route path="/about" element={
-            <AboutPage darkMode={darkMode} setDarkMode={setDarkMode} />
-          } />
+        <Route path="/about" element={
+          <AboutPage darkMode={darkMode} setDarkMode={setDarkMode} />
+        } />
 
-          <Route path="/how-payment-works" element={
-            <PaymentPage darkMode={darkMode} setDarkMode={setDarkMode} />
-          } />
+        <Route path="/how-payment-works" element={
+          <PaymentPage darkMode={darkMode} setDarkMode={setDarkMode} />
+        } />
 
-          <Route path="/group-booking" element={
-            <GroupQuotePage darkMode={darkMode} setDarkMode={setDarkMode} />
-          } />
+        <Route path="/group-booking" element={
+          <GroupQuotePage darkMode={darkMode} setDarkMode={setDarkMode} />
+        } />
 
-          <Route path="/check-my-quote" element={
-            <CheckMyQuotePage darkMode={darkMode} setDarkMode={setDarkMode} />
-          } />
+        <Route path="/check-my-quote" element={
+          <CheckMyQuotePage darkMode={darkMode} setDarkMode={setDarkMode} />
+        } />
 
-          <Route path="/packages/:slug" element={
-            <PackagePage darkMode={darkMode} setDarkMode={setDarkMode} />
-          } />
+        <Route path="/packages/:slug" element={
+          <PackagePage darkMode={darkMode} setDarkMode={setDarkMode} />
+        } />
 
-          <Route path="/agent/apply" element={
-            <Suspense fallback={<LoadingScreen />}>
-              <AgentApply darkMode={darkMode} setDarkMode={setDarkMode} />
-            </Suspense>
-          } />
+        <Route path="/agent/apply" element={
+          <Suspense fallback={<LoadingScreen />}>
+            <AgentApply darkMode={darkMode} setDarkMode={setDarkMode} />
+          </Suspense>
+        } />
 
-          <Route path="/agent/*" element={
-            <Suspense fallback={<LoadingScreen />}>
-              <AgentArea darkMode={darkMode} setDarkMode={setDarkMode} />
-            </Suspense>
-          } />
+        <Route path="/agent/*" element={
+          <Suspense fallback={<LoadingScreen />}>
+            <AgentArea darkMode={darkMode} setDarkMode={setDarkMode} />
+          </Suspense>
+        } />
 
-          <Route path="/admin/*" element={
-            <Suspense fallback={<LoadingScreen />}>
-              <AdminArea darkMode={darkMode} setDarkMode={setDarkMode} />
-            </Suspense>
-          } />
+        <Route path="/admin/*" element={
+          <Suspense fallback={<LoadingScreen />}>
+            <AdminArea darkMode={darkMode} setDarkMode={setDarkMode} />
+          </Suspense>
+        } />
 
-          <Route path="/flights/:slug" element={
-            <RoutePage darkMode={darkMode} setDarkMode={setDarkMode} />
-          } />
+        <Route path="/flights/:slug" element={
+          <RoutePage darkMode={darkMode} setDarkMode={setDarkMode} />
+        } />
 
-          <Route path="/privacy" element={
-            <PrivacyPage darkMode={darkMode} setDarkMode={setDarkMode} />
-          } />
+        <Route path="/privacy" element={
+          <PrivacyPage darkMode={darkMode} setDarkMode={setDarkMode} />
+        } />
 
-          <Route path="/terms" element={
-            <TermsPage darkMode={darkMode} setDarkMode={setDarkMode} />
-          } />
+        <Route path="/terms" element={
+          <TermsPage darkMode={darkMode} setDarkMode={setDarkMode} />
+        } />
 
-          <Route path="*" element={
-            <NotFound darkMode={darkMode} setDarkMode={setDarkMode} />
-          } />
-        </Routes>
-        <FloatingWhatsApp />
-      </div>
-    </AnimatePresence>
+        <Route path="*" element={
+          <NotFound darkMode={darkMode} setDarkMode={setDarkMode} />
+        } />
+      </Routes>
+      <FloatingWhatsApp />
+    </>
   )
 }

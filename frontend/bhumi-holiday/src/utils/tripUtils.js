@@ -11,6 +11,9 @@ const DAY   = 24 * HOUR
 const CHECK_IN_OPENS_BEFORE  = 48 * HOUR
 const CHECK_IN_CLOSES_BEFORE = 1 * HOUR
 
+/** A trip stays on top this long after its planned departure: a late flight is when people need it most. */
+const KEPT_AFTER_DEPARTURE = 6 * HOUR
+
 /**
  * Where each airline checks passengers in, by carrier code. Checked 23 December 2026.
  * IndiGo, Air India and Akasa publish the 48-hour and 60-minute limits above. SpiceJet opens
@@ -40,8 +43,17 @@ export function departureAt(ticket) {
 
 const indiaDay = (date) => date.toLocaleDateString('en-CA', { timeZone: INDIA }) // YYYY-MM-DD
 
-/** "Today", "Tomorrow" or "In 5 days", by Indian calendar days. */
+/** "Ahmedabad (AMD) to Mumbai (BOM)". Older tickets have only the route, or nothing. */
+export function tripTitle({ fromCity, toCity, route }) {
+  if (!toCity) return route || 'Flight ticket'
+  const codes = /^([A-Z0-9]{3})\b.*\b([A-Z0-9]{3})$/.exec(route || '')
+  const place = (city, code) => [city, code && `(${code})`].filter(Boolean).join(' ')
+  return fromCity ? `${place(fromCity, codes?.[1])} to ${place(toCity, codes?.[2])}` : place(toCity, codes?.[2])
+}
+
+/** "Today", "Tomorrow" or "In 5 days", by Indian calendar days. "Departed" once the planned time is over. */
 export function countdown(departure, now) {
+  if (now >= departure) return 'Departed'
   const days = Math.round((Date.parse(indiaDay(departure)) - Date.parse(indiaDay(now))) / DAY)
   if (days <= 0) return 'Today'
   return days === 1 ? 'Tomorrow' : `In ${days} days`
@@ -55,10 +67,11 @@ export const formatDay = (date) =>
 export const formatMoment = (date) =>
   date.toLocaleString('en-IN', { timeZone: INDIA, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 
+/** state: 'later', 'open', 'closed', or 'left' after the planned departure. */
 export function checkIn(departure, now) {
   const opensAt  = new Date(departure.getTime() - CHECK_IN_OPENS_BEFORE)
   const closesAt = new Date(departure.getTime() - CHECK_IN_CLOSES_BEFORE)
-  const state = now < opensAt ? 'later' : now < closesAt ? 'open' : 'closed'
+  const state = now < opensAt ? 'later' : now < closesAt ? 'open' : now < departure ? 'closed' : 'left'
   return { state, opensAt, closesAt }
 }
 
@@ -81,7 +94,7 @@ export function splitTrips(tickets, now) {
     const key = [ticket.pnr, ticket.route, ticket.travelDate, ticket.departureTime].join('|')
     if (seen.has(key)) continue
     seen.add(key)
-    ;(departure > now ? upcoming : past).push({ ...ticket, departure })
+    ;(departure.getTime() + KEPT_AFTER_DEPARTURE > now ? upcoming : past).push({ ...ticket, departure })
   }
   upcoming.sort((a, b) => a.departure - b.departure)
   past.sort((a, b) => b.departure - a.departure)

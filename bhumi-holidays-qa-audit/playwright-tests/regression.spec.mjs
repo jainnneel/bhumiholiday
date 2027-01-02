@@ -22,9 +22,10 @@ test('BUG-010: main pages have no accessibility violations', async ({ page }) =>
 
 // UI/UX review of 1 January 2027: product-audit/2027-01-01-ui-ux-review/UI_UX_REVIEW.md
 const airports = page => page.locator('#to-f-d-list [role=option]');
-test('UX-01: white header text is readable on its gradient', async ({ page }) => {
+test('UX-01: white header text is readable on its background', async ({ page }) => {
   await page.goto('/group-booking');
-  const stops = await page.locator('.bg-hero').evaluate(e => getComputedStyle(e).backgroundImage.match(/rgb\([^)]+\)/g).map(c => c.match(/\d+/g).map(Number)));
+  // One flat colour since the redesign of January 2027, a gradient before it.
+  const stops = await page.locator('main header').evaluate(e => { const { backgroundImage, backgroundColor } = getComputedStyle(e); return (backgroundImage.match(/rgb\([^)]+\)/g) || [backgroundColor]).map(c => c.match(/\d+/g).map(Number)); });
   const light = ([r, g, b]) => [r, g, b].map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
   for (const stop of stops) expect(1.05 / (light(stop) + 0.05)).toBeGreaterThan(5);
 });

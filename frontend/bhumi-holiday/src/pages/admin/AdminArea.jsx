@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import LoadingScreen from '../../components/LoadingScreen'
+import WorkArea, { AreaMessage } from '../../components/WorkArea'
 import NotFound from '../NotFound'
 import AdminAgentBookings from './AdminAgentBookings'
 import AdminAgentCoupons from './AdminAgentCoupons'
@@ -8,24 +9,47 @@ import { AdminAgent, AdminAgents } from './AdminAgents'
 import AdminCoupons from './AdminCoupons'
 import AdminLeads from './AdminLeads'
 import AdminSettings from './AdminSettings'
-import AgencySettings from './AgencySettings'
 import { adminAPI, isSignInExpired } from '../../services/api'
 import { useAuth } from '../../store/AuthContext'
 
+/** `count` names the number of useWaiting() shown beside the tab. */
 const TABS = [
-  { to: '/admin/leads',    icon: 'fa-inbox', label: 'Leads' },
-  { to: '/admin/agents',         icon: 'fa-briefcase', label: 'Agents' },
-  { to: '/admin/agent-bookings', icon: 'fa-ticket',    label: 'Agent bookings' },
-  { to: '/admin/agent-coupons',  icon: 'fa-tags',      label: 'Agent coupons' },
-  { to: '/admin/coupons',  icon: 'fa-tag',   label: 'Traveller coupons' },
-  { to: '/admin/settings', icon: 'fa-gear',  label: 'Settings' },
+  { to: '/admin/leads',          label: 'Leads',          count: 'leads' },
+  { to: '/admin/agents',         label: 'Agents',         count: 'agents' },
+  { to: '/admin/agent-bookings', label: 'Agent bookings', count: 'bookings' },
+  { to: '/admin/agent-coupons',  label: 'Agent coupons' },
+  { to: '/admin/coupons',        label: 'Traveller coupons' },
+  { to: '/admin/settings',       label: 'Settings' },
 ]
+const COUNT_EVERY_MS = 60_000
+
+/** How many new leads, applications and agent requests wait for an answer. Left out when it cannot be read. */
+function useWaiting(active) {
+  const [waiting, setWaiting] = useState({})
+  const { pathname } = useLocation() // also after working on another tab
+
+  useEffect(() => {
+    if (!active) return undefined
+    let current = true
+    const keep = (key) => (number) => { if (current) setWaiting((now) => ({ ...now, [key]: number })) }
+    const count = () => {
+      adminAPI.leads({ status: 'NEW', page: 0 }).then(({ data }) => data.total).then(keep('leads')).catch(() => {})
+      adminAPI.agents().then(({ data }) => data.filter(({ status }) => status === 'PENDING').length).then(keep('agents')).catch(() => {})
+      adminAPI.agentBookings({ status: 'SENT', page: 0 }).then(({ data }) => data.total).then(keep('bookings')).catch(() => {})
+    }
+    count()
+    const timer = setInterval(count, COUNT_EVERY_MS)
+    return () => { current = false; clearInterval(timer) }
+  }, [active, pathname])
+
+  return waiting
+}
 
 /**
  * Everything under /admin. This file is public like the rest of the website, so it holds no
  * private data: the server checks the admin list again on every request the tabs make.
  */
-export default function AdminArea({ darkMode, setDarkMode }) {
+export default function AdminArea(theme) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [access, setAccess] = useState('checking') // 'checking' | 'allowed' | 'refused' | 'expired' | 'failed'
@@ -39,70 +63,39 @@ export default function AdminArea({ darkMode, setDarkMode }) {
     return () => { current = false }
   }, [user?.email])
 
+  const waiting = useWaiting(access === 'allowed')
+
   if (access === 'checking') return <LoadingScreen />
 
   // Someone who was signed in as an admin gets told what to do. Everyone else sees "Page not found".
   if (access !== 'allowed' && access !== 'refused' && user?.admin) {
     const signInAgain = () => { logout(); navigate('/login?next=/admin/leads') }
-    return (
-      <main id="content" className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center px-6 text-center">
-        <div>
-          <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-            {access === 'expired' ? 'Please sign in again' : 'The server did not answer'}
-          </h1>
-          <p className="text-sm text-gray-600 dark:text-gray-300 mb-5">
-            {access === 'expired' ? 'Your sign-in has run out.' : 'Check your connection and try again.'}
-          </p>
-          {access === 'expired'
-            ? <button onClick={signInAgain} className="btn-primary">Sign in</button>
-            : <button onClick={() => window.location.reload()} className="btn-primary">Try again</button>}
-        </div>
-      </main>
+    return access === 'expired' ? (
+      <AreaMessage title="Please sign in again" text="Your sign-in has run out.">
+        <button type="button" onClick={signInAgain} className="btn btn-primary">Sign in</button>
+      </AreaMessage>
+    ) : (
+      <AreaMessage title="The server did not answer" text="Check your connection and try again.">
+        <button type="button" onClick={() => window.location.reload()} className="btn btn-primary">Try again</button>
+      </AreaMessage>
     )
   }
-  if (access !== 'allowed') return <NotFound darkMode={darkMode} setDarkMode={setDarkMode} />
-
-  const tabCls = ({ isActive }) =>
-    `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors ${isActive
-      ? 'bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300'
-      : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'}`
+  if (access !== 'allowed') return <NotFound {...theme} />
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
-      <header className="lg:sticky lg:top-0 z-40 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <nav aria-label="Admin" className="flex flex-wrap gap-1">
-            {TABS.map(({ to, icon, label }) => (
-              <NavLink key={to} to={to} className={tabCls}><i className={`fas ${icon} text-xs`} />{label}</NavLink>
-            ))}
-          </nav>
-          <div className="flex items-center gap-1 text-sm">
-            <Link to="/" className="px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800">Website</Link>
-            <button onClick={() => setDarkMode(!darkMode)} aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="w-10 h-10 rounded-lg text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">
-              <i className={`fas ${darkMode ? 'fa-sun' : 'fa-moon'}`} />
-            </button>
-            <button onClick={() => { logout(); navigate('/') }}
-              className="px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800">
-              Sign out
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main id="content" className="max-w-6xl mx-auto px-3 sm:px-6 py-6">
-        <Routes>
-          <Route path="/" element={<Navigate to="/admin/leads" replace />} />
-          <Route path="leads" element={<AdminLeads />} />
-          <Route path="agents" element={<AdminAgents />} />
-          <Route path="agents/:id" element={<AdminAgent />} />
-          <Route path="agent-bookings" element={<AdminAgentBookings />} />
-          <Route path="agent-coupons" element={<AdminAgentCoupons />} />
-          <Route path="coupons" element={<AdminCoupons />} />
-          <Route path="settings" element={<><AdminSettings /><AgencySettings /></>} />
-          <Route path="*" element={<Navigate to="/admin/leads" replace />} />
-        </Routes>
-      </main>
-    </div>
+    <WorkArea {...theme} home="/admin/leads" name="Admin" navLabel="Admin" website
+      tabs={TABS.map((tab) => ({ ...tab, count: waiting[tab.count] }))}>
+      <Routes>
+        <Route path="/" element={<Navigate to="/admin/leads" replace />} />
+        <Route path="leads" element={<AdminLeads />} />
+        <Route path="agents" element={<AdminAgents />} />
+        <Route path="agents/:id" element={<AdminAgent />} />
+        <Route path="agent-bookings" element={<AdminAgentBookings />} />
+        <Route path="agent-coupons" element={<AdminAgentCoupons />} />
+        <Route path="coupons" element={<AdminCoupons />} />
+        <Route path="settings" element={<AdminSettings />} />
+        <Route path="*" element={<Navigate to="/admin/leads" replace />} />
+      </Routes>
+    </WorkArea>
   )
 }

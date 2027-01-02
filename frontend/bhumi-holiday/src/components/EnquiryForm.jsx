@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import Choice from './Choice'
 import FormField from './FormField'
 import LeadResult from './LeadResult'
 import { useAuth } from '../store/AuthContext'
 import { useReplyTime, useSiteSettings } from '../store/SiteSettingsContext'
+import useBackToClose from '../utils/useBackToClose'
 import useHydrated from '../utils/useHydrated'
 import useSaveLead from '../utils/useSaveLead'
 import { CONSENT_TEXT, PHONE_ERROR, SAME_PLACE_ERROR, hasLetter, monthText, nextMonths, phoneDigits, rupees, samePlace } from '../utils/enquiry'
@@ -112,7 +114,11 @@ export default function EnquiryForm({ source, packageSlug, destination = '', wit
   }
 
   const { status } = lead.state
-  if (status === 'saved' || status === 'failed') {
+  const sent = status === 'saved' || status === 'failed'
+  const backToTrip = () => { setErrors({}); setStep(1) }
+  useBackToClose(step === 2 && !sent, backToTrip)
+
+  if (sent) {
     return (
       <LeadResult
         lead={{
@@ -126,42 +132,28 @@ export default function EnquiryForm({ source, packageSlug, destination = '', wit
     )
   }
 
+  const helpFor = ['quotedPrice', 'phone'] // the fields with a line of help below them
   const field = (key, props) => ({
     id: `enquiry-${key}`,
     value: values[key],
     onChange: (e) => set(key, e.target.value),
     'aria-invalid': !!errors[key],
-    'aria-describedby': errors[key] ? `enquiry-${key}-error` : `enquiry-${key}-help`,
-    className: `input-premium ${errors[key] ? '!border-red-500' : ''}`,
+    'aria-describedby': errors[key] ? `enquiry-${key}-error` : helpFor.includes(key) ? `enquiry-${key}-help` : undefined,
+    className: 'field',
     ...props,
   })
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      <p className="text-xs font-semibold text-gray-500 dark:text-gray-400">Step {step} of 2</p>
+    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+      <p className="help">Step {step} of 2</p>
 
       {step === 1 ? (
         <>
-          <fieldset aria-describedby={errors.hasQuote ? 'enquiry-hasQuote-error' : undefined}>
-            <legend className="text-base font-bold text-gray-900 dark:text-white mb-2">Do you already have a quote?</legend>
-            <div className="grid grid-cols-2 gap-3">
-              {[[true, 'Yes'], [false, 'No']].map(([value, text]) => (
-                <label key={text}
-                  className={`flex items-center justify-center gap-2.5 py-3 rounded-xl border-2 text-sm font-semibold cursor-pointer transition-colors
-                    has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-500/30
-                    ${values.hasQuote === value
-                      ? 'border-brand-600 bg-brand-50 text-brand-700 dark:border-brand-400 dark:bg-brand-900/30 dark:text-brand-300'
-                      : 'border-field text-gray-700 hover:border-brand-600 dark:text-gray-200 dark:hover:border-brand-400'}`}>
-                  <input type="radio" name="enquiry-hasQuote" id={value ? 'enquiry-hasQuote' : undefined}
-                    checked={values.hasQuote === value} onChange={() => set('hasQuote', value)} className="w-4 h-4 accent-brand-600" />
-                  {text}
-                </label>
-              ))}
-            </div>
-            {errors.hasQuote && <p id="enquiry-hasQuote-error" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.hasQuote}</p>}
-          </fieldset>
+          <Choice legend="Do you already have a quote?" name="enquiry-hasQuote" options={[[true, 'Yes'], [false, 'No']]}
+            value={values.hasQuote} onChange={(value) => set('hasQuote', value)}
+            error={errors.hasQuote} errorId="enquiry-hasQuote-error" idOf={(value) => (value ? 'enquiry-hasQuote' : undefined)} />
 
-          <div className="grid grid-cols-2 gap-3 items-start">
+          <div className="grid grid-cols-2 gap-4 items-start">
             <FormField id="enquiry-from" label="Travelling from" error={errors.from}>
               <input {...field('from', { maxLength: 120, autoComplete: 'off' })} />
             </FormField>
@@ -186,7 +178,7 @@ export default function EnquiryForm({ source, packageSlug, destination = '', wit
           )}
 
           {values.hasQuote === false && (
-            <div className="grid grid-cols-2 gap-3 items-start">
+            <div className="grid grid-cols-2 gap-4 items-start">
               <FormField id="enquiry-travellers" label="Travellers (optional)" error={errors.travellers}>
                 <input {...field('travellers', { inputMode: 'numeric', maxLength: 3, placeholder: 'e.g. 4' })} />
               </FormField>
@@ -197,28 +189,22 @@ export default function EnquiryForm({ source, packageSlug, destination = '', wit
           )}
 
           {trainsEnabled && (
-            <label className="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-200 cursor-pointer py-1">
-              <input type="checkbox" checked={values.checkTrains} onChange={(e) => set('checkTrains', e.target.checked)}
-                className="w-5 h-5 flex-shrink-0 accent-brand-600" />
+            <label className="flex items-center gap-3 cursor-pointer min-h-[44px]">
+              <input type="checkbox" checked={values.checkTrains} onChange={(e) => set('checkTrains', e.target.checked)} className="check !mt-0" />
               Check train options too (trips within India)
             </label>
           )}
 
-          <button type="submit" className="btn-primary w-full py-3.5 text-base">
-            Continue<i className="fas fa-arrow-right text-sm" />
-          </button>
+          <button type="submit" className="btn btn-primary w-full">Continue</button>
         </>
       ) : (
         <>
-          <div className="flex items-start justify-between gap-3 bg-gray-50 dark:bg-gray-700/50 rounded-xl px-4 py-3">
-            <p className="text-sm min-w-0">
-              <span className="block font-bold text-gray-900 dark:text-white break-words">{trip.from} to {trip.to}</span>
-              <span className="text-gray-600 dark:text-gray-300">{trip.travelMonth ? monthText(trip.travelMonth) : 'Month not sure yet'}</span>
+          <div className="flex items-start justify-between gap-4 border-y border-line py-3.5">
+            <p className="min-w-0">
+              <span className="block font-semibold break-words">{trip.from} to {trip.to}</span>
+              <span className="text-sm text-ink-2">{trip.travelMonth ? monthText(trip.travelMonth) : 'Month not sure yet'}</span>
             </p>
-            <button type="button" onClick={() => { setErrors({}); setStep(1) }}
-              className="-my-2 -mr-2 px-2 py-3 text-sm font-semibold text-brand-600 dark:text-brand-400 underline flex-shrink-0">
-              Change
-            </button>
+            <button type="button" onClick={backToTrip} className="link tap flex-shrink-0">Change</button>
           </div>
 
           <FormField id="enquiry-name" label="Your name" error={errors.name}>
@@ -230,14 +216,13 @@ export default function EnquiryForm({ source, packageSlug, destination = '', wit
           </FormField>
 
           <div>
-            <label className="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-200 cursor-pointer">
+            <label className="flex items-start gap-3 cursor-pointer">
               <input id="enquiry-consent" type="checkbox" checked={values.consent} onChange={(e) => set('consent', e.target.checked)}
-                aria-invalid={!!errors.consent} aria-describedby={errors.consent ? 'enquiry-consent-error' : undefined}
-                className="w-5 h-5 flex-shrink-0 accent-brand-600" />
+                aria-invalid={!!errors.consent} aria-describedby={errors.consent ? 'enquiry-consent-error' : undefined} className="check" />
               <span>{CONSENT_TEXT}</span>
             </label>
-            {errors.consent && <p id="enquiry-consent-error" className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.consent}</p>}
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+            {errors.consent && <p id="enquiry-consent-error" className="text-sm text-error mt-1.5">{errors.consent}</p>}
+            <p className="help mt-2">
               See our <Link to="/privacy" target="_blank" className="underline">privacy policy</Link>.
             </p>
           </div>
@@ -250,15 +235,13 @@ export default function EnquiryForm({ source, packageSlug, destination = '', wit
           </div>
 
           <div>
-            <button type="submit" disabled={status === 'saving'} className="btn-primary w-full py-3.5 text-base">
+            <button type="submit" disabled={status === 'saving'} className="btn btn-primary w-full">
               {status === 'saving'
                 ? <><i className="fas fa-circle-notch fa-spin" />Sending</>
                 : reply?.fast ? `Get a reply ${reply.by.replace('within', 'in')}` : 'Send my trip details'}
             </button>
-            {reply && !reply.fast && (
-              <p className="text-sm font-semibold text-gray-800 dark:text-gray-100 text-center mt-2.5">We&apos;ll reply {reply.by}.</p>
-            )}
-            <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-2">Free. No payment. No account needed.</p>
+            {reply && !reply.fast && <p className="font-semibold mt-3">We&apos;ll reply {reply.by}.</p>}
+            <p className="help mt-2">Free. No payment. No account needed.</p>
           </div>
         </>
       )}

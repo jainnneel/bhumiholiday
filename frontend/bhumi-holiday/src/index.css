@@ -1,3 +1,13 @@
+/* Hallmark · shape: marked document · genre: editorial · theme: custom · job: book · redesign: full · modes: light+dark · idea: "The site is a travel quote being read by someone on your side" · vibe: "calm, exact, on your side" · paper: rosy white #fdfbfb · accent: marigold #f6c945, from a highlighter · display: Rasa · body: Mukta Vaani · hero: the claim beside a marked quote · nav: wordmark, pages, phone with office status · footer: address mast over plain link columns · imagery: the document itself, the owner's photo once given · signature: the quote with our notes in the margin · axes: light/roman-serif/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R5 V4 · weakest: E, two fonts load from Google; stand-ins with the same width keep the lines still */
+/* Hallmark · waive 42 · four link groups · every link of the old footer stays, because search engines and customers use them */
+/* Hallmark · waive 26b · buttons move 1px when pressed · written as the Tailwind class active:translate-y-px, which the checker does not read */
+/* Hallmark · waive 44c · inner pages have a short title band · the form or the list is what people came for, so it starts on the first screen */
+/* Hallmark · waive 49b, 39b · two footer links wrap at 320px, and footer links are 34px high from 1024px on · full words say where a link goes; touch sizes stay 44px */
+/* Hallmark · waive 59, 72 · 104px between services and steps; the number between minus and plus · one list leads into the next; the buttons are the padding */
+/* Hallmark · dropped #from-f-m, #to-f-m · the search form had every airport field twice, once for phones. Now one field serves all widths */
+/* Hallmark · dropped #status-*, #notes-* of closed records · leads and requests open one at a time, so their fields appear with the open one */
+@import './tokens.css';
 @import './icons.css';
 
 @tailwind base;
@@ -8,257 +18,135 @@
    Base layer
 ───────────────────────────────────────────────────────────────────────────── */
 @layer base {
-  *, *::before, *::after { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; border-color: var(--color-line); }
 
+  html, body { overflow-x: clip; }
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    @apply bg-white text-gray-900;
+    @apply bg-paper text-ink font-sans text-base;
+    font-variant-numeric: tabular-nums;
+    font-kerning: none; /* Mukta Vaani pulls the word after a comma or a full stop too close */
     -webkit-font-smoothing:  antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
   }
 
-  /* Focus ring — visible only for keyboard navigation */
-  :focus-visible {
-    outline: 2px solid theme('colors.brand.500');
-    outline-offset: 2px;
-  }
+  .font-display, [class*="head-"] { font-kerning: normal; }
+  h1, h2, h3 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  b, strong { font-weight: 600; } /* the bold weight that is loaded */
+  ::selection { background: var(--color-mark); color: var(--color-on-mark); }
+
+  /* Focus ring: visible only for keyboard navigation */
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
   :focus:not(:focus-visible) { outline: none; }
   /* Gets the focus after a page change or from "Skip to content", but is not a control. */
-  :is(h1, main)[tabindex="-1"]:focus-visible { outline: none; }
-  main { scroll-margin-top: 5rem; }
+  :is(h1, h2, main, li)[tabindex="-1"]:focus-visible { outline: none; }
+  main { scroll-margin-top: 5.5rem; }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   Component layer
+   Component layer. Each one is described in DESIGNSYSTEM.md.
 ───────────────────────────────────────────────────────────────────────────── */
 @layer components {
 
-  /* ── Glass cards ── */
-  .glass-card {
-    @apply bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl;
-  }
-  .glass-card-light {
-    @apply bg-white/80 backdrop-blur-md border border-white/60 rounded-2xl shadow-lg;
-  }
+  /* ── Page ── */
+  .wrap  { @apply w-full max-w-page mx-auto px-4 sm:px-6 lg:px-8; }
+  .band  { @apply py-16 lg:py-28; }
 
-  /* ── Premium input ── */
-  .input-premium {
-    @apply w-full px-3 sm:px-4 py-3 rounded-xl
-           border border-field
-           bg-gray-50 dark:bg-gray-700/60
-           text-gray-900 dark:text-white
-           placeholder:text-gray-500 dark:placeholder:text-gray-400
-           text-sm font-medium
-           focus:outline-none focus:border-brand-600 dark:focus:border-brand-400
-           focus:bg-white dark:focus:bg-gray-700
-           focus:ring-4 focus:ring-brand-500/25
-           hover:border-gray-600 dark:hover:border-gray-400
-           transition-all duration-200;
-  }
+  /* ── Headings ── */
+  .head-hero { @apply font-display font-medium; font-size: clamp(2.75rem, 6.2vw, 5.75rem); line-height: 1; letter-spacing: -0.01em; }
+  .head-page { @apply font-display font-medium; font-size: clamp(2.25rem, 4.6vw, 3.75rem); line-height: 1.04; }
+  .head-2    { @apply font-display font-medium; font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.06; }
+  .head-3    { @apply font-display font-medium text-2xl; }
+  .head-app  { @apply font-display font-medium text-3xl; }
 
-  /* ── Buttons ── */
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2
-           bg-gradient-to-r from-brand-600 to-brand-500
-           hover:from-brand-700 hover:to-brand-600
-           text-white font-semibold py-3 px-6 rounded-xl
-           shadow-md shadow-brand-500/20
-           hover:shadow-lg hover:shadow-brand-500/30
-           hover:-translate-y-0.5 active:translate-y-0
-           transition-all duration-200
-           disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none;
-  }
+  /* ── Dark ground: page headers and the payment rule ── */
+  .on-dark { @apply bg-umber text-umber-on; --color-focus: var(--color-mark); }
 
-  .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2
-           bg-white dark:bg-gray-800
-           text-brand-600 dark:text-brand-400
-           font-semibold py-3 px-6 rounded-xl
-           border-2 border-brand-200 dark:border-brand-700
-           hover:border-brand-400 dark:hover:border-brand-500
-           hover:bg-brand-50 dark:hover:bg-brand-900/20
-           transition-all duration-200;
-  }
+  /* ── Links ── */
+  .link { @apply text-link font-semibold underline underline-offset-2 hover:text-ink transition-colors; }
+  .on-dark .link { @apply text-umber-on hover:text-mark; }
+  /* A link or a small button that stands alone: a finger can hit it, without pushing the lines apart. */
+  .tap { @apply inline-flex items-center min-h-[44px] -my-2; }
 
-  .btn-ghost {
-    @apply inline-flex items-center gap-2
-           text-gray-600 dark:text-gray-400
-           hover:text-brand-600 dark:hover:text-brand-400
-           font-medium py-2 px-4 rounded-xl
-           hover:bg-brand-50 dark:hover:bg-brand-900/20
-           transition-all duration-200;
+  /* ── Fields ── */
+  .field {
+    @apply w-full min-h-[50px] px-3.5 rounded border border-field bg-paper text-ink text-base
+           placeholder:text-ink-2 placeholder:opacity-100 hover:border-ink transition-colors
+           disabled:opacity-60 disabled:cursor-not-allowed;
   }
+  textarea.field { @apply py-3; }
+  .field[aria-invalid="true"] { @apply border-error; }
+  .field-sm { @apply min-h-[44px] text-sm; }
+  .check { @apply w-5 h-5 flex-shrink-0 mt-0.5; accent-color: var(--color-action); }
+  .label { @apply block text-sm font-semibold text-ink mb-1.5; }
+  .help  { @apply text-sm text-ink-2; }
 
-  .btn-danger {
-    @apply inline-flex items-center gap-2
-           bg-red-50 dark:bg-red-900/20
-           hover:bg-red-100 dark:hover:bg-red-900/30
-           text-red-600 dark:text-red-400
-           font-medium py-2 px-4 rounded-xl
-           border border-red-200 dark:border-red-800
-           transition-all duration-200;
+  /* ── Buttons. One main button for each view. ── */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 min-h-[50px] px-6 rounded border border-transparent
+           text-base font-semibold text-center whitespace-nowrap no-underline cursor-pointer transition-colors
+           active:translate-y-px disabled:opacity-60 disabled:cursor-not-allowed disabled:active:translate-y-0;
   }
+  .btn-sm        { @apply min-h-[44px] px-4 text-sm; }
+  .btn-primary   { @apply bg-action text-action-on hover:bg-action-2; }
+  .btn-secondary { @apply border-field text-ink hover:bg-paper-2 hover:border-ink; }
+  .btn-ghost     { @apply text-link hover:bg-paper-2; }
+  .btn-danger    { @apply border-error text-error hover:bg-error-bg; }
+  .btn-mark      { @apply bg-mark text-mark-on hover:bg-umber-on hover:text-umber; }
+  /* Only for links that open WhatsApp. */
+  .btn-whatsapp  { @apply bg-whatsapp text-whatsapp-on hover:bg-whatsapp-2; }
 
-  .btn-whatsapp {
-    @apply inline-flex items-center gap-2
-           bg-[#0f7a41] hover:bg-[#0c6636]
-           text-white font-semibold py-2.5 px-5 rounded-xl
-           shadow-sm hover:shadow-md
-           transition-all duration-200 text-sm;
-  }
+  /* ── Surfaces ── */
+  .panel { @apply bg-paper-2 rounded p-5 sm:p-8; }
+  .rows  { @apply border-y border-line divide-y divide-line; }
+  .pop   { @apply bg-paper rounded border border-field shadow-pop; }
 
-  /* ── Coupon card (dashboard / discovery) ── */
-  .coupon-card {
-    background: linear-gradient(135deg, #1340d8 0%, #0369a1 100%);
-    @apply relative overflow-hidden rounded-3xl p-8 text-white shadow-xl shadow-brand-700/30;
-  }
-  .coupon-card::before {
-    content: '';
-    @apply absolute inset-0 opacity-[0.07];
-    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-  }
+  /* ── Marked text: what we would ask about ── */
+  .marked { @apply bg-mark text-mark-on px-1; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
-  /* Larger premium version used in landing page */
-  .coupon-card-premium {
-    background: linear-gradient(135deg, #0d1a7a 0%, #1340d8 50%, #0369a1 100%);
-    @apply relative overflow-hidden rounded-3xl p-10 text-white
-           shadow-2xl shadow-brand-900/40;
-  }
-  .coupon-card-premium::before {
-    content: '';
-    @apply absolute inset-0 opacity-[0.06];
-    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-  }
-  .coupon-card-premium::after {
-    content: '';
-    @apply absolute -bottom-16 -right-16 w-48 h-48 rounded-full
-           bg-white/5 pointer-events-none;
-  }
+  /* ── Status: the word first, the colour second ── */
+  .status       { @apply inline-block text-sm font-semibold px-2 py-0.5 rounded whitespace-nowrap; }
+  .status-done  { @apply text-done bg-done-bg; }
+  .status-wait  { @apply text-wait bg-wait-bg; }
+  .status-error { @apply text-error bg-error-bg; }
+  .status-idle  { @apply text-ink-2 bg-paper-3; }
 
-  /* ── Flight card ── */
-  .flight-card {
-    @apply bg-white dark:bg-gray-800
-           rounded-2xl border border-gray-100 dark:border-gray-700
-           shadow-sm hover:shadow-lg
-           hover:-translate-y-0.5
-           transition-all duration-200 overflow-hidden;
-  }
+  /* ── Tables ── */
+  .table { @apply w-full text-left text-sm; }
+  .table th { @apply font-semibold; }
+  .table thead th { @apply text-ink-2 pb-2 pr-4 align-bottom; }
+  .table tbody :is(th, td) { @apply border-t border-line py-3 pr-4 align-top; }
 
-  /* ── Shimmer loading ── */
-  .shimmer {
-    background: linear-gradient(90deg, #f3f4f6 25%, #e9eaec 50%, #f3f4f6 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.6s ease-in-out infinite;
-  }
-  .dark .shimmer {
-    background: linear-gradient(90deg, #1f2937 25%, #374151 50%, #1f2937 75%);
-    background-size: 200% 100%;
-  }
+  /* ── Tabs of the work areas ── */
+  .tabs { @apply flex gap-x-5 overflow-x-auto scrollbar-hide; }
+  .tab  { @apply inline-flex items-center gap-2 min-h-[44px] border-b-2 border-transparent text-sm font-semibold text-ink-2 whitespace-nowrap hover:text-ink hover:border-field transition-colors; }
+  .tab[aria-current="page"] { @apply text-ink border-action; }
 
-  /* ── Step indicator ── */
-  .step-active  { @apply bg-brand-600 text-white border-brand-600; }
-  .step-done    { @apply bg-emerald-700 text-white border-emerald-700; }
-  .step-pending { @apply bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-600; }
+  /* ── A flight in a list ── */
+  .flight-card { @apply border-t border-line; }
 
-  /* ── Section divider ── */
-  .section-label {
-    @apply text-brand-600 dark:text-brand-400 font-bold text-[11px] uppercase tracking-widest mb-3;
-  }
+  /* ── Waiting ── */
+  .skeleton { @apply bg-paper-3 rounded; animation: breathe 1.6s ease-in-out infinite; }
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   Utility layer
-───────────────────────────────────────────────────────────────────────────── */
 @layer utilities {
-
-  .text-gradient {
-    @apply bg-clip-text text-transparent
-           bg-gradient-to-r from-brand-600 to-sky-400;
-  }
-
-  /* White text has to stay readable (4.5:1) everywhere on these two, so neither gets lighter than sky-700. */
-  .bg-hero {
-    background: linear-gradient(160deg, #0d1a7a 0%, #1340d8 55%, #0369a1 100%);
-  }
-  .bg-banner {
-    background: linear-gradient(135deg, #0d1a7a 0%, #1340d8 55%, #0369a1 100%);
-  }
-
-  /* Hide scrollbar cross-browser */
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
   .scrollbar-hide::-webkit-scrollbar { display: none; }
-
-  /* Thin scrollbar */
-  .scrollbar-thin {
-    scrollbar-width: thin;
-    scrollbar-color: theme('colors.gray.300') transparent;
-  }
-  .scrollbar-thin::-webkit-scrollbar { width: 4px; }
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    @apply bg-gray-300 dark:bg-gray-600 rounded-full;
-  }
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   Keyframes
-───────────────────────────────────────────────────────────────────────────── */
-@keyframes shimmer {
-  0%   { background-position: -200% 0; }
-  100% { background-position:  200% 0; }
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  33%       { transform: translateY(-10px) rotate(1deg); }
-  66%       { transform: translateY(-5px) rotate(-1deg); }
-}
-
-@keyframes fadeSlideUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0);    }
-}
-
-@keyframes pulse-ring {
-  0%   { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99,102,241,0.5); }
-  70%  { transform: scale(1);    box-shadow: 0 0 0 10px rgba(99,102,241,0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99,102,241,0);   }
-}
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   Custom scrollbar (global)
-───────────────────────────────────────────────────────────────────────────── */
-::-webkit-scrollbar       { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  @apply bg-gray-200 dark:bg-gray-700 rounded-full;
-}
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-gray-300 dark:bg-gray-600;
-}
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   React Hot Toast overrides
-───────────────────────────────────────────────────────────────────────────── */
-[data-hot-toast] {
-  font-family: 'Inter', sans-serif !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
-  border-radius: 14px !important;
+@keyframes breathe {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
    Reduced-motion preference
 ───────────────────────────────────────────────────────────────────────────── */
-/* framer-motion follows the same setting through MotionConfig in AppRoot.jsx. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
@@ -269,13 +157,9 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   Touch screens
-   iPhones zoom into a field with text below 16px and do not zoom back out. :is() makes this stronger
-   than text-sm on all three, and a field can still ask for larger text with !text-2xl.
+   Touch screens. iPhones zoom into a field with text below 16px and do not zoom back out.
 ───────────────────────────────────────────────────────────────────────────── */
 @media (pointer: coarse) {
-  :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; }
-
-  /* A finger needs about 44px. */
-  .btn-primary, .btn-secondary, .btn-whatsapp, .btn-ghost, .btn-danger { min-height: 44px; }
+  :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 1.0625rem; }
+  .tap { min-height: 44px; }
 }

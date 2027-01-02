@@ -179,7 +179,8 @@ A new code cancels the previous one.
 | 3. Profile | First name, last name (optional), phone, company or full name | First name needs a letter. Phone needs at least 10 digits |
 | 4. Billing | PAN, GST number (optional), billing address | Formats as in 3.1 |
 
-- An email that already has an account is refused at the last step: "An account with this email already exists. Please sign in."
+- Someone who already has an account is signed in right after step 2. The API also refuses a second account for the same email.
+- Someone who signs in with an email that has no account goes on at step 3. The email is not asked for again.
 - The API creates the account only for an email that was just verified.
 - New accounts get no coupon.
 - After signup the traveller is signed in and sees My trips.
@@ -219,9 +220,9 @@ If an airport is outside India, no fares are loaded. The page shows the trip and
 
 Sorted by fare per person, lowest first. Visitors can also sort by earliest departure or shortest flight. The page shows 20 flights, and 20 more with each "Show more". Each card shows:
 
-- airline, flight numbers and date;
+- airline and flight numbers;
 - airports, times, duration and stops, with "+1 day" when the flight lands on the next day;
-- the fare per adult and the total for everyone;
+- the fare per adult, and the total for everyone from two travellers on;
 - the old fare and the saving, when a coupon applies;
 - "Lowest fare" on the cheapest result;
 - a note when the flight uses a nearby airport, such as Navi Mumbai instead of Mumbai.
@@ -234,9 +235,10 @@ The number of seats left is not shown. The supplier repeats the number of travel
 
 | Situation | What the page shows |
 |---|---|
-| No flights | "No flights found", and a hint to try another date or route |
+| Still searching | "Asking the airlines", and after 8 seconds a way to ask the team |
+| No flights | "No flights found", the day before and after as buttons, and "Ask us to find a flight", which saves a lead |
 | Filters hide everything | "No flights match your filters", with a button to clear them |
-| Supplier does not answer | A plain message to try again |
+| Supplier does not answer | A plain message, "Try again", and "Ask us to find a flight" |
 | Coupon not accepted | The reason, a WhatsApp link, and "Show flights without the coupon" |
 | Sign-in ran out | The fares without the coupon, and a link to sign in again |
 
@@ -280,7 +282,7 @@ Every form saves a lead **before** WhatsApp is offered, so nothing is lost if th
 | 2 | Name, WhatsApp number | Required. Filled in for signed-in people |
 | 2 | Permission to contact | Must be ticked |
 
-**Flight enquiry:** one name and one WhatsApp number, next to the flight and its total fare. The names of the travellers are asked for in the chat, after the fare is agreed. The email of a signed-in customer is saved with the lead. It also has a Copy button for the message.
+**Flight enquiry:** one name and one WhatsApp number, next to the flight and its total fare. The names of the travellers are asked for in the chat, after the fare is agreed. The email of a signed-in customer is saved with the lead. "Send, and copy the message" saves the lead too. The same form without a flight asks the team to find one.
 
 **Group quote:** occasion (must be chosen), travellers (2 to 999), from, to, departure date, return date or one way, name, mobile, notes.
 
@@ -340,8 +342,8 @@ The page lists the official accounts, both in the name BHUMI HOLIDAYS, with copy
 
 ### 7.4 On every page
 
-- Menu, footer and a light or dark mode that is remembered.
-- A WhatsApp button with three topics: domestic flights, international flights and general. It hides when it would cover a field or button of a form. It is not shown in the agent and admin areas.
+- Menu with the phone number and "Open now" or "Closed now", footer, and a light or dark mode that is remembered. The switch is in the footer.
+- A WhatsApp button with three topics: domestic flights, international flights and general. It hides when it would cover a link, a button or a field. It is not shown in the agent and admin areas.
 - "Agent login" in the footer.
 
 The owner, founding year, GST number, registrations and customer reviews appear on the home and About pages once they are filled in. They are empty now.
@@ -353,7 +355,7 @@ The owner, founding year, GST number, registrations and customer reviews appear 
 ### 8.1 My trips (`/dashboard`)
 
 - Lists the e-tickets created for the account's email address.
-- Shows the next trip with a countdown ("Today", "Tomorrow", "In 5 days"), date, times, flight and PNR.
+- Shows the next trip with a countdown ("Today", "Tomorrow", "In 5 days"), date, times, flight and PNR. It stays on top until 6 hours after the planned departure, in case the flight is late.
 - Lists other upcoming trips, past trips, and older tickets without a saved travel date.
 - Shows a ticket once, even if it was created twice.
 - Lets the traveller download the PDF, or ask for help on WhatsApp.
@@ -433,7 +435,7 @@ stateDiagram-v2
 | Page | Contents |
 |---|---|
 | Search | Flight search, active coupon, last 5 requests, rate requests |
-| My enquiries | All requests, 20 per page |
+| My requests | All requests, 20 per page. Search by number, passenger or city, and filter by status, in the newest 200 |
 | My coupons | Coupons with terms and uses left |
 | Profile | Agency details, to read only. The PAN is mostly hidden |
 
@@ -441,13 +443,13 @@ stateDiagram-v2
 
 - Same airports, dates and passenger limits as the public search. Flights within India only.
 - The best coupon is applied automatically. The card shows the normal price, the discount and the agent price for the whole booking, or why there is no discount.
-- Results are sorted by agent price. Filters: airline and stops.
-- Prices hold for 30 minutes (an admin can change this). After that, the agent has to search again.
+- Results are sorted by agent price, departure or duration. Filters: airline and stops.
+- Prices hold for 30 minutes (an admin can change this). The page counts down. After that the buttons are locked, and the agent has to search again.
 - The last search is remembered in the browser until sign-out.
 
 ### 9.4 Send a booking request
 
-1. The agent chooses "Book this flight".
+1. The agent chooses "Request this fare".
 2. A dialog shows the flight and price, and asks for the full name of every passenger.
 3. The request is saved with its number, and one use of the coupon is reserved.
 4. WhatsApp can be opened with a prepared message.
@@ -507,15 +509,15 @@ At `/admin`, with six tabs. Leads and agent bookings refresh every minute.
 
 ### 10.1 Leads
 
-**List:** newest first, 25 per page. Filter by status or by quote, and search by name, phone or `ENQ` number.
+**List:** newest first or longest wait first, 25 per page. New leads that arrive while the page is open wait behind a button. Filter by status or by quote, and search by name, phone or `ENQ` number.
 
-**Card:** customer, trip, details, source, the promised reply time, and an earlier enquiry from the same number. A new lead shows how long it has waited in office time. From 20 minutes on, it is marked red.
+**Open lead:** customer, trip, details, source, the promised reply time, and an earlier enquiry from the same number. A new lead shows how long it has waited in office time. From 20 minutes on, it is marked red.
 
 | Action | Behaviour |
 |---|---|
-| Change status | New, Contacted, Quoted, Booked or Lost, in any order. The first change to Contacted saves the time |
+| Change status | New, Contacted, Quoted, Booked or Lost, in any order. The first change to Contacted saves the time. A change can be undone for 8 seconds |
 | Notes | Up to 4,000 characters. Saved when leaving the field |
-| WhatsApp, call, email | Opens the app. WhatsApp has a greeting with the enquiry number |
+| WhatsApp, call, email | Opens the app. WhatsApp has a greeting with the enquiry number. The page then offers "Mark as contacted" |
 | Billing details | PAN, GST number and address from the customer account with the same email |
 | Download CSV | The filtered list, up to 10,000 rows. Text that Excel could run as a formula is made harmless |
 | Delete | After a second question. Cannot be undone |
@@ -589,7 +591,7 @@ Admins find a flight in the public search and choose "Get ticket".
 | Price per person, discount per person | Filled in from the search, can be changed |
 | Show prices on the ticket | On or off |
 
-"Download" creates the PDF. "Email" creates it and sends it to the customer. Both save it. The PDF shows business details, flight, times, PNR, passengers, 15 kg check-in and 7 kg cabin baggage, prices if chosen, and fixed travel advice. An arrival after midnight gets the next day's date.
+"Create and download" makes the PDF. "Create and email" makes it and sends it to the customer. Both save it. The PDF shows business details, flight, times, PNR, passengers, 15 kg check-in and 7 kg cabin baggage, prices if chosen, and fixed travel advice. An arrival after midnight gets the next day's date.
 
 ---
 
@@ -865,13 +867,12 @@ The flight and airport services have no contract or official interface behind th
 |---|---|---|
 | 1 | With a percentage coupon, the maximum saving counts once in the total, but per person in the fare per person | For several travellers, the two prices do not match once the maximum is reached |
 | 2 | A coupon by fare range leaves out the exact first and last fare of a range | A fare exactly on the edge gets no discount |
-| 3 | The filter "3+ stops" finds only flights with exactly 3 stops | Flights with more stops are hidden |
-| 4 | "Include company details" in the ticket form has no effect | The details are always printed |
-| 5 | An error is only logged when an email fails | The team may not notice a missing alert. The lead is in the admin area |
-| 6 | Registering the webhook with Meta always fails, because the check is switched off in the code | A new registration needs a code change. Messages on the existing one still arrive |
-| 7 | The passport scanner calls a developer's computer | It does not work on the live site |
-| 8 | Limits per visitor are kept in memory | They start again after a restart |
-| 9 | Kafka, Drools and MySQL libraries are included but not used | Larger program |
+| 3 | The API accepts "include company details" for a ticket but ignores it | The details are always printed. The form no longer asks |
+| 4 | An error is only logged when an email fails | The team may not notice a missing alert. The lead is in the admin area |
+| 5 | Registering the webhook with Meta always fails, because the check is switched off in the code | A new registration needs a code change. Messages on the existing one still arrive |
+| 6 | The passport scanner calls a developer's computer | It does not work on the live site |
+| 7 | Limits per visitor are kept in memory | They start again after a restart |
+| 8 | Kafka, Drools and MySQL libraries are included but not used | Larger program |
 
 ### 18.2 Decisions for the business
 

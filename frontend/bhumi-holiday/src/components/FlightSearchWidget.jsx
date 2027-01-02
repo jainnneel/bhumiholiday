@@ -1,25 +1,17 @@
 /**
- * FlightSearchWidget – mobile-first shared search form
- *   • LandingPage hero  (navigates=true → /search with URL params)
- *   • FlightSearch page (onSearch prop  → inline search)
+ * FlightSearchWidget: the search form of the homepage, the route pages, /search and the agent area.
+ *   navigates  opens /search with the trip in the address
+ *   onSearch   searches on the same page
  *
- * Mobile layout:
- *   FROM  (full-width)
- *    ⇌   (centered swap button)
- *   TO    (full-width)
- *   DATE  (full-width)
- *   [ADULTS −n+]  [CHILDREN −n+]   (2 equal cols)
- *   coupon row
- *   [Search Flights] (full-width)
+ * One row on wide screens, two on tablets, and a stack on phones.
  */
 
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
 import { flightAPI } from '../services/api'
 import { airportQuery } from '../utils/airportNames'
 import { FLIGHT_ROUTES, ORIGIN } from '../utils/flightRoutes'
-import { airportCity, correctAirport, localIsoDate, isoDateInDays, isValidIsoDate, validateSearch, searchPath } from '../utils/flightUtils'
+import { airportCity, airportName, airportShort, correctAirport, localIsoDate, isoDateInDays, isValidIsoDate, validateSearch, searchPath } from '../utils/flightUtils'
 import useHydrated from '../utils/useHydrated'
 import useCouponEntry from '../utils/useCouponEntry'
 import CouponField from './CouponField'
@@ -31,7 +23,7 @@ import CustomDatePicker from './CustomDatePicker'
 const NOT_FOUND = 'No airport found. Check the spelling, or try the nearest big city.'
 const NOT_LOADED = 'We could not load the airports. Please try again in a moment.'
 
-const ErrorText = ({ id, children }) => <p id={id} className="text-sm text-red-600 dark:text-red-400 mt-1">{children}</p>
+const ErrorText = ({ id, children }) => <p id={id} className="text-sm text-error mt-1.5">{children}</p>
 
 /**
  * Text field with suggestions. Works with the mouse, touch, and the arrow keys and Enter.
@@ -39,8 +31,8 @@ const ErrorText = ({ id, children }) => <p id={id} className="text-sm text-red-6
  * @param {string} field    'from' or 'to', for moving the focus to it
  * @param {string} [error]  what to correct, after a search with this field wrong
  */
-function AirportInput({ label, icon, value, onChange, placeholder, id, field, error, compact = false }) {
-  const [query,   setQuery]   = useState(value || '')
+function AirportInput({ label, value, onChange, placeholder, id, field, error, compact = false }) {
+  const [query,   setQuery]   = useState(airportShort(value)) // the field shows "Mumbai (BOM)", and `value` keeps the whole label
   const [notice,  setNotice]  = useState('') // why there are no suggestions
   const [results, setResults] = useState([])
   const [open,    setOpen]    = useState(false)
@@ -54,7 +46,7 @@ function AirportInput({ label, icon, value, onChange, placeholder, id, field, er
   const typing = useRef(false)
   useEffect(() => {
     if (typing.current) { typing.current = false; return }
-    setQuery(value || '')
+    setQuery(airportShort(value))
   }, [value])
   useEffect(() => () => clearTimeout(debRef.current), [])
   useEffect(() => { listRef.current?.children[active]?.scrollIntoView({ block: 'nearest' }) }, [active])
@@ -92,7 +84,7 @@ function AirportInput({ label, icon, value, onChange, placeholder, id, field, er
     debRef.current = setTimeout(() => doSearch(v.trim()), 280)
   }
 
-  const handleSelect = (item) => { setQuery(item.label); onChange(item.label); close() }
+  const handleSelect = (item) => { setQuery(airportShort(item.label)); onChange(item.label); close() }
 
   const handleKeyDown = (e) => {
     if (!open) return
@@ -109,19 +101,12 @@ function AirportInput({ label, icon, value, onChange, placeholder, id, field, er
   }
 
   // The field empties when it gets the focus, ready to type. Leaving it untouched brings the airport back.
-  const handleBlur = () => { close(); if (!query) setQuery(value || '') }
+  const handleBlur = () => { close(); if (!query) setQuery(airportShort(value)) }
 
   return (
-    <div className="relative w-full">
-      {!compact && label && (
-        <label htmlFor={id} className="block text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider mb-1.5">
-          {label}
-        </label>
-      )}
-      <div className="relative group">
-        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-400 group-focus-within:text-brand-600 transition-colors pointer-events-none z-10">
-          <i className={`fas ${icon} text-sm`} />
-        </span>
+    <div className="relative min-w-0">
+      {!compact && <label htmlFor={id} className="label">{label}</label>}
+      <div className="relative">
         <input
           id={id}
           type="text"
@@ -141,106 +126,60 @@ function AirportInput({ label, icon, value, onChange, placeholder, id, field, er
           onBlur={handleBlur}
           placeholder={value ? airportCity(value) : placeholder}
           autoComplete="off"
-          className={`input-premium !pl-10 !pr-10 truncate ${compact ? 'h-11 !py-0' : '!py-3.5'} ${error ? '!border-red-500' : ''}`}
+          className={`field truncate font-semibold placeholder:font-normal ${compact ? 'field-sm' : 'text-lg'}`}
         />
-        {busy && (
-          <span className="absolute right-3.5 top-1/2 -translate-y-1/2">
-            <i className="fas fa-circle-notch fa-spin text-gray-500 dark:text-gray-400 text-xs" />
-          </span>
-        )}
+        {busy && <i className="fas fa-circle-notch fa-spin text-ink-2 text-sm absolute right-3.5 top-1/2 -mt-2" />}
       </div>
-      {error && <ErrorText id={`${id}-error`}>{error}</ErrorText>}
+      {error
+        ? <ErrorText id={`${id}-error`}>{error}</ErrorText>
+        : !compact && <p className="help mt-1 truncate">{airportName(value) || 'Type a city or an airport'}</p>}
 
       {/* Always there, so screen readers notice when it gets its text. Lies over the page like the list. */}
-      <div role="status" className="absolute z-[200] top-full inset-x-0">
-        {notice && (
-          <p className="mt-1.5 px-4 py-3 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700
-                        text-sm text-gray-700 dark:text-gray-200">{notice}</p>
-        )}
+      <div role="status" className={`absolute z-30 inset-x-0 ${compact ? 'top-full' : 'top-[78px]'}`}>
+        {notice && <p className="pop mt-1 px-4 py-3 text-sm">{notice}</p>}
       </div>
 
-      <AnimatePresence>
-        {open && results.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1,  y:  0 }}
-            exit={{    opacity: 0,  y: -6 }}
-            transition={{ duration: 0.13 }}
-            className="absolute z-[200] w-full mt-1.5 bg-white dark:bg-gray-800 rounded-2xl
-                       shadow-2xl border border-gray-100 dark:border-gray-700 overflow-hidden"
-          >
-            {/* The field keeps the focus, so a click here is not a blur that closes the list first. */}
-            <ul ref={listRef} id={`${id}-list`} role="listbox" aria-label={label} tabIndex={-1}
-              onMouseDown={(e) => e.preventDefault()}
-              className="max-h-52 overflow-y-auto scrollbar-hide py-1.5">
-              {results.map((item, i) => (
-                <li key={i} id={`${id}-option-${i}`} role="option" aria-selected={i === active}
-                  onClick={() => handleSelect(item)}
-                  className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer
-                             hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-colors
-                             ${i === active ? 'bg-brand-50 dark:bg-brand-900/30' : ''}`}>
-                  <div className="w-7 h-7 bg-brand-50 dark:bg-brand-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <i className="fas fa-map-marker-alt text-brand-500 text-xs" />
-                  </div>
-                  <span className="text-sm text-gray-700 dark:text-gray-200 font-medium truncate">{item.label}</span>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && results.length > 0 && (
+        /* The field keeps the focus, so a click here is not a blur that closes the list first. */
+        <ul ref={listRef} id={`${id}-list`} role="listbox" aria-label={label} tabIndex={-1}
+          onMouseDown={(e) => e.preventDefault()}
+          className={`pop absolute z-30 inset-x-0 mt-1 min-w-[17rem] max-h-64 overflow-y-auto py-1 ${compact ? 'top-full' : 'top-[78px]'}`}>
+          {results.map((item, i) => (
+            <li key={i} id={`${id}-option-${i}`} role="option" aria-selected={i === active}
+              onClick={() => handleSelect(item)}
+              className={`px-4 py-2 cursor-pointer hover:bg-paper-3 ${i === active ? 'bg-paper-3' : ''}`}>
+              <span className="block font-semibold">{airportShort(item.label)}</span>
+              <span className="block text-sm text-ink-2 truncate">{airportName(item.label)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
 
-/** Adults or children in the bar above the results, where the full stepper does not fit. */
+const stepCls = 'w-11 self-stretch text-xl text-ink hover:bg-paper-3 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent'
+
+/** Adults or children in the bar above the results, where the label does not fit above. */
 function SmallStepper({ one, many, value, onChange, min = 0, max = 9 }) {
-  const cls = 'w-10 h-10 lg:w-7 lg:h-7 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all font-bold text-base flex items-center justify-center disabled:opacity-30'
   return (
-    <div role="group" aria-label={many}
-      className="flex items-center gap-1 bg-gray-50 dark:bg-gray-700 border border-field rounded-xl lg:px-1.5 h-11 flex-shrink-0">
-      <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={`Fewer ${many}`} className={cls}>−</button>
-      <span className="text-sm text-gray-700 dark:text-gray-200 whitespace-nowrap"><strong className="tabular-nums text-gray-900 dark:text-white">{value}</strong> {value === 1 ? one : many}</span>
-      <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`More ${many}`} className={cls}>+</button>
+    <div role="group" aria-label={many} className="flex items-center h-11 border border-field rounded">
+      <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={`Fewer ${many}`} className={`${stepCls} lg:w-8`}>−</button>
+      <span className="flex-1 text-center text-sm whitespace-nowrap"><strong className="font-semibold">{value}</strong> {value === 1 ? one : many}</span>
+      <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`More ${many}`} className={`${stepCls} lg:w-8`}>+</button>
     </div>
   )
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Passenger stepper — mobile-friendly tap targets
-// ─────────────────────────────────────────────────────────────────────────────
-function Stepper({ label, sublabel, value, onChange, min = 0, max = 9 }) {
+/** Adults or children in the full form, with buttons a finger can hit. */
+function Stepper({ label, value, onChange, min = 0, max = 9 }) {
   return (
     <div>
-      <p className="block text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider mb-1.5">
-        {label}
-      </p>
-      <div role="group" aria-label={label} className="flex items-center bg-gray-50 dark:bg-gray-700/60 border border-field
-                      rounded-xl overflow-hidden hover:border-gray-600 dark:hover:border-gray-400 transition-colors">
-        <button
-          type="button"
-          onClick={() => onChange(Math.max(min, value - 1))}
-          disabled={value <= min}
-          className="flex-shrink-0 w-11 h-12 flex items-center justify-center text-xl font-light
-                     text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600
-                     active:bg-gray-300 dark:active:bg-gray-500
-                     disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-          aria-label={`Decrease ${label}`}
-        >−</button>
-        <div className="flex-1 text-center">
-          <span className="text-base font-bold text-gray-900 dark:text-white tabular-nums">{value}</span>
-          <p className="text-xs text-gray-600 dark:text-gray-300 leading-none mt-0.5">{sublabel(value)}</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => onChange(Math.min(max, value + 1))}
-          disabled={value >= max}
-          className="flex-shrink-0 w-11 h-12 flex items-center justify-center text-xl font-light
-                     text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600
-                     active:bg-gray-300 dark:active:bg-gray-500
-                     disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-          aria-label={`Increase ${label}`}
-        >+</button>
+      <p className="label">{label}</p>
+      <div role="group" aria-label={label} className="flex items-center h-[50px] border border-field rounded">
+        <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label={`Decrease ${label}`} className={stepCls}>−</button>
+        <span aria-live="polite" className="flex-1 text-center text-lg font-semibold">{value}</span>
+        <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label={`Increase ${label}`} className={stepCls}>+</button>
       </div>
     </div>
   )
@@ -301,8 +240,7 @@ export default function FlightSearchWidget({
     const found = validateSearch({ from: from.trim(), to: to.trim(), date })
     setProblem(found)
     if (found) {
-      // The phone and the desktop version of a field are both in the form. Only one can be seen.
-      ;[...formRef.current.querySelectorAll(`[data-field="${found.field}"]`)].find((el) => el.offsetParent)?.focus()
+      formRef.current.querySelector(`[data-field="${found.field}"]`)?.focus()
       return
     }
     const { ready, code } = await couponEntry.resolve()
@@ -314,159 +252,80 @@ export default function FlightSearchWidget({
     }
   }
 
-  // ── Compact sticky bar ───────────────────────────────────────────────────
+  const swapButton = (
+    <button type="button" onClick={handleSwap} aria-label="Swap departure and destination" className="btn btn-secondary btn-sm !px-0 w-11 flex-shrink-0">
+      <i className="fas fa-exchange-alt" />
+    </button>
+  )
+
+  // ── The bar above the results ────────────────────────────────────────────
   if (compact) {
     return (
-      <form ref={formRef} onSubmit={handleSubmit} className="flex flex-wrap items-start gap-2 p-3">
-        <div className="flex-1 min-w-[120px]">
-          <AirportInput id="from-c" field="from" error={errorOf('from')} label="From" icon="fa-plane-departure" value={from} onChange={changed(setFrom)} placeholder="From" compact />
+      <form ref={formRef} onSubmit={handleSubmit} noValidate
+        className="grid grid-cols-2 gap-2 py-3 items-start lg:grid-cols-[minmax(0,1fr)_2.75rem_minmax(0,1fr)_10rem_8.5rem_9.5rem_auto]">
+        <div className="col-span-2 lg:col-span-1">
+          <AirportInput id="from-c" field="from" error={errorOf('from')} label="From" value={from} onChange={changed(setFrom)} placeholder="From" compact />
         </div>
-        <button type="button" onClick={handleSwap} aria-label="Swap departure and destination"
-          className="w-11 h-11 lg:w-8 flex items-center justify-center text-brand-600 dark:text-brand-400 hover:text-brand-700 transition-colors flex-shrink-0">
-          <i className="fas fa-exchange-alt text-sm" />
-        </button>
-        <div className="flex-1 min-w-[120px]">
-          <AirportInput id="to-c" field="to" error={errorOf('to')} label="To" icon="fa-plane-arrival" value={to} onChange={changed(setTo)} placeholder="To" compact />
+        <div className="col-span-2 flex gap-2 lg:contents">
+          <div className="lg:order-none order-last">{swapButton}</div>
+          <div className="flex-1 min-w-0">
+            <AirportInput id="to-c" field="to" error={errorOf('to')} label="To" value={to} onChange={changed(setTo)} placeholder="To" compact />
+          </div>
         </div>
-        <div className="flex-1 lg:flex-none min-w-[150px]">
-          <CustomDatePicker
-            value={date}
-            onChange={changed(setDate)}
-            min={today}
-            placeholder="Date"
-            field="date"
-            invalid={!!errorOf('date')}
-            describedBy={errorOf('date') ? 'date-c-error' : undefined}
-            compact
-          />
+        <div className="col-span-2 lg:col-span-1">
+          <CustomDatePicker value={date} onChange={changed(setDate)} min={today} placeholder="Date" field="date"
+            invalid={!!errorOf('date')} describedBy={errorOf('date') ? 'date-c-error' : undefined} compact />
           {errorOf('date') && <ErrorText id="date-c-error">{errorOf('date')}</ErrorText>}
         </div>
         <SmallStepper one="adult" many="adults" min={1} value={adults} onChange={setAdults} />
         <SmallStepper one="child" many="children" value={children} onChange={setChildren} />
-        <button type="submit" disabled={loading}
-          className="btn-primary h-11 !py-0 px-5 text-sm whitespace-nowrap flex-1 lg:flex-none">
-          {loading ? <i className="fas fa-circle-notch fa-spin" /> : <><i className="fas fa-search mr-1" />Search</>}
+        <button type="submit" disabled={loading} className="btn btn-primary btn-sm col-span-2 lg:col-span-1">
+          {loading ? 'Searching' : 'Search'}
         </button>
       </form>
     )
   }
 
-  // ── Full layout (mobile-first) ────────────────────────────────────────────
+  // ── The full form ─────────────────────────────────────────────────────────
   return (
-    <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-3">
-
-      {/* ── FROM / SWAP / TO
-            Mobile:  full-width stack with centered swap button
-            Desktop: single horizontal row
-      ── */}
-      <div>
-        {/* Desktop row */}
-        <div className="hidden md:grid md:grid-cols-[1fr_40px_1fr] md:items-start md:gap-2">
-          <AirportInput id="from-f-d" field="from" error={errorOf('from')} label="From" icon="fa-plane-departure" value={from} onChange={changed(setFrom)} placeholder="City or airport" />
-          {/* mt: level with the fields, below their labels */}
-          <div className="flex items-center justify-center mt-[27px]">
-            <button type="button" onClick={handleSwap} aria-label="Swap departure and destination"
-              className="w-10 h-10 bg-white dark:bg-gray-700 border border-field
-                         rounded-full shadow-sm flex items-center justify-center text-brand-500
-                         hover:bg-brand-50 dark:hover:bg-brand-900/20 hover:border-brand-300
-                         hover:rotate-180 hover:shadow-md transition-all duration-300">
-              <i className="fas fa-exchange-alt text-sm" />
-            </button>
+    <form ref={formRef} onSubmit={handleSubmit} noValidate>
+      <div className="grid gap-x-3 gap-y-4 items-start grid-cols-2
+                      md:grid-cols-6 xl:grid-cols-[minmax(0,1fr)_2.75rem_minmax(0,1fr)_11rem_8.5rem_8.5rem_auto]">
+        <div className="col-span-2 flex gap-2 md:col-span-3 xl:contents">
+          <div className="flex-1 min-w-0">
+            <AirportInput id="from-f-d" field="from" error={errorOf('from')} label="From" value={from} onChange={changed(setFrom)} placeholder="City or airport" />
           </div>
-          <AirportInput id="to-f-d" field="to" error={errorOf('to')} label="To" icon="fa-plane-arrival" value={to} onChange={changed(setTo)} placeholder="City or airport" />
+          {/* Level with the field, below its label */}
+          <div className="pt-[31px]">{swapButton}</div>
         </div>
-
-        {/* Mobile stack */}
-        <div className="md:hidden space-y-2">
-          <AirportInput id="from-f-m" field="from" error={errorOf('from')} label="From" icon="fa-plane-departure" value={from} onChange={changed(setFrom)} placeholder="Departure city or airport" />
-          {/* Centered swap divider */}
-          <div className="flex items-center gap-3">
-            <div className="flex-1 h-px bg-gray-100 dark:bg-gray-700" />
-            <button
-              type="button"
-              onClick={handleSwap}
-              aria-label="Swap departure and destination"
-              className="w-11 h-11 bg-white dark:bg-gray-700 border border-field
-                         rounded-full shadow-sm flex items-center justify-center text-brand-500
-                         hover:bg-brand-50 hover:border-brand-300 hover:shadow-md
-                         active:scale-95 transition-all duration-200 flex-shrink-0"
-            >
-              <i className="fas fa-exchange-alt text-sm" />
-            </button>
-            <div className="flex-1 h-px bg-gray-100 dark:bg-gray-700" />
-          </div>
-          <AirportInput id="to-f-m" field="to" error={errorOf('to')} label="To" icon="fa-plane-arrival" value={to} onChange={changed(setTo)} placeholder="Destination city or airport" />
+        <div className="col-span-2 md:col-span-3 xl:col-span-1 min-w-0">
+          <AirportInput id="to-f-d" field="to" error={errorOf('to')} label="To" value={to} onChange={changed(setTo)} placeholder="City or airport" />
         </div>
-      </div>
-
-      {/* ── DATE / ADULTS / CHILDREN
-            Mobile:  DATE full-width, then ADULTS + CHILDREN side-by-side (2 cols)
-            Desktop: 3 equal columns
-      ── */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 items-start">
-        {/* Date — spans full width on mobile */}
-        <div className="col-span-2 md:col-span-1">
-          <label htmlFor="travel-date" className="block text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-wider mb-1.5">
-            Travel date
-          </label>
-          <CustomDatePicker
-            id="travel-date"
-            value={date}
-            onChange={changed(setDate)}
-            min={today}
-            placeholder="Select travel date"
-            field="date"
-            invalid={!!errorOf('date')}
-            describedBy={errorOf('date') ? 'travel-date-error' : undefined}
-          />
+        <div className="col-span-2 xl:col-span-1">
+          <label htmlFor="travel-date" className="label">Travel date</label>
+          <CustomDatePicker id="travel-date" value={date} onChange={changed(setDate)} min={today} placeholder="Choose a date" field="date"
+            invalid={!!errorOf('date')} describedBy={errorOf('date') ? 'travel-date-error' : undefined} />
           {errorOf('date') && <ErrorText id="travel-date-error">{errorOf('date')}</ErrorText>}
         </div>
-
-        {/* Adults */}
-        <Stepper
-          label="Adults" min={1} max={9}
-          value={adults} onChange={setAdults}
-          sublabel={(n) => n === 1 ? '1 Adult' : `${n} Adults`}
-        />
-
-        {/* Children */}
-        <Stepper
-          label="Children" min={0} max={9}
-          value={children} onChange={setChildren}
-          sublabel={(n) => n === 0 ? 'None' : n === 1 ? '1 Child' : `${n} Children`}
-        />
+        <Stepper label="Adults" min={1} max={9} value={adults} onChange={setAdults} />
+        <Stepper label="Children" min={0} max={9} value={children} onChange={setChildren} />
+        <div className="col-span-2 xl:col-span-1 md:pt-[28px]">
+          <button type="submit" disabled={loading} className="btn btn-primary w-full">{loading ? 'Searching' : 'Search flights'}</button>
+        </div>
       </div>
 
-      {!forAgent && adults + children >= GROUP_HINT_FROM && (
-        <p className="text-sm text-gray-600 dark:text-gray-300">
-          <i className="fas fa-users text-brand-500 text-xs mr-1.5" />
-          Travelling as a group or for a wedding?{' '}
-          <Link to="/group-booking" className="font-semibold text-brand-600 dark:text-brand-400 underline">Get one quote for everyone</Link>
-        </p>
+      {!forAgent && (
+        <div className="mt-4 space-y-2">
+          {adults + children >= GROUP_HINT_FROM && (
+            <p>
+              Travelling as a group or for a wedding?{' '}
+              <Link to="/group-booking" className="link">Get one quote for everyone</Link>
+            </p>
+          )}
+          {children > 0 && <p className="help">Travelling with a baby? Leave the baby out here and tell us when you enquire.</p>}
+          <CouponField entry={couponEntry} />
+        </div>
       )}
-
-      {!forAgent && <CouponField entry={couponEntry} />}
-
-      {/* ── Search CTA — full width on all screen sizes ── */}
-      <div className="pt-1">
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full py-4 bg-gradient-to-r from-brand-600 to-brand-500
-                     hover:from-brand-700 hover:to-brand-600
-                     text-white font-bold text-base rounded-2xl
-                     shadow-lg shadow-brand-500/25
-                     hover:shadow-xl hover:shadow-brand-500/30
-                     hover:-translate-y-0.5 active:translate-y-0 active:shadow-md
-                     flex items-center justify-center gap-2.5
-                     transition-all duration-200
-                     disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none"
-        >
-          {loading
-            ? <><i className="fas fa-circle-notch fa-spin" />Searching...</>
-            : <><i className="fas fa-search text-sm" />Search flights</>}
-        </button>
-      </div>
     </form>
   )
 }

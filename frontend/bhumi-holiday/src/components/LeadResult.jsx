@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { waLink } from '../utils/constants'
+import CopyButton from './CopyButton'
 
 /**
  * Takes the place of a form once its enquiry was sent: the enquiry number and reply time, or,
@@ -19,57 +20,51 @@ export default function LeadResult({ lead, message, hasQuote = false, onRetry, r
   // The button that had the focus is gone, and screen readers would otherwise say nothing.
   useEffect(() => { headingRef.current?.focus() }, [])
 
-  const linkCls = 'text-sm font-semibold text-brand-600 dark:text-brand-400 underline py-1.5'
-
   return (
-    <div role={saved ? 'status' : 'alert'} className="text-center py-2">
-      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4
-        ${saved ? 'bg-emerald-100 dark:bg-emerald-900/30' : 'bg-amber-100 dark:bg-amber-900/30'}`}>
-        <i className={`fas text-2xl ${saved
-          ? 'fa-check text-emerald-600 dark:text-emerald-400'
-          : 'fa-exclamation text-amber-600 dark:text-amber-400'}`} />
-      </div>
-
-      <h2 ref={headingRef} tabIndex={-1} className="text-xl font-bold text-gray-900 dark:text-white outline-none">
+    <div role={saved ? 'status' : 'alert'}>
+      <h2 ref={headingRef} tabIndex={-1} className="head-3 outline-none">
         {saved ? 'We have your enquiry' : "We couldn't save your details"}
       </h2>
 
       {saved ? (
         <>
-          <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
-            Your enquiry number is{' '}
-            <strong className="font-mono text-base text-gray-900 dark:text-white whitespace-nowrap">{state.number}</strong>
-          </p>
-          <p className="text-base font-semibold text-gray-900 dark:text-white mt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-y border-line py-4 mt-5">
+            <p className="text-sm text-ink-2">
+              Your enquiry number is{' '}
+              <strong className="block text-2xl font-semibold text-ink whitespace-nowrap">{state.number}</strong>
+            </p>
+            <CopyButton value={state.number} label="Copy enquiry number" />
+          </div>
+          <p className="text-lg font-semibold mt-5">
             {state.by ? `We'll reply ${state.by}.` : "We'll reply during our office hours."}
           </p>
-          <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
-            Our first reply comes within this time. The full price may take longer.
+          <p className="text-ink-2 mt-1">
+            Our first reply comes within this time. The full price may take longer. We have your number, so you do not need to wait here.
           </p>
           {hasQuote && (
-            <p className="text-sm text-gray-600 dark:text-gray-300 mt-3">
-              Please attach your quote in the WhatsApp chat. A photo or PDF is fine.
+            <p className="mt-4">
+              <span className="marked">Please attach your quote</span> in the WhatsApp chat. A photo or PDF is fine.
             </p>
           )}
         </>
       ) : (
-        <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
+        <p className="text-ink-2 mt-3">
           {state.reason || 'Something went wrong on our side.'} You can still send your details on WhatsApp.
         </p>
       )}
 
-      <a href={waLink(message(saved ? state.number : null))} target="_blank" rel="noopener noreferrer" data-avoid-fab
-        className="btn-whatsapp w-full justify-center py-3.5 text-base mt-5">
+      <a href={waLink(message(saved ? state.number : null))} target="_blank" rel="noopener noreferrer"
+        className="btn btn-whatsapp w-full mt-6">
         <i className="fab fa-whatsapp text-xl" />Open WhatsApp
       </a>
 
-      <div className="flex flex-wrap justify-center gap-x-6 mt-2">
+      <div className="flex flex-wrap gap-x-6 mt-4">
         {saved
-          ? <button type="button" onClick={reset} className={linkCls}>{resetLabel}</button>
+          ? <button type="button" onClick={reset} className="link tap">{resetLabel}</button>
           : (
             <>
-              {!state.reason && <button type="button" onClick={onRetry} className={linkCls}>Try saving again</button>}
-              <button type="button" onClick={edit} className={linkCls}>Back to the form</button>
+              {!state.reason && <button type="button" onClick={onRetry} className="link tap">Try saving again</button>}
+              <button type="button" onClick={edit} className="link tap">Back to the form</button>
             </>
           )}
       </div>

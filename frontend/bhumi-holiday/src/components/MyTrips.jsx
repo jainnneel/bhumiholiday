@@ -3,13 +3,13 @@ import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useAuth } from '../store/AuthContext'
 import { ticketAPI, isSignInExpired } from '../services/api'
+import CopyButton from './CopyButton'
+import Notice from './Notice'
 import { waLink } from '../utils/constants'
 import { saveFile } from '../utils/saveFile'
 import {
-  splitTrips, countdown, formatDay, formatMoment, checkIn, ticketAirline, checkInReminderIcs,
+  splitTrips, countdown, formatDay, formatMoment, checkIn, ticketAirline, checkInReminderIcs, tripTitle,
 } from '../utils/tripUtils'
-
-const cardCls = 'bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700'
 
 /** What the traveller can do about check-in right now. */
 function CheckInReminder({ trip, now }) {
@@ -20,50 +20,43 @@ function CheckInReminder({ trip, now }) {
     const saveReminder = () =>
       saveFile(new Blob([checkInReminderIcs(trip, now)], { type: 'text/calendar' }), `check-in-${trip.pnr}.ics`)
     return (
-      <div className="rounded-xl bg-brand-50 dark:bg-brand-900/20 p-4">
-        <p className="text-sm font-bold text-gray-900 dark:text-white">Web check-in opens {formatMoment(opensAt)}</p>
-        <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5 mb-3">
-          Save a reminder and your phone will alert you when it opens.
-        </p>
-        <button onClick={saveReminder} className="btn-secondary !py-2 !px-4 text-sm">
-          <i className="fas fa-bell text-xs" />Add reminder to calendar
-        </button>
-      </div>
+      <Notice title={`Web check-in opens ${formatMoment(opensAt)}`}>
+        <p>Save a reminder and your phone will alert you when it opens.</p>
+        <button type="button" onClick={saveReminder} className="btn btn-secondary btn-sm mt-3">Add reminder to calendar</button>
+      </Notice>
     )
   }
 
   if (state === 'open') {
     return (
-      <div className="rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 p-4">
-        <p className="text-sm font-bold text-emerald-800 dark:text-emerald-300">Time to check in</p>
-        <p className="text-sm text-gray-700 dark:text-gray-200 mt-0.5">
-          Most airlines close web check-in an hour before departure, at {formatMoment(closesAt)}. Have your PNR ready.
-        </p>
-        {airline ? (
-          <a href={airline.url} target="_blank" rel="noopener noreferrer" className="btn-primary !py-2 !px-4 text-sm mt-3">
-            Check in with {airline.name}<i className="fas fa-external-link-alt text-xs" />
-          </a>
-        ) : (
-          <p className="text-sm text-gray-700 dark:text-gray-200 mt-1">Check in on the airline&apos;s own website.</p>
-        )}
-      </div>
+      <Notice tone="done" title="Time to check in">
+        <p>Most airlines close web check-in an hour before departure, at {formatMoment(closesAt)}. Have your PNR ready.</p>
+        {airline
+          ? <a href={airline.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm mt-3">Check in with {airline.name}</a>
+          : <p className="mt-1">Check in on the airline&apos;s own website.</p>}
+      </Notice>
+    )
+  }
+
+  if (state === 'left') {
+    return (
+      <Notice tone="wait" title={`Planned departure was ${formatMoment(trip.departure)}`}>
+        <p>Is the flight late? The screens at the airport have the new time.</p>
+      </Notice>
     )
   }
 
   return (
-    <div className="rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 p-4">
-      <p className="text-sm font-bold text-amber-800 dark:text-amber-300">Web check-in has probably closed</p>
-      <p className="text-sm text-gray-700 dark:text-gray-200 mt-0.5">Go to the airline&apos;s counter at the airport now.</p>
-    </div>
+    <Notice tone="wait" title="Web check-in has probably closed">
+      <p>Go to the airline&apos;s counter at the airport now.</p>
+    </Notice>
   )
 }
 
 function DownloadButton({ ticket, onDownload, downloading, className }) {
-  const busy = downloading === ticket.id
   return (
-    <button onClick={() => onDownload(ticket)} disabled={busy} className={className}>
-      <i className={`fas ${busy ? 'fa-circle-notch fa-spin' : 'fa-download'}`} />
-      {busy ? 'Downloading…' : 'Download'}<span className="sr-only"> ticket {ticket.pnr}</span>
+    <button type="button" onClick={() => onDownload(ticket)} disabled={downloading === ticket.id} className={className}>
+      {downloading === ticket.id ? 'Downloading' : 'Download ticket'}<span className="sr-only"> {ticket.pnr}</span>
     </button>
   )
 }
@@ -72,39 +65,35 @@ function NextTrip({ trip, now, onDownload, downloading }) {
   const helpMessage = `Hi Bhumi Holidays, I need help with my trip: ${trip.route}, ${formatDay(trip.departure)}, PNR ${trip.pnr}.`
 
   return (
-    <article className={`${cardCls} overflow-hidden`}>
-      <div className="bg-gradient-to-r from-brand-700 to-brand-500 text-white px-5 sm:px-6 py-4 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm text-white/85">Your next trip</p>
-          <h3 className="text-2xl font-black truncate">{trip.toCity || trip.route}</h3>
+    <article>
+      <div className="on-dark rounded p-5 sm:p-8">
+        <div className="flex items-start justify-between gap-4">
+          <h2 className="head-2">{tripTitle(trip)}</h2>
+          <span className="marked font-semibold whitespace-nowrap mt-1">{countdown(trip.departure, now)}</span>
         </div>
-        <span className="flex-shrink-0 bg-white/20 rounded-full px-3 py-1 text-sm font-bold">{countdown(trip.departure, now)}</span>
-      </div>
+        <p className="text-lg mt-3">
+          {formatDay(trip.departure)}, {trip.arrivalTime ? `${trip.departureTime} to ${trip.arrivalTime}` : trip.departureTime}
+          <span className="block text-umber-on-2">{trip.flightLabel || trip.flightName}</span>
+        </p>
 
-      <div className="p-5 sm:p-6 space-y-5">
-        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
-          {[
-            ['Date',    formatDay(trip.departure)],
-            ['Time',    trip.arrivalTime ? `${trip.departureTime} – ${trip.arrivalTime}` : trip.departureTime],
-            ['Flight',  trip.flightLabel || trip.flightName],
-            ['PNR',     trip.pnr],
-          ].map(([label, value]) => (
-            <div key={label} className="min-w-0">
-              <dt className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">{label}</dt>
-              <dd className="font-bold text-gray-900 dark:text-white break-words">{value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <CheckInReminder trip={trip} now={now} />
-
-        <div className="flex flex-wrap gap-3">
-          <DownloadButton ticket={trip} onDownload={onDownload} downloading={downloading} className="btn-primary !py-2.5 text-sm" />
-          <a href={waLink(helpMessage)} target="_blank" rel="noopener noreferrer" className="btn-secondary !py-2.5 text-sm">
-            <i className="fab fa-whatsapp text-base" />Get help with this trip
-          </a>
+        {/* What the airline asks for, at the counter and on its website */}
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 mt-6">
+          <p>
+            <span className="block text-sm text-umber-on-2">Booking code (PNR)</span>
+            <strong className="block text-5xl font-semibold leading-none mt-1 select-all break-all">{trip.pnr}</strong>
+          </p>
+          <CopyButton value={trip.pnr} label="Copy booking code" className="btn btn-sm border-umber-on text-umber-on hover:bg-umber-on hover:text-umber" />
         </div>
       </div>
+
+      <div className="flex flex-wrap gap-3 my-5">
+        <DownloadButton ticket={trip} onDownload={onDownload} downloading={downloading} className="btn btn-primary" />
+        <a href={waLink(helpMessage)} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
+          <i className="fab fa-whatsapp text-xl" />Get help with this trip
+        </a>
+      </div>
+
+      <CheckInReminder trip={trip} now={now} />
     </article>
   )
 }
@@ -113,21 +102,18 @@ function TripList({ title, trips, onDownload, downloading }) {
   if (trips.length === 0) return null
   return (
     <section>
-      <h3 className="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{title}</h3>
-      <ul className={`${cardCls} px-5 divide-y divide-gray-100 dark:divide-gray-700`}>
+      <h2 className="head-3 mb-3">{title}</h2>
+      <ul className="rows">
         {trips.map((trip) => (
-          <li key={trip.id} className="flex items-center justify-between gap-3 py-3">
+          <li key={trip.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
             <div className="min-w-0">
-              <p className="text-sm font-bold text-gray-900 dark:text-white truncate">
-                {trip.toCity ? `${trip.fromCity || ''} to ${trip.toCity}` : trip.route || 'Flight ticket'}
-              </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                {trip.departure ? `${formatDay(trip.departure)}, ${trip.departureTime}` : 'Travel date is on the ticket'}
-                {' · '}{trip.flightName}{' · '}PNR {trip.pnr}
+              <p className="font-semibold">{tripTitle(trip)}</p>
+              <p className="text-sm text-ink-2">
+                {trip.departure ? `${formatDay(trip.departure)}, ${trip.departureTime}` : 'Travel date is on the ticket'}.{' '}
+                {trip.flightName}. PNR <span className="font-semibold text-ink">{trip.pnr}</span>
               </p>
             </div>
-            <DownloadButton ticket={trip} onDownload={onDownload} downloading={downloading}
-              className="flex-shrink-0 flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-brand-300 dark:border-brand-600 text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-colors disabled:opacity-50" />
+            <DownloadButton ticket={trip} onDownload={onDownload} downloading={downloading} className="btn btn-secondary btn-sm" />
           </li>
         ))}
       </ul>
@@ -135,11 +121,12 @@ function TripList({ title, trips, onDownload, downloading }) {
   )
 }
 
-function Message({ children, action }) {
+function Message({ title, children, action }) {
   return (
-    <div className={`${cardCls} p-6 text-center`}>
-      <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{children}</p>
-      {action}
+    <div className="panel">
+      <h2 className="head-3">{title}</h2>
+      {children && <p className="text-ink-2 mt-2">{children}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   )
 }
@@ -175,10 +162,10 @@ export default function MyTrips() {
     try {
       const res = await ticketAPI.downloadById(id)
       saveFile(new Blob([res.data], { type: 'application/pdf' }), `E-Ticket_${pnr}.pdf`)
-      toast.success('Ticket downloaded!')
+      toast.success('Ticket downloaded')
     } catch (err) {
       if (isSignInExpired(err)) setStatus('signed-out')
-      else toast.error('Failed to download ticket.')
+      else toast.error('Could not download the ticket. Please try again.')
     } finally {
       setDownloading(null)
     }
@@ -190,48 +177,40 @@ export default function MyTrips() {
   const [next, ...later] = upcoming
   const listProps = { onDownload: handleDownload, downloading }
 
+  const searchLink = <Link to="/search" className="btn btn-primary">Search flights</Link>
+
+  if (status === 'loading') {
+    return (
+      <div role="status" className="space-y-4">
+        <span className="sr-only">Loading your trips</span>
+        <div className="skeleton h-56" />
+        <div className="skeleton h-12 w-64 max-w-full" />
+      </div>
+    )
+  }
+  if (status === 'signed-out') {
+    return (
+      <Message title="Your sign-in has expired" action={<button type="button" onClick={signInAgain} className="btn btn-primary">Sign in again</button>}>
+        Sign in again to see your trips and tickets.
+      </Message>
+    )
+  }
+  if (status === 'failed') {
+    return <Message title="We couldn't load your trips" action={<button type="button" onClick={load} className="btn btn-primary">Try again</button>} />
+  }
+  if (tickets.length === 0) {
+    return (
+      <Message title="No trips yet" action={searchLink}>
+        Tickets made for {user?.email} show up here, with a check-in reminder. Sent an enquiry? We answer on WhatsApp. It does not show here.
+      </Message>
+    )
+  }
   return (
-    <section aria-labelledby="my-trips-title">
-      <h2 id="my-trips-title" className="text-lg font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-        <i className="fas fa-suitcase-rolling text-brand-500" />My trips
-      </h2>
-
-      {status === 'loading' && (
-        <div className={`${cardCls} p-6 space-y-3`} aria-label="Loading your trips">
-          <div className="h-5 w-48 rounded shimmer dark:bg-gray-700" />
-          <div className="h-4 w-64 max-w-full rounded shimmer dark:bg-gray-700" />
-          <div className="h-4 w-40 rounded shimmer dark:bg-gray-700" />
-        </div>
-      )}
-
-      {status === 'signed-out' && (
-        <Message action={<button onClick={signInAgain} className="btn-primary text-sm">Sign in again</button>}>
-          Your sign-in has expired. Sign in again to see your trips and tickets.
-        </Message>
-      )}
-
-      {status === 'failed' && (
-        <Message action={<button onClick={load} className="btn-secondary text-sm">Try again</button>}>
-          We couldn&apos;t load your trips.
-        </Message>
-      )}
-
-      {status === 'ready' && tickets.length === 0 && (
-        <Message action={<Link to="/search" className="btn-primary text-sm"><i className="fas fa-search" />Search flights</Link>}>
-          No trips yet. Tickets made for {user?.email} show up here, with a check-in reminder.
-        </Message>
-      )}
-
-      {status === 'ready' && tickets.length > 0 && (
-        <div className="space-y-5">
-          {next
-            ? <NextTrip trip={next} now={now} {...listProps} />
-            : <Message action={<Link to="/search" className="btn-primary text-sm"><i className="fas fa-search" />Search flights</Link>}>No upcoming trip.</Message>}
-          <TripList title="After that"    trips={later}   {...listProps} />
-          <TripList title="Older tickets" trips={undated} {...listProps} />
-          <TripList title="Past trips"    trips={past}    {...listProps} />
-        </div>
-      )}
-    </section>
+    <div className="space-y-12">
+      {next ? <NextTrip trip={next} now={now} {...listProps} /> : <Message title="No upcoming trip" action={searchLink} />}
+      <TripList title="After that"    trips={later}   {...listProps} />
+      <TripList title="Older tickets" trips={undated} {...listProps} />
+      <TripList title="Past trips"    trips={past}    {...listProps} />
+    </div>
   )
 }

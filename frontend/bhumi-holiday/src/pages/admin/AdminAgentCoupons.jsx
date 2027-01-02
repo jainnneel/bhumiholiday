@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import FormField from '../../components/FormField'
+import Notice from '../../components/Notice'
 import { adminAPI } from '../../services/api'
 import { couponTerms, dayText, discountText, SERVICE_NAMES } from '../../utils/agentUtils'
 import { localIsoDate } from '../../utils/flightUtils'
 import usePageMeta from '../../utils/usePageMeta'
 import { showAdminError } from './adminMessages'
 
-const cardCls = 'bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700'
 const KINDS = [
   { value: 'percent',   label: 'Percentage' },
   { value: 'booking',   label: 'Rupees per booking' },
@@ -81,44 +81,43 @@ function GroupForm({ groups, agents, onSaved }) {
   }))
 
   return (
-    <section className={`${cardCls} p-5`}>
-      <div className="flex items-center justify-between mb-2">
-        <h2 className="font-bold text-gray-900 dark:text-white">Groups</h2>
-        {!form && <button onClick={() => setForm({ id: null, name: '', agentIds: [] })} className="text-sm font-semibold text-brand-600 dark:text-brand-400">New group</button>}
+    <section>
+      <div className="flex items-center justify-between gap-4 mb-2">
+        <h2 className="head-3">Groups</h2>
+        {!form && <button type="button" onClick={() => setForm({ id: null, name: '', agentIds: [] })} className="link tap">New group</button>}
       </div>
       {form ? (
-        <form onSubmit={save} className="space-y-3">
+        <form onSubmit={save} className="panel !p-5 space-y-4">
           <FormField id="group-name" label="Name">
-            <input id="group-name" maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="input-premium" />
+            <input id="group-name" maxLength={80} autoFocus value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="field field-sm" />
           </FormField>
           <fieldset>
-            <legend className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Members</legend>
-            <div className="max-h-48 overflow-y-auto space-y-1.5">
+            <legend className="label">Members</legend>
+            <div className="max-h-60 overflow-y-auto">
               {agents.map((agent) => (
-                <label key={agent.id} className="flex items-center gap-2.5 text-sm text-gray-800 dark:text-gray-100 cursor-pointer">
-                  <input type="checkbox" checked={form.agentIds.includes(agent.id)} onChange={() => toggle(agent.id)} className="w-4 h-4 accent-brand-600" />
-                  <span className="min-w-0 break-words">{agent.agencyName} <span className="text-gray-600 dark:text-gray-300">({agent.email})</span></span>
+                <label key={agent.id} className="flex items-center gap-3 min-h-[44px] text-sm cursor-pointer">
+                  <input type="checkbox" checked={form.agentIds.includes(agent.id)} onChange={() => toggle(agent.id)} className="check !mt-0" />
+                  <span className="min-w-0 break-words">{agent.agencyName} <span className="text-ink-2">({agent.email})</span></span>
                 </label>
               ))}
-              {!agents.length && <p className="text-sm text-gray-600 dark:text-gray-300">No approved agents yet.</p>}
+              {!agents.length && <p className="text-sm text-ink-2">No approved agents yet.</p>}
             </div>
           </fieldset>
           <div className="flex gap-2">
-            <button type="submit" disabled={saving} className="btn-primary !py-2 !px-4 text-sm">Save group</button>
-            <button type="button" onClick={() => setForm(null)} className="btn-ghost text-sm">Cancel</button>
+            <button type="submit" disabled={saving} className="btn btn-primary btn-sm">Save group</button>
+            <button type="button" onClick={() => setForm(null)} className="btn btn-ghost btn-sm">Cancel</button>
           </div>
         </form>
-      ) : (
-        <ul className="divide-y divide-gray-100 dark:divide-gray-700">
+      ) : groups.length ? (
+        <ul className="rows">
           {groups.map((group) => (
-            <li key={group.id} className="flex items-center justify-between py-2 text-sm">
-              <span className="text-gray-900 dark:text-white">{group.name} <span className="text-gray-500 dark:text-gray-400">({group.agentIds.length})</span></span>
-              <button onClick={() => setForm(group)} aria-label={`Change ${group.name}`} className="font-semibold text-brand-600 dark:text-brand-400">Change</button>
+            <li key={group.id} className="flex items-center justify-between gap-4 py-1.5">
+              <span>{group.name} <span className="text-ink-2">({group.agentIds.length})</span></span>
+              <button type="button" onClick={() => setForm(group)} className="link tap my-0">Change<span className="sr-only"> {group.name}</span></button>
             </li>
           ))}
-          {!groups.length && <li className="text-sm text-gray-600 dark:text-gray-300 py-1">A group lets several agents share one coupon.</li>}
         </ul>
-      )}
+      ) : <p className="text-ink-2">A group lets several agents share one coupon.</p>}
     </section>
   )
 }
@@ -176,8 +175,8 @@ export default function AdminAgentCoupons() {
     }
   }
 
-  if (failed) return <p role="alert" className="text-sm text-red-700 dark:text-red-400">Could not load the agent coupons. Reload the page to try again.</p>
-  if (!coupons) return <p className="text-sm text-gray-500 dark:text-gray-400">Loading</p>
+  if (failed) return <Notice tone="error" role="alert">Could not load the agent coupons. Reload the page to try again.</Notice>
+  if (!coupons) return <p className="text-ink-2">Loading</p>
 
   const caps = { FLIGHT: settings.maxFlightPercent, HOTEL: settings.maxHotelPercent, PACKAGE: settings.maxPackagePercent }
   const cap = caps[form.service]
@@ -186,41 +185,41 @@ export default function AdminAgentCoupons() {
   const stateOf = (c) => (!c.active ? 'Stopped' : c.endDate < today ? 'Expired' : c.startDate > today ? `Starts ${dayText(c.startDate)}` : 'Active')
   const input = (key, label, props = {}) => (
     <FormField id={`ac-${key}`} label={label}>
-      <input id={`ac-${key}`} value={form[key]} onChange={set(key)} className="input-premium dark:[color-scheme:dark]" {...props} />
+      <input id={`ac-${key}`} value={form[key]} onChange={set(key)} className="field field-sm dark:[color-scheme:dark]" {...props} />
     </FormField>
   )
 
   return (
     <>
-      <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-4">Agent coupons</h1>
-      <div className="grid grid-cols-1 lg:grid-cols-[23rem_1fr] gap-6 items-start">
-        <div className="space-y-6">
-          <form onSubmit={save} noValidate className={`${cardCls} p-5 space-y-4`}>
-            <h2 className="font-bold text-gray-900 dark:text-white">New agent coupon</h2>
+      <h1 className="head-app mb-6">Agent coupons</h1>
+      <div className="grid grid-cols-1 lg:grid-cols-[23rem_minmax(0,1fr)] gap-12 items-start">
+        <div className="space-y-10">
+          <form onSubmit={save} noValidate className="panel !p-5 space-y-4">
+            <h2 className="head-3">New agent coupon</h2>
             <FormField id="ac-holder" label="For">
-              <select id="ac-holder" value={form.holder} onChange={set('holder')} className="input-premium">
+              <select id="ac-holder" value={form.holder} onChange={set('holder')} className="field field-sm">
                 <option value="">Choose an agent or group</option>
                 {agents.length > 0 && <optgroup label="Agents">{agents.map((a) => <option key={a.id} value={`agent:${a.id}`}>{a.agencyName} ({a.email})</option>)}</optgroup>}
                 {groups.length > 0 && <optgroup label="Groups">{groups.map((g) => <option key={g.id} value={`group:${g.id}`}>{g.name}</option>)}</optgroup>}
               </select>
             </FormField>
-            {input('code', 'Code', { maxLength: 40, autoComplete: 'off', className: 'input-premium font-mono' })}
+            {input('code', 'Code', { maxLength: 40, autoComplete: 'off' })}
             <div className="grid grid-cols-2 gap-3">
               <FormField id="ac-service" label="Service">
-                <select id="ac-service" value={form.service} onChange={set('service')} className="input-premium">
+                <select id="ac-service" value={form.service} onChange={set('service')} className="field field-sm">
                   {Object.entries(SERVICE_NAMES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </FormField>
               <FormField id="ac-kind" label="Discount as">
-                <select id="ac-kind" value={form.kind} onChange={set('kind')} className="input-premium">
+                <select id="ac-kind" value={form.kind} onChange={set('kind')} className="field field-sm">
                   {KINDS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </FormField>
             </div>
-            {input('value', form.kind === 'percent' ? 'Percentage off' : 'Rupees off', { inputMode: 'decimal', maxLength: 10 })}
-            <p className="text-xs text-gray-600 dark:text-gray-300 !mt-2">
-              Whatever you enter, a discount never takes more than {Number(cap)}% off. You can change that in Settings.
-            </p>
+            <div>
+              {input('value', form.kind === 'percent' ? 'Percentage off' : 'Rupees off', { inputMode: 'decimal', maxLength: 10 })}
+              <p className="help mt-1.5">Whatever you enter, a discount never takes more than {Number(cap)}% off. You can change that in Settings.</p>
+            </div>
             <div className="grid grid-cols-2 gap-3">
               {input('maxDiscount', 'Largest discount, ₹', { inputMode: 'decimal', maxLength: 10, placeholder: 'No limit' })}
               {input('minBookingValue', 'Smallest booking, ₹', { inputMode: 'decimal', maxLength: 10, placeholder: 'Any' })}
@@ -229,46 +228,45 @@ export default function AdminAgentCoupons() {
               {input('totalLimit', 'Bookings in total', { inputMode: 'numeric', maxLength: 5, placeholder: 'No limit' })}
               {input('limitPerAgent', 'Bookings per agent', { inputMode: 'numeric', maxLength: 5, placeholder: 'No limit' })}
             </div>
-            {problem && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{problem}</p>}
-            <button type="submit" disabled={saving} className="btn-primary w-full !py-2.5 text-sm">{saving ? 'Saving' : 'Create coupon'}</button>
+            {problem && <p role="alert" className="text-sm text-error">{problem}</p>}
+            <button type="submit" disabled={saving} className="btn btn-primary w-full">{saving ? 'Saving' : 'Create coupon'}</button>
           </form>
           <GroupForm groups={groups} agents={agents} onSaved={loadGroups} />
         </div>
 
         <section aria-label="All agent coupons">
-          {!coupons.length && <p className="text-sm text-gray-600 dark:text-gray-300">No agent coupons yet. Agents see normal prices until you add one.</p>}
-          <ul className="space-y-2">
-            {coupons.map((c) => (
-              <li key={c.id} className={`${cardCls} p-4 flex items-start justify-between gap-4`}>
-                <div className="min-w-0">
-                  <p className="font-bold text-gray-900 dark:text-white break-words">
-                    {discountText(isCapped(c) ? { ...c, value: caps[c.service] } : c)}, {SERVICE_NAMES[c.service].toLowerCase()}
-                  </p>
-                  {isCapped(c) && (
-                    <p className="text-sm text-amber-800 dark:text-amber-300">Entered as {Number(c.value)}%, limited to {Number(caps[c.service])}% in Settings.</p>
-                  )}
-                  <p className="text-sm text-gray-700 dark:text-gray-200 break-words">For {c.holder}. <span className="font-mono">{c.code}</span></p>
-                  <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
-                    {[
-                      `${dayText(c.startDate)} to ${dayText(c.endDate)}`,
-                      ...couponTerms(c),
-                      `${c.uses}${c.totalLimit ? ` of ${c.totalLimit}` : ''} used or reserved`,
-                      c.limitPerAgent && `${c.limitPerAgent} per agent`,
-                    ].filter(Boolean).join('. ')}.
-                  </p>
-                </div>
-                <div className="text-right flex-shrink-0">
-                  <p className={`text-sm font-bold ${stateOf(c) === 'Active' ? 'text-emerald-700 dark:text-emerald-400' : 'text-gray-600 dark:text-gray-300'}`}>{stateOf(c)}</p>
-                  {c.endDate >= today && (
-                    <button onClick={() => setActive(c, !c.active)} aria-label={`${c.active ? 'Stop' : 'Start'} ${c.code}`}
-                      className={`text-sm font-semibold py-1 ${c.active ? 'text-red-700 dark:text-red-400' : 'text-brand-600 dark:text-brand-400'}`}>
-                      {c.active ? 'Stop' : 'Start again'}
-                    </button>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
+          {!coupons.length && <p className="text-ink-2">No agent coupons yet. Agents see normal prices until you add one.</p>}
+          {coupons.length > 0 && (
+            <ul className="rows">
+              {coupons.map((c) => (
+                <li key={c.id} className="flex items-start justify-between gap-4 py-4">
+                  <div className="min-w-0">
+                    <p className="font-semibold break-words">
+                      {discountText(isCapped(c) ? { ...c, value: caps[c.service] } : c)}, {SERVICE_NAMES[c.service].toLowerCase()}
+                    </p>
+                    {isCapped(c) && <p className="text-sm text-wait">Entered as {Number(c.value)}%, limited to {Number(caps[c.service])}% in Settings.</p>}
+                    <p className="break-words">{c.code}, for {c.holder}</p>
+                    <p className="text-sm text-ink-2 mt-1">
+                      {[
+                        `${dayText(c.startDate)} to ${dayText(c.endDate)}`,
+                        ...couponTerms(c),
+                        `${c.uses}${c.totalLimit ? ` of ${c.totalLimit}` : ''} used or reserved`,
+                        c.limitPerAgent && `${c.limitPerAgent} per agent`,
+                      ].filter(Boolean).join('. ')}.
+                    </p>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <span className={`status ${stateOf(c) === 'Active' ? 'status-done' : 'status-idle'}`}>{stateOf(c)}</span>
+                    {c.endDate >= today && (
+                      <button type="button" onClick={() => setActive(c, !c.active)} className={`block ml-auto min-h-[44px] text-sm font-semibold underline underline-offset-2 ${c.active ? 'text-error' : 'text-link'}`}>
+                        {c.active ? 'Stop' : 'Start again'}<span className="sr-only"> {c.code}</span>
+                      </button>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
     </>

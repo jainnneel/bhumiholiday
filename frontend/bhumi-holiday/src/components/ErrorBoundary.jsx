@@ -24,21 +24,18 @@ export default class ErrorBoundary extends Component {
     if (!this.state.hasError) return this.props.children
 
     return (
-      <main id="content" className="min-h-screen flex items-center justify-center bg-gray-50 px-6 text-center">
-        <div className="max-w-md">
-          <img src="/logo-small.png" alt={BRAND.name} className="w-16 h-16 rounded-2xl mx-auto mb-5 object-contain" />
-          <h1 className="text-2xl font-black text-gray-900 mb-2">Something went wrong</h1>
-          <p className="text-gray-500 dark:text-gray-400 mb-6">
-            This page couldn't be displayed. Please go back to the homepage and try again,
-            or message us on WhatsApp if it keeps happening.
-          </p>
-          <div className="flex flex-wrap gap-3 justify-center">
-            <a href="/" className="btn-primary px-6 py-2.5 text-sm">Go to homepage</a>
-            <a href={waLink(WA_MSG_GENERAL)} target="_blank" rel="noopener noreferrer"
-              className="btn-whatsapp px-6 py-2.5 text-sm">
-              <i className="fab fa-whatsapp" />Chat with us
-            </a>
-          </div>
+      <main id="content" className="wrap min-h-dvh flex flex-col justify-center py-16">
+        <img src="/logo-small.png" alt={BRAND.name} className="h-20 w-auto self-start mb-8 dark:brightness-0 dark:invert" />
+        <h1 className="head-page">Something went wrong</h1>
+        <p className="text-lg text-ink-2 max-w-xl mt-4">
+          This page couldn&apos;t be displayed. Please go back to the homepage and try again,
+          or message us on WhatsApp if it keeps happening.
+        </p>
+        <div className="flex flex-wrap gap-3 mt-8">
+          <a href="/" className="btn btn-primary">Go to homepage</a>
+          <a href={waLink(WA_MSG_GENERAL)} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
+            <i className="fab fa-whatsapp text-xl" />Chat with us
+          </a>
         </div>
       </main>
     )

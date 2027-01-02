@@ -45,9 +45,9 @@ export const FULL_ADDRESS = [
 
 /** Shown on the contact page and sent to Google as opening hours (24-hour times). */
 export const BUSINESS_HOURS = [
-  { label: 'Monday – Friday', text: '9:00 am – 8:00 pm',  days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '20:00' },
-  { label: 'Saturday',        text: '9:00 am – 6:00 pm',  days: ['Saturday'], opens: '09:00', closes: '18:00' },
-  { label: 'Sunday',          text: '10:00 am – 4:00 pm', days: ['Sunday'],   opens: '10:00', closes: '16:00' },
+  { label: 'Monday to Friday', text: '9:00 am to 8:00 pm',  days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '20:00' },
+  { label: 'Saturday',        text: '9:00 am to 6:00 pm',  days: ['Saturday'], opens: '09:00', closes: '18:00' },
+  { label: 'Sunday',          text: '10:00 am to 4:00 pm', days: ['Sunday'],   opens: '10:00', closes: '16:00' },
 ]
 
 /** Build a wa.me link with a pre-filled message */

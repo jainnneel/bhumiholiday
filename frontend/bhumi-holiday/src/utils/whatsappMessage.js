@@ -78,6 +78,21 @@ Date: ${formatIsoDate(date)}
 Travellers: ${travellersText(adults, children)}`
 }
 
+/** Asks the team to find a flight that the live search did not show. */
+export function buildTripMessage({ number, from, to, date, adults, children, name, mobile }) {
+  return [
+    enquiryIntro(number),
+    'Please find a flight for this trip:',
+    '',
+    `From: ${from}`,
+    `To: ${to}`,
+    `Date: ${formatIsoDate(date)}`,
+    `Travellers: ${travellersText(adults, children)}`,
+    `Name: ${name}`,
+    `Mobile: ${mobile}`,
+  ].join('\n')
+}
+
 /** Asks for one quote for a whole group. returnDate and notes may be empty. */
 export function buildGroupMessage({ number, occasion, from, to, departDate, returnDate, travellers, name, mobile, notes }) {
   return [
