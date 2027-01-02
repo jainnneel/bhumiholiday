@@ -20,10 +20,10 @@ export default function Dialog({ title, onClose, closeLabel = 'Close', busy = fa
   useBackToClose(true, onClose)
 
   return createPortal(
-    <div className="fixed inset-0 z-[200] bg-scrim flex items-end sm:items-center justify-center sm:p-4"
+    <div className="dialog-scrim fixed inset-0 z-[200] bg-scrim flex items-end sm:items-center justify-center sm:p-4"
       onClick={(e) => e.target === e.currentTarget && close()}>
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
-        className="w-full max-w-lg max-h-[92dvh] flex flex-col bg-paper text-ink rounded outline-none">
+        className="dialog w-full max-w-lg max-h-[92dvh] flex flex-col bg-paper text-ink rounded outline-none">
         <div className="flex items-start justify-between gap-4 px-5 sm:px-6 pt-5 pb-3">
           <h2 id={titleId} className="head-3">{title}</h2>
           <button type="button" onClick={close} disabled={busy} aria-label={closeLabel}

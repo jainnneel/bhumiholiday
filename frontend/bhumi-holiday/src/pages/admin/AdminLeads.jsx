@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
+import ConfirmDialog from '../../components/ConfirmDialog'
 import Notice from '../../components/Notice'
 import Pager from '../../components/Pager'
 import RecordList from '../../components/RecordList'
@@ -203,18 +204,13 @@ function Lead({ lead, now, holidays, onChange, onDelete }) {
       <textarea id={`notes-${lead.id}`} rows={3} maxLength={4000} value={notes} onChange={(e) => setDraft(e.target.value)} onBlur={saveNotes} className="field text-sm" />
       {unsaved !== null && <button type="button" onClick={saveNotes} className="btn btn-primary btn-sm mt-2">Save notes</button>}
 
-      {asking ? (
-        <Notice tone="error" role="group" aria-label="Confirm" className="mt-5" title={`Delete ${lead.enquiryNumber} for good?`}>
+      <button type="button" aria-haspopup="dialog" onClick={() => setAsking(true)} className="tap text-sm font-semibold text-error underline underline-offset-2 mt-4">
+        Delete<span className="sr-only"> {lead.enquiryNumber}</span>
+      </button>
+      {asking && (
+        <ConfirmDialog title={`Delete ${lead.enquiryNumber} for good?`} yes="Yes, delete" busy={saving} onYes={remove} onClose={() => setAsking(false)}>
           <p>The name, number, trip and notes cannot be brought back.</p>
-          <div className="flex flex-wrap gap-3 mt-3">
-            <button type="button" onClick={remove} disabled={saving} className="btn btn-danger btn-sm">Yes, delete</button>
-            <button type="button" onClick={() => setAsking(false)} disabled={saving} className="btn btn-secondary btn-sm">Keep it</button>
-          </div>
-        </Notice>
-      ) : (
-        <button type="button" onClick={() => setAsking(true)} className="tap text-sm font-semibold text-error underline underline-offset-2 mt-4">
-          Delete<span className="sr-only"> {lead.enquiryNumber}</span>
-        </button>
+        </ConfirmDialog>
       )}
     </>
   )

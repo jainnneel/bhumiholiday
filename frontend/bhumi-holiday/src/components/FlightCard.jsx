@@ -31,11 +31,13 @@ export default function FlightCard({ flight, price, note, children, isLowestFare
 
       {/* `contents`: on phones these lines share the rows of the grid with the price */}
       <div className="contents lg:block">
-        <p className="text-2xl font-semibold whitespace-nowrap">
+        <p className="flight-figure whitespace-nowrap">
           {flight.fromTime}<span className="font-normal text-ink-2"> to </span>{flight.toTime}
-          {nextDay && <span className="text-sm text-wait ml-2">{nextDay}</span>}
+          {nextDay && <span className="text-sm text-wait ml-2 max-sm:hidden">{nextDay}</span>}
         </p>
         <p className="max-lg:col-start-1 text-sm max-sm:text-xs text-ink-2">{flight.fromc} to {flight.toc}, {flight.duration}, {stopsText(flight.stops).toLowerCase()}</p>
+        {/* Phones have no room for "+1 day" between the times and the price. */}
+        {nextDay && <p className="sm:hidden col-span-2 text-sm font-semibold text-wait mt-1">Arrives {nextDay.slice(1)} later</p>}
         {/* The supplier also returns nearby airports (a BOM search includes NMI). */}
         {(otherArrival || otherDeparture) && (
           <p className="col-span-2 text-sm font-semibold text-wait mt-1">

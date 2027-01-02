@@ -48,7 +48,7 @@ export default function CouponField({ entry }) {
 
         {check.status === 'invalid' && (
           <CouponNotice id="coupon-message" code={check.code}>
-            Check the spelling. A coupon given to another customer does not work here. {without}
+            Check the spelling. It may also have ended, or belong to another customer. {without}
           </CouponNotice>
         )}
         {check.status === 'failed' && (

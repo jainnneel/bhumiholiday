@@ -22,7 +22,7 @@ How the Bhumi Holidays website looks and behaves, and where each part is in the 
 6. WhatsApp green is only for links that open WhatsApp.
 7. Lines separate things. Panels are for forms and the open record. No panel inside a panel.
 8. Nothing is smaller than 14 px. Text is 17 px.
-9. Nothing moves except the placeholder while something loads, and new content that fades in where a click has replaced the old. Both stop for people who asked their device for less motion.
+9. Nothing moves except what shows that something loads (placeholders, the plane of the flight search), and new content that fades in where a click has replaced the old. Both stop for people who asked their device for less motion.
 10. A click changes something that people can see at once, near the click. What it does not change stays exactly where it is: two versions of one place have the same height.
 11. Write plain sentences. No capitals for labels, no dots or dashes between facts, no arrows after links.
 
@@ -78,7 +78,7 @@ The browns come from the sails of the logo. Every pair of text and ground is at 
 | What | Value |
 |---|---|
 | Page width | `wrap`: at most 1280 px, with 16, 24 or 32 px at the sides |
-| Between sections | `band`: 64 px on phones, 112 px on wide screens |
+| Between sections | `band`: 64 px on phones, 112 px on wide screens. With `band-target` a link to the section stops close to its heading |
 | Corners | 3 px everywhere (`rounded`). `rounded-full` only for the WhatsApp button |
 | Shadow | `shadow-pop`, only for things that lie over the page |
 | Touch | Buttons, fields and single links are at least 44 px high |
@@ -93,10 +93,12 @@ The browns come from the sails of the logo. Every pair of text and ground is at 
 |---|---|
 | `btn` with `btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-mark`, `btn-whatsapp` | Buttons, and links that look like one. `btn-sm` is 44 px high instead of 50. `btn-mark` is for dark ground |
 | `link` | A link in text. Add `tap` when it stands alone, so that a finger can hit it |
-| `field`, `field-sm`, `check`, `label`, `help` | Form parts. `aria-invalid` turns the edge red |
+| `field`, `field-sm`, `check`, `label`, `help` | Form parts. `aria-invalid` turns the edge red. A `select` with `field` gets our own arrow, and in Chrome, Edge and Safari 27 our own open list: the look of `pop`, rows of 44 px and a tick at the chosen option. Older browsers show their own list |
 | `panel` | Ground for a form or an open record |
 | `form-frame` with `form-body`, `form-tab`, `form-strip` | The trip form: a white frame with two tabs on top. The chosen tab has the marigold edge and opens into the form. In step 2 a strip with the trip takes the place of the tabs, and is as high |
 | `fade-in` | Content that a click has replaced |
+| `dialog`, `dialog-scrim` | The entrance of a dialog: it rises a little while it appears, in a quarter of a second |
+| `map-name` | A name on the route map, with a halo |
 | `rows` | Lines around and between the items of a list |
 | `pop` | Menus, suggestions, the calendar |
 | `status` with `status-done`, `-wait`, `-error`, `-idle` | The state of a lead, request, agent or coupon |
@@ -104,7 +106,7 @@ The browns come from the sails of the logo. Every pair of text and ground is at 
 | `marked` | Highlighter |
 | `skeleton` | Placeholder while loading |
 | `cells` with `cell`, `cell-half`, `cell-place` | The search form on phones: one frame, a line between the fields, each label inside its cell. Does nothing from 768 px on |
-| `flight-list`, `flight-card` | Flights: framed blocks on phones and tablets, rows from 1024 px on |
+| `flight-list`, `flight-card`, `flight-figure` | Flights: framed blocks on phones and tablets, rows from 1024 px on. `flight-figure` is for the times and the fare |
 
 ### Components in `src/components/`
 
@@ -124,9 +126,10 @@ The browns come from the sails of the logo. Every pair of text and ground is at 
 | `SpokenText` | A text area with a Speak button, in English, Hindi and Gujarati. Without the button where the browser cannot turn speech into text |
 | `StartCityInput` | `AirportInput` for where a trip starts, with "Use my location" |
 | `FlightSearchWidget` | The search form. `compact` is the bar above results |
+| `FlightLoading` | While flights are searched: the plane between the two cities, above the placeholders |
 | `FlightCard`, `SkeletonCard` | One flight in a list, and its placeholder. On phones times stand on the left, the price on the right, and the buttons below |
 | `RecordList`, `Pager` | Many records: a table with a side panel, or a list that opens on phones |
-| `Dialog` | A window over the page. Closes with its button, Escape, a click beside it and the phone's Back. Keeps the focus inside |
+| `Dialog` | A window over the page, for every form or question that a button opens. They never push the page down as a new block. Closes with its button, Escape, a click beside it and the phone's Back. Keeps the focus inside |
 | `Notice` | A message in the page: `info`, `wait`, `done` or `error` |
 | `CopyButton` | Copies a value and says so |
 | `OpenNow` | "Open now, until 8:00 pm". Empty until the holidays are known |
@@ -134,6 +137,8 @@ The browns come from the sails of the logo. Every pair of text and ground is at 
 | `BankAccount` | One of our accounts. The numbers are in `utils/bankAccounts.js` |
 | `QuoteTabs` | "I have a quote" or "I need a price", on top of the trip form. Radio buttons underneath |
 | `TripPromise` | The dark side of the trip form: what people get for the chosen tab, and when we reply |
+| `ConfirmDialog` | "Are you sure?" before something that is hard to take back |
+| `RouteMap`, `SearchStart` | The search page before a search: the non-stop routes as a picture, the cities, and what people ask first. The map has no borders on purpose |
 | `LeadResult` | What follows a sent enquiry |
 
 Short messages at the bottom of the screen (toasts) are only for results that cannot be seen on the page: copied, downloaded, saved in the background.
@@ -143,7 +148,7 @@ Short messages at the bottom of the screen (toasts) are only for results that ca
 | State | How |
 |---|---|
 | Loading, short | One quiet line: "Loading" |
-| Loading flights | "Asking the airlines. This can take up to 20 seconds." with placeholders. After 8 seconds a way to ask a person |
+| Loading flights | `FlightLoading`: "Looking for flights", a plane on its way between the two cities, and placeholders. After 8 seconds a way to ask a person |
 | Empty | A sentence that says what will appear here, and the next step |
 | Failed | What happened, and "Try again" |
 | Wrong field | Red edge, a sentence below, and the focus moves to the first one |

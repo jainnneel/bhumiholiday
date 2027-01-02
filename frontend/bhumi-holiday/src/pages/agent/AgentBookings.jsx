@@ -54,7 +54,7 @@ export default function AgentBookings({ agent, onRefused }) {
         <div className="flex gap-2 w-full sm:w-auto">
           <input type="search" value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Search requests"
             placeholder="Number, passenger or city" className="field field-sm flex-1 min-w-0 sm:w-72" />
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className="field field-sm w-40">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className="field field-sm w-44">
             <option value="">Every status</option>
             {Object.entries(BOOKING_STATUS).map(([value, { label, agentLabel }]) => <option key={value} value={value}>{agentLabel || label}</option>)}
           </select>

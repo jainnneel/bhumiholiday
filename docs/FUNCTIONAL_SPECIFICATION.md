@@ -235,11 +235,12 @@ The number of seats left is not shown. The supplier repeats the number of travel
 
 | Situation | What the page shows |
 |---|---|
-| Still searching | "Asking the airlines", and after 8 seconds a way to ask the team |
+| Still searching | "Looking for flights" with a plane on its way between the two cities, and after 8 seconds a way to ask the team |
 | No flights | "No flights found", the day before and after as buttons, and "Ask us to find a flight", which saves a lead |
 | Filters hide everything | "No flights match your filters", with a button to clear them |
 | Supplier does not answer | A plain message, "Try again", and "Ask us to find a flight" |
-| Coupon not accepted | The reason, a WhatsApp link, and "Show flights without the coupon" |
+| Coupon not accepted | The fares without it, with a note that says why, and a WhatsApp link |
+| Nothing searched yet | The eight non-stop routes from Ahmedabad on a map and in a list, and what people ask before they book |
 | Sign-in ran out | The fares without the coupon, and a link to sign in again |
 
 ### 5.4 Actions on a result
@@ -384,7 +385,7 @@ Links exist for IndiGo, Air India, Air India Express, SpiceJet, Akasa Air and St
 | Rule | Behaviour |
 |---|---|
 | Who | Signed-in people. Guests are not told about coupons |
-| Personal coupon | Works on the website only for its owner. A customer can have one |
+| Personal coupon | Works on the website only for its owner. A customer can have one. The website asks the server for it at each visit, so one that was deleted or given to someone else disappears |
 | Other coupons | Work for everyone who is signed in |
 | Where | Fares within India |
 | Applied | A personal coupon by itself, until it is removed. Any other code after it was checked |
@@ -464,7 +465,7 @@ The price always comes from the search the API remembered, never from the browse
 
 ### 9.5 Ask for a rate
 
-For hotels, holiday packages and flights outside India. The agent enters the service, place, number of travellers (1 to 999), dates and wishes. The request has no price until an admin enters one.
+For hotels, holiday packages and flights outside India. The form opens in a window over the page. The agent enters the service, the city (for a flight: from and to), the number of travellers (1 to 999), and the dates and wishes. Cities come from the same search as airports; a place without an airport can be typed. Cities abroad are saved with their country. The dates and wishes can also be spoken, see 6.2. What was typed is still there when the window is closed and opened again. The request has no price until an admin enters one.
 
 ### 9.6 Status of a request
 

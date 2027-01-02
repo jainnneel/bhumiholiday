@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import BankAccount from '../../components/BankAccount'
 import CopyButton from '../../components/CopyButton'
-import Notice from '../../components/Notice'
+import ConfirmDialog from '../../components/ConfirmDialog'
 import RecordList from '../../components/RecordList'
 import { agentAPI } from '../../services/api'
 import { BANK_ACCOUNTS } from '../../utils/bankAccounts'
@@ -160,21 +160,17 @@ function Request({ booking, agencyName, onChanged, onRefused }) {
           <a href={waLink(buildAgentMessage(booking, agencyName))} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp btn-sm">
             <i className="fab fa-whatsapp text-lg" />Open WhatsApp
           </a>
-          {booking.status === 'SENT' && !asking && (
-            <button type="button" onClick={() => setAsking(true)} className="tap text-sm font-semibold text-error underline underline-offset-2">
+          {booking.status === 'SENT' && (
+            <button type="button" aria-haspopup="dialog" onClick={() => setAsking(true)} className="tap text-sm font-semibold text-error underline underline-offset-2">
               Cancel request<span className="sr-only"> {booking.number}</span>
             </button>
           )}
         </div>
       )}
       {asking && (
-        <Notice tone="error" role="group" aria-label="Confirm" className="mt-4" title={`Cancel ${booking.number}?`}>
+        <ConfirmDialog title={`Cancel ${booking.number}?`} yes="Yes, cancel it" busy={busy} onYes={cancel} onClose={() => setAsking(false)}>
           {booking.couponCode && <p>Its coupon becomes free again.</p>}
-          <div className="flex flex-wrap gap-3 mt-3">
-            <button type="button" onClick={cancel} disabled={busy} className="btn btn-danger btn-sm">Yes, cancel it</button>
-            <button type="button" onClick={() => setAsking(false)} disabled={busy} className="btn btn-secondary btn-sm">Keep it</button>
-          </div>
-        </Notice>
+        </ConfirmDialog>
       )}
     </>
   )

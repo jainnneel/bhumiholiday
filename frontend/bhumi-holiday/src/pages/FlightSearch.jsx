@@ -6,14 +6,15 @@ import { useReplyTime } from '../store/SiteSettingsContext'
 import CouponNotice from '../components/CouponNotice'
 import Dialog from '../components/Dialog'
 import FlightCard from '../components/FlightCard'
+import FlightLoading from '../components/FlightLoading'
 import FlightSearchWidget from '../components/FlightSearchWidget'
 import FormField from '../components/FormField'
 import InternationalEnquiry from '../components/InternationalEnquiry'
 import LeadResult from '../components/LeadResult'
 import Notice from '../components/Notice'
 import PageHeader from '../components/PageHeader'
+import SearchStart from '../components/SearchStart'
 import SiteFrame from '../components/SiteFrame'
-import SkeletonCard from '../components/SkeletonCard'
 import { flightAPI, isSignInExpired } from '../services/api'
 import {
   normaliseFlights, applyFlightFilters, validateSearch, isInternationalSearch, clampCount, formatIsoDate, localIsoDate, searchPath, airportCity,
@@ -25,6 +26,7 @@ import useSaveLead from '../utils/useSaveLead'
 import { buildFlightDetails, buildTripMessage, buildWhatsAppMessage, enquiryIntro } from '../utils/whatsappMessage'
 import { waLink, WA_MSG_INTERNATIONAL } from '../utils/constants'
 import TicketModal from '../components/TicketModal'
+import useHydrated from '../utils/useHydrated'
 import usePageMeta from '../utils/usePageMeta'
 import { PAGES } from '../utils/pageMeta'
 
@@ -194,7 +196,7 @@ function StickySearch({ search, onSearch, loading }) {
 function FarePrice({ flight }) {
   return (
     <>
-      <p className="text-2xl font-semibold leading-tight">{rupeesText(flight.dicPerPerson)}</p>
+      <p className="flight-figure leading-tight">{rupeesText(flight.dicPerPerson)}</p>
       <p className="text-sm text-ink-2">per person</p>
     </>
   )
@@ -235,7 +237,7 @@ function FlightActions({ flight, onEnquiry, onTicket, onShare, canMakeTicket }) 
 const SLOW_AFTER = 8
 
 /** What is happening while the airlines are asked, with a way out when it takes long. */
-function Searching({ onAsk }) {
+function Searching({ search, onAsk }) {
   const ref = useRef(null)
   const [slow, setSlow] = useState(false)
   useEffect(() => {
@@ -245,13 +247,9 @@ function Searching({ onAsk }) {
   }, [])
 
   return (
-    <div>
-      <p ref={ref} className="scroll-mb-24 scroll-mt-40 pb-5">
-        <span className="font-semibold">Asking the airlines.</span> This can take up to 20 seconds.
-        {slow && <> Still looking. <button type="button" onClick={onAsk} className="link tap">Ask us to find a flight</button></>}
-      </p>
-      <div className="flight-list">{[1, 2, 3, 4].map((i) => <SkeletonCard key={i} />)}</div>
-    </div>
+    <FlightLoading from={search?.from} to={search?.to} innerRef={ref}>
+      {slow && <p className="fade-in mt-4">Still looking. <button type="button" onClick={onAsk} className="link tap">Ask us to find a flight</button></p>}
+    </FlightLoading>
   )
 }
 
@@ -267,7 +265,7 @@ const PAGE_SIZE = 20
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function FlightSearch(theme) {
   usePageMeta(PAGES.search)
-  const { activeCode, applyCode, removeCode, user, logout, sessionRestored } = useAuth()
+  const { activeCode, applyCode, removeCode, refreshCoupon, user, logout, sessionRestored } = useAuth()
   const [searchParams]      = useSearchParams()
   const navigate = useNavigate()
 
@@ -275,7 +273,7 @@ export default function FlightSearch(theme) {
   const [allFlights,  setAllFlights]  = useState([])
   const [searched,    setSearched]    = useState(false)
   const [searchError, setSearchError] = useState(null) // message when the last search failed
-  const [rejectedCoupon, setRejectedCoupon] = useState(null) // code that made the last search fail
+  const [rejectedCoupon, setRejectedCoupon] = useState(null) // code left out because the server refused it
   const [lockedCoupon,   setLockedCoupon]   = useState(null) // code left out because the sign-in ran out
   const [international,  setInternational]  = useState(false) // the last search left India: no live fares
   const [lastSearch,  setLastSearch]  = useState(null) // {from, to, date, adults, children, coupon}
@@ -312,7 +310,9 @@ export default function FlightSearch(theme) {
   }, [limit])
   const showMore = () => { firstNew.current = limit; setLimit(limit + PAGE_SIZE) }
 
+  const formRef = useRef(null)
   const headingRef = useRef(null)
+  const hydrated = useHydrated() // the static HTML is the same for every search
   const internationalRef = useRef(null)
 
   // Auto-search from URL params (coming from landing page), once we know who is signed in
@@ -331,10 +331,11 @@ export default function FlightSearch(theme) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionRestored])
 
-  // Sticky search bar on scroll
+  // The bar with the search comes when the form has gone. 134 and 165 are where the results stop below it
+  // (scroll-mt-* of their heading), so that it is there when they arrive.
   useEffect(() => {
-    const fn = () => setStickySearch(window.scrollY > 350)
-    window.addEventListener('scroll', fn)
+    const fn = () => setStickySearch(formRef.current?.getBoundingClientRect().bottom < (window.innerWidth < 1024 ? 134 : 165))
+    window.addEventListener('scroll', fn, { passive: true })
     return () => window.removeEventListener('scroll', fn)
   }, [])
 
@@ -412,15 +413,18 @@ export default function FlightSearch(theme) {
       const couponRejected = reason === 'Coupon code is not valid.'
         || (status === 400 && isSpringDefault && !!cp)
       if (couponRejected) {
-        // The form checks typed codes first, so this is a code from a link or one since deleted.
+        // The form checks typed codes first, so this is a code from a link, or one that has ended since.
+        // The fares are still of use, so they come without it, and a note says so.
         removeCode()
+        refreshCoupon()
+        doSearch({ ...params, coupon: null })
         setRejectedCoupon(cp)
         return
       }
       const msg = reason || "We couldn't load flights right now. Please try again in a moment."
       setSearchError(msg)
     }
-  }, [applyCode, removeCode, user, logout, navigate])
+  }, [applyCode, removeCode, refreshCoupon, user, logout, navigate])
 
   const clearFilters = () => {
     setFilterAirline(''); setFilterSearch(''); setFilterStops('All'); setFilterMin(''); setFilterMax('')
@@ -442,10 +446,16 @@ export default function FlightSearch(theme) {
     children: clampCount(searchParams.get('children'), 0, 9, 0),
   }
 
-  const noResults = !loading && searched && !international && !rejectedCoupon && allFlights.length === 0
+  const noResults = !loading && searched && !international && allFlights.length === 0
   const statusText = loading ? 'Searching flights'
     : allFlights.length ? `${filtered.length} ${filtered.length === 1 ? 'flight' : 'flights'} found. ${FLIGHT_SORTS[sort].label} first.`
       : noResults ? searchError || 'No flights found' : ''
+
+  const couponNote = rejectedCoupon && (
+    <div className="max-w-xl mb-5">
+      <CouponNotice code={rejectedCoupon}>It may have ended, or belong to another customer. These fares are without it.</CouponNotice>
+    </div>
+  )
 
   return (
     <SiteFrame {...theme}>
@@ -473,10 +483,10 @@ export default function FlightSearch(theme) {
 
       {/* min-h: keeps the footer below the screen until the flights are there. It would jump down with them. */}
       <div className={`wrap py-8 lg:py-12 ${loading || (!searched && searchParams.get('from')) ? 'min-h-screen' : ''}`}>
-        <FlightSearchWidget onSearch={doSearch} loading={loading} initial={initialParams} />
+        <div ref={formRef}><FlightSearchWidget onSearch={doSearch} loading={loading} initial={initialParams} onCouponEntry={() => setRejectedCoupon(null)} /></div>
 
-        <div className="pt-10 lg:pt-14 empty:hidden">
-          {loading && <Searching onAsk={() => setAsking(true)} />}
+        <div className="pt-6 lg:pt-8 empty:hidden">
+          {loading && <Searching search={lastSearch} onAsk={() => setAsking(true)} />}
 
           {/* ── Results ── */}
           {!loading && searched && allFlights.length > 0 && (
@@ -548,6 +558,8 @@ export default function FlightSearch(theme) {
                 </p>
               </div>
 
+              {couponNote}
+
               {lockedCoupon && (
                 <Notice tone="wait" role="status" className="mb-5 flex items-center justify-between gap-3 flex-wrap">
                   <p>
@@ -599,18 +611,6 @@ export default function FlightSearch(theme) {
             </div>
           )}
 
-          {/* The search was refused because of its coupon */}
-          {!loading && rejectedCoupon && (
-            <div className="max-w-xl space-y-4">
-              <CouponNotice code={rejectedCoupon}>
-                We couldn&apos;t search with this code. You can see the flights without it, or enter another code above.
-              </CouponNotice>
-              <button type="button" onClick={() => doSearch({ ...lastSearch, coupon: null })} className="btn btn-primary">
-                Show flights without the coupon
-              </button>
-            </div>
-          )}
-
           {/* An airport outside India */}
           {international && (
             <div ref={internationalRef} className="scroll-mt-[134px] lg:scroll-mt-[165px]">
@@ -619,6 +619,7 @@ export default function FlightSearch(theme) {
           )}
 
           {/* Nothing found, or the search failed: another try, another day, or a person */}
+          {noResults && couponNote}
           {noResults && (
             <section className="border-t border-ink pt-8 max-w-2xl">
               <h2 className="head-2">{searchError ? 'The search did not work' : 'No flights found'}</h2>
@@ -644,6 +645,8 @@ export default function FlightSearch(theme) {
           )}
         </div>
       </div>
+
+      {!searched && !(hydrated && searchParams.get('from')) && <SearchStart />}
 
       {(modalFlight || asking) && lastSearch && (
         <EnquiryDialog

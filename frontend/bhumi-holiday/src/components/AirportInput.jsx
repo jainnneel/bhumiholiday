@@ -98,6 +98,7 @@ export default function AirportInput({ label, value, onChange, placeholder, id, 
       e.preventDefault() // chooses the airport instead of sending the form
       handleSelect(results[active])
     } else if (e.key === 'Escape') {
+      if (open) e.stopPropagation() // or a dialog around this field would close too
       close()
     }
   }

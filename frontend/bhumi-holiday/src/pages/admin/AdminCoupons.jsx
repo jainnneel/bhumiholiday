@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
+import ConfirmDialog from '../../components/ConfirmDialog'
 import FormField from '../../components/FormField'
 import Notice from '../../components/Notice'
 import { adminAPI } from '../../services/api'
@@ -222,13 +223,9 @@ export default function AdminCoupons() {
                       </div>
                     </div>
                     {deleting === coupon.coupenId && (
-                      <Notice tone="error" role="group" aria-label="Confirm" className="mt-3" title={`Delete ${code} for good?`}>
+                      <ConfirmDialog title={`Delete ${code} for good?`} yes="Yes, delete" onYes={() => remove(coupon)} onClose={() => setDeleting(null)}>
                         <p>A customer who has this coupon loses it.</p>
-                        <div className="flex flex-wrap gap-3 mt-3">
-                          <button type="button" onClick={() => remove(coupon)} className="btn btn-danger btn-sm">Yes, delete</button>
-                          <button type="button" onClick={() => setDeleting(null)} className="btn btn-secondary btn-sm">Keep it</button>
-                        </div>
-                      </Notice>
+                      </ConfirmDialog>
                     )}
                   </li>
                 )

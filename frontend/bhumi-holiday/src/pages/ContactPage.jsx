@@ -193,7 +193,7 @@ export default function ContactPage(theme) {
         </div>
       </div>
 
-      <section id="bank-details" className="bg-paper-2 scroll-mt-16 lg:scroll-mt-20">
+      <section id="bank-details" className="bg-paper-2 band-target">
         <div className="wrap band">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
             <h2 className="head-2">Our bank details</h2>

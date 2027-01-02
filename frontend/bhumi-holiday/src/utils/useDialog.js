@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
 
@@ -11,13 +11,14 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
  */
 export default function useDialog(onClose) {
   const ref = useRef(null)
+  // While rendering, not in the effect: a field with autoFocus has the focus by then.
+  const [openedFrom] = useState(() => document.activeElement)
   const close = useRef(onClose)
   useEffect(() => { close.current = onClose })
 
   useEffect(() => {
     const dialog = ref.current
-    const openedFrom = document.activeElement
-    if (!dialog.contains(openedFrom)) dialog.focus({ preventScroll: true })
+    if (!dialog.contains(document.activeElement)) dialog.focus({ preventScroll: true })
 
     const { style } = document.body
     const before = { overflow: style.overflow, paddingRight: style.paddingRight }
@@ -44,6 +45,8 @@ export default function useDialog(onClose) {
       Object.assign(style, before)
       if (openedFrom?.isConnected) openedFrom.focus({ preventScroll: true })
     }
+  // openedFrom never changes
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return ref

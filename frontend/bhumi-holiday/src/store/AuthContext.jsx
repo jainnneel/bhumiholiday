@@ -1,7 +1,14 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
 import { authAPI, userAPI, TOKEN_KEY } from '../services/api'
 
 const AuthContext = createContext(null)
+
+/** The backend says coupenCode, older saved coupons say code. */
+function normaliseCoupon(raw) {
+  if (!raw) return null
+  const code = raw.coupenCode || raw.code || ''
+  return { ...raw, code, coupenCode: code }
+}
 
 const SESSION_KEY = 'bh_session'
 const COUPON_KEY  = 'bh_coupon'
@@ -76,17 +83,25 @@ export function AuthProvider({ children, prerendered = false }) {
     else localStorage.setItem(COUPON_CHOICE_KEY, JSON.stringify({ own: couponApplied, typed: typedCode }))
   }, [sessionRestored, couponApplied, typedCode])
 
-  // ── Helper: normalise coupon from different API shapes ───────────────────────
-  const normaliseCoupon = (raw) => {
-    if (!raw) return null
-    // Backend returns coupenCode (CoupenEntity shape)
-    // Frontend also stores coupon.code from older flow — handle both
-    return {
-      ...raw,
-      code:      raw.coupenCode || raw.code || '',
-      coupenCode: raw.coupenCode || raw.code || '',
-    }
-  }
+  // ── The visitor's own coupon, as the server has it now ───────────────────────
+  // The browser keeps the coupon of the last sign-in, which can be weeks ago. In the meantime the team may
+  // have changed it, deleted it or given it to someone else, and the search refuses it then.
+  const refreshing = useRef(null)
+  const refreshCoupon = useCallback(() => {
+    const token = localStorage.getItem(TOKEN_KEY)
+    if (!token) return Promise.resolve()
+    const isSamePerson = () => localStorage.getItem(TOKEN_KEY) === token
+    refreshing.current ??= userAPI.getProfile()
+      .then(({ data }) => { if (isSamePerson()) setCoupon(normaliseCoupon(data.coupon)) })
+      .catch(() => { /* no answer: keep what we have. The server checks the coupon again in every search */ })
+      .finally(() => { refreshing.current = null })
+    return refreshing.current
+  }, [])
+
+  const signedIn = !!user
+  useEffect(() => {
+    if (sessionRestored && signedIn) refreshCoupon()
+  }, [sessionRestored, signedIn, refreshCoupon])
 
   // ── sendOtp ──────────────────────────────────────────────────────────────────
   const sendOtp = useCallback(async (email) => {
@@ -197,11 +212,10 @@ export function AuthProvider({ children, prerendered = false }) {
       }
       setUser(userData)
 
+      // Also when there is none: the one in this browser may be of whoever signed in before.
       const fetchedCoupon = normaliseCoupon(data.coupon)
-      if (fetchedCoupon) {
-        setCoupon(fetchedCoupon)
-        setCouponApplied(true)
-      }
+      setCoupon(fetchedCoupon)
+      if (fetchedCoupon) setCouponApplied(true)
 
       return { ok: true, user: userData }
     } catch (err) {
@@ -239,7 +253,7 @@ export function AuthProvider({ children, prerendered = false }) {
   const value = {
     user, coupon, couponApplied, loading, sessionRestored,
     ownCode, activeCode,
-    setCouponApplied, applyCode, removeCode,
+    setCouponApplied, applyCode, removeCode, refreshCoupon,
     sendOtp, verifyOtp, signup, login, logout,
   }
 

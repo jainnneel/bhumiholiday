@@ -57,6 +57,10 @@
   /* ── Page ── */
   .wrap  { @apply w-full max-w-page mx-auto px-4 sm:px-6 lg:px-8; }
   .band  { @apply py-16 lg:py-28; }
+  /* A band that links jump to. It stops with its heading 24 px below the header (40 on wide screens): most of
+     the band's own space slides under the header (64 px, 80 on wide screens). */
+  .band-target { scroll-margin-top: 1.5rem; }
+  @screen lg { .band-target { scroll-margin-top: 0.5rem; } }
 
   /* ── Headings ── */
   .head-hero { @apply font-display font-medium; font-size: clamp(2.75rem, 6.2vw, 5.75rem); line-height: 1; letter-spacing: -0.01em; margin-left: -0.035em; } /* large letters start with some air: this puts them on the edge of the text below */
@@ -81,6 +85,11 @@
            disabled:opacity-60 disabled:cursor-not-allowed;
   }
   textarea.field { @apply py-3; }
+  /* The browser's own arrow sticks to the edge. Ours has the same space beside it as the text on the left. */
+  select.field {
+    @apply appearance-none pr-9 truncate bg-no-repeat;
+    background-image: var(--arrow-down); background-size: 0.75rem; background-position: right 0.875rem center;
+  }
   .field[aria-invalid="true"] { @apply border-error; }
   .field-sm { @apply min-h-[44px] text-sm; }
   .check { @apply w-5 h-5 flex-shrink-0 mt-0.5; accent-color: var(--color-action); }
@@ -142,6 +151,8 @@
   /* ── A flight in a list: a framed block on phones and tablets, a row on wide screens ── */
   .flight-list { @apply max-lg:space-y-3 lg:border-b border-line; }
   .flight-card { @apply border-line max-lg:border max-lg:rounded max-lg:p-4 lg:border-t lg:py-5; }
+  /* Times and fare, side by side. Smaller below 375 px, where a fare of a lakh would touch the times. */
+  .flight-figure { @apply font-semibold text-xl min-[375px]:text-2xl; }
 
   /* ── Search form on phones: one frame, with a line between the fields and each label inside its cell ── */
   @media (max-width: 767px) {
@@ -166,8 +177,52 @@
     }
   }
 
+  /* ── The open list of a dropdown ──
+     Chrome and Edge let a page draw it; it is still the browser's own <select>, with its keys and its form value.
+     Other browsers ignore all of this and show their own list, on an iPhone the usual one. */
+  @supports (appearance: base-select) {
+    select.field { appearance: base-select; @apply cursor-pointer items-center; }
+    select.field::picker(select) {
+      appearance: base-select;
+      @apply bg-paper text-ink rounded border border-field shadow-pop p-1 my-1;
+      max-height: min(22rem, 60dvh); overscroll-behavior: contain;
+      position-try-order: normal; /* down whenever it fits, and not to the side with the most room */
+    }
+    select.field::picker-icon { display: none; } /* the field has our arrow */
+    select.field:open { @apply border-ink; background-image: var(--arrow-up); }
+    /* A tap beside the list only closes it. Without this it also presses the button that lies there. */
+    body:has(select.field:open) { pointer-events: none; }
+    select.field:open { pointer-events: auto; }
+
+    select.field option {
+      @apply flex items-center gap-3 min-h-[44px] px-2.5 py-2 rounded cursor-pointer whitespace-normal text-ink;
+    }
+    select.field option:is(:hover, :focus-visible) { @apply bg-paper-2 outline-none; }
+    select.field option:checked { @apply bg-paper-3 font-semibold; }
+    select.field option:focus-visible { box-shadow: inset 0 0 0 2px var(--color-focus); }
+    select.field option:disabled { @apply text-ink-2 cursor-not-allowed; }
+    select.field option::checkmark {
+      content: ''; order: 1; @apply ml-auto flex-none w-3.5 h-3.5;
+      background-color: currentColor; mask: var(--tick) center / contain no-repeat;
+    }
+    select.field optgroup { @apply pt-2 text-sm font-semibold text-ink-2; text-indent: calc(0.625rem - 0.5em); } /* in line with the options */
+    select.field optgroup option { @apply font-normal; text-indent: 0; }
+    select.field optgroup option:checked { @apply font-semibold; }
+  }
+
   /* ── Waiting ── */
+  .dialog-scrim { animation: fade-in 180ms ease-out; }
+  .dialog   { animation: dialog-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1); } /* rises a little while it appears */
   .fade-in  { animation: fade-in 220ms ease-out; } /* content that a click has replaced */
+  /* A name on the route map: a halo in the colour of the ground keeps lines and dots away from its letters. */
+  .map-name { text-shadow: 0 0 2px var(--color-umber), 0 0 3px var(--color-umber), 0 0 4px var(--color-umber), 0 0 5px var(--color-umber); }
+  /* A plane on its way while flights are searched. Without motion it stands in the middle. */
+  .flight-path  { @apply relative h-7 overflow-hidden; }
+  .flight-path::before, .flight-trail { content: ''; @apply absolute inset-x-3.5 top-1/2 -mt-px border-t-2; }
+  .flight-path::before { @apply border-dashed border-field opacity-60; }
+  .flight-trail { @apply border-mark origin-left; transform: scaleX(0.5); animation: fly-trail 2.8s ease-in-out infinite; }
+  .flight-plane { @apply absolute inset-0; transform: translateX(calc(50% - 0.875rem)); animation: fly 2.8s ease-in-out infinite; }
+  .flight-plane i { @apply absolute left-0 top-1/2 -mt-3.5 w-7 h-7 text-xl; }
   .skeleton { @apply bg-paper-3 rounded; animation: breathe 1.6s ease-in-out infinite; }
 }
 
@@ -177,6 +232,19 @@
 }
 
 @keyframes fade-in { from { opacity: 0; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(1.75rem) scale(0.98); } }
+
+@keyframes fly {
+  0%        { transform: translateX(0); opacity: 0; }
+  10%       { opacity: 1; }
+  80%       { transform: translateX(calc(100% - 1.75rem)); opacity: 1; }
+  95%, 100% { transform: translateX(calc(100% - 1.75rem)); opacity: 0; }
+}
+@keyframes fly-trail {
+  0%        { transform: scaleX(0); opacity: 1; }
+  80%       { transform: scaleX(1); opacity: 1; }
+  95%, 100% { transform: scaleX(1); opacity: 0; }
+}
 
 @keyframes breathe {
   0%, 100% { opacity: 1; }

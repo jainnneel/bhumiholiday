@@ -78,6 +78,15 @@ export function airportCity(label) {
   return typeof label === 'string' ? label.split(',')[0].trim() : ''
 }
 
+const countryNames = new Intl.DisplayNames(['en'], { type: 'region' })
+
+/** "Dubai, United Arab Emirates" from an airport label, and "Goa" for a city in India. Typed text stays as it is. */
+export function cityAndCountry(label) {
+  const country = airportCountry(label)
+  if (!country) return String(label).trim()
+  return country === 'IN' ? airportCity(label) : `${airportCity(label)}, ${countryNames.of(country)}`
+}
+
 /** True for a label from the airport list, and false for a place that someone typed, such as "Bali, Indonesia". */
 export const isAirportLabel = (text) => /,\s*[A-Z]{2}\s+-\s/.test(text || '')
 

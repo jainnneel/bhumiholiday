@@ -43,7 +43,7 @@ export default function LandingPage(theme) {
         <ExampleQuote />
       </section>
 
-      <section id="enquiry" aria-label="Send us your trip" className="bg-paper-2 scroll-mt-16 lg:scroll-mt-20">
+      <section id="enquiry" aria-label="Send us your trip" className="bg-paper-2 scroll-mt-10 lg:scroll-mt-20">
         <div className="wrap pt-12 lg:pt-10 pb-16 lg:pb-20">
           <div className="lg:flex items-baseline justify-between gap-8">
             <h2 className="head-2">Tell us about the trip</h2>
@@ -57,7 +57,7 @@ export default function LandingPage(theme) {
         </div>
       </section>
 
-      <section id="flights" className="wrap band scroll-mt-16 lg:scroll-mt-20">
+      <section id="flights" className="wrap band band-target">
         <h2 className="head-2">Search flights within India</h2>
         <p className="text-ink-2 mt-3 mb-8">See live fares now. You do not need an account.</p>
         <FlightSearchWidget navigates />
@@ -80,7 +80,7 @@ export default function LandingPage(theme) {
         <ServiceRows services={services} />
       </SplitSection>
 
-      <section id="how-it-works" className="wrap band scroll-mt-16 lg:scroll-mt-20">
+      <section id="how-it-works" className="wrap band band-target">
         <h2 className="head-2 mb-10">How it works</h2>
         <Steps steps={BOOKING_STEPS} />
       </section>

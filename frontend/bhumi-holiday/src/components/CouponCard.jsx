@@ -1,10 +1,12 @@
+import { useEffect } from 'react'
 import { useAuth } from '../store/AuthContext'
 import { rupeesText } from '../utils/enquiry'
 import CopyButton from './CopyButton'
 
 /** The customer's own coupon on My trips: what it gives, and whether searches use it. */
 export default function CouponCard() {
-  const { coupon, couponApplied, setCouponApplied } = useAuth()
+  const { coupon, couponApplied, setCouponApplied, refreshCoupon } = useAuth()
+  useEffect(() => { refreshCoupon() }, [refreshCoupon]) // it may have ended since this page was opened
   if (!coupon) return null
 
   const code = (coupon.coupenCode || coupon.code || '').toUpperCase()

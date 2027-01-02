@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import Dialog from '../../components/Dialog'
 import FormField from '../../components/FormField'
 import Notice from '../../components/Notice'
 import { adminAPI } from '../../services/api'
@@ -84,40 +85,44 @@ function GroupForm({ groups, agents, onSaved }) {
     <section>
       <div className="flex items-center justify-between gap-4 mb-2">
         <h2 className="head-3">Groups</h2>
-        {!form && <button type="button" onClick={() => setForm({ id: null, name: '', agentIds: [] })} className="link tap">New group</button>}
+        <button type="button" aria-haspopup="dialog" onClick={() => setForm({ id: null, name: '', agentIds: [] })} className="link tap">New group</button>
       </div>
-      {form ? (
-        <form onSubmit={save} className="panel !p-5 space-y-4">
-          <FormField id="group-name" label="Name">
-            <input id="group-name" maxLength={80} autoFocus value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="field field-sm" />
-          </FormField>
-          <fieldset>
-            <legend className="label">Members</legend>
-            <div className="max-h-60 overflow-y-auto">
-              {agents.map((agent) => (
-                <label key={agent.id} className="flex items-center gap-3 min-h-[44px] text-sm cursor-pointer">
-                  <input type="checkbox" checked={form.agentIds.includes(agent.id)} onChange={() => toggle(agent.id)} className="check !mt-0" />
-                  <span className="min-w-0 break-words">{agent.agencyName} <span className="text-ink-2">({agent.email})</span></span>
-                </label>
-              ))}
-              {!agents.length && <p className="text-sm text-ink-2">No approved agents yet.</p>}
-            </div>
-          </fieldset>
-          <div className="flex gap-2">
-            <button type="submit" disabled={saving} className="btn btn-primary btn-sm">Save group</button>
-            <button type="button" onClick={() => setForm(null)} className="btn btn-ghost btn-sm">Cancel</button>
-          </div>
-        </form>
-      ) : groups.length ? (
+      {groups.length ? (
         <ul className="rows">
           {groups.map((group) => (
             <li key={group.id} className="flex items-center justify-between gap-4 py-1.5">
               <span>{group.name} <span className="text-ink-2">({group.agentIds.length})</span></span>
-              <button type="button" onClick={() => setForm(group)} className="link tap my-0">Change<span className="sr-only"> {group.name}</span></button>
+              <button type="button" aria-haspopup="dialog" onClick={() => setForm(group)} className="link tap my-0">Change<span className="sr-only"> {group.name}</span></button>
             </li>
           ))}
         </ul>
       ) : <p className="text-ink-2">A group lets several agents share one coupon.</p>}
+
+      {form && (
+        <Dialog title={form.id ? 'Change group' : 'New group'} onClose={() => setForm(null)} busy={saving}>
+          <form onSubmit={save} className="space-y-4">
+            <FormField id="group-name" label="Name">
+              <input id="group-name" maxLength={80} autoFocus value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="field field-sm" />
+            </FormField>
+            <fieldset>
+              <legend className="label">Members</legend>
+              <div className="max-h-60 overflow-y-auto">
+                {agents.map((agent) => (
+                  <label key={agent.id} className="flex items-center gap-3 min-h-[44px] text-sm cursor-pointer">
+                    <input type="checkbox" checked={form.agentIds.includes(agent.id)} onChange={() => toggle(agent.id)} className="check !mt-0" />
+                    <span className="min-w-0 break-words">{agent.agencyName} <span className="text-ink-2">({agent.email})</span></span>
+                  </label>
+                ))}
+                {!agents.length && <p className="text-sm text-ink-2">No approved agents yet.</p>}
+              </div>
+            </fieldset>
+            <div className="flex gap-2">
+              <button type="submit" disabled={saving} className="btn btn-primary btn-sm">Save group</button>
+              <button type="button" onClick={() => setForm(null)} className="btn btn-ghost btn-sm">Cancel</button>
+            </div>
+          </form>
+        </Dialog>
+      )}
     </section>
   )
 }

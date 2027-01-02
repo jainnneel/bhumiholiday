@@ -10,9 +10,11 @@ const IDLE = { status: 'idle', code: '' }
  * once the backend says it is valid.
  *
  *   check.status  'idle' | 'checking' | 'invalid' (backend said no) | 'failed' (no answer)
+ *
+ * @param {() => void} [onOpen]  the visitor starts to enter a code
  */
-export default function useCouponEntry() {
-  const { user, activeCode, applyCode, removeCode, logout } = useAuth()
+export default function useCouponEntry(onOpen) {
+  const { user, ownCode, activeCode, applyCode, removeCode, refreshCoupon, logout } = useAuth()
   const [editing, setEditing] = useState(false)
   const [draft,   setDraft]   = useState('')
   const [check,   setCheck]   = useState(IDLE)
@@ -20,7 +22,7 @@ export default function useCouponEntry() {
 
   const reset = () => { latest.current += 1; setCheck(IDLE) }
 
-  const open   = (code = '') => { reset(); setDraft(code); setEditing(true) }
+  const open   = (code = '') => { reset(); setDraft(code); setEditing(true); onOpen?.() }
   const cancel = () => { reset(); setEditing(false) }
   const type   = (text) => { reset(); setDraft(text.toUpperCase()) }
 
@@ -49,13 +51,14 @@ export default function useCouponEntry() {
     if (run !== latest.current) return false
     if (!valid) {
       setCheck({ status: valid === false ? 'invalid' : 'failed', code })
+      if (valid === false && code.toLowerCase() === ownCode.toLowerCase()) refreshCoupon() // it has ended
       return false
     }
     applyCode(code)
     setCheck(IDLE)
     setEditing(false)
     return true
-  }, [draft, applyCode, logout])
+  }, [draft, ownCode, applyCode, refreshCoupon, logout])
 
   /**
    * The coupon to search with, checking a typed code that was never applied.

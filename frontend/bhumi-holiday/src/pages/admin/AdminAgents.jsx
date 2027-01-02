@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import Dialog from '../../components/Dialog'
 import Notice from '../../components/Notice'
 import { adminAPI } from '../../services/api'
 import { momentText } from '../../utils/agentUtils'
@@ -29,9 +30,9 @@ const ACTIONS = {
   BLOCKED:  ['UNBLOCK'],
 }
 const QUESTIONS = {
-  APPROVE: { label: 'Approve', question: 'Approve this agent? They get an email and can see agent prices at once.' },
-  REJECT:  { label: 'Reject',  question: 'Reject this application? The applicant gets a short email.' },
-  BLOCK:   { label: 'Block',   question: 'Block this agent? They lose agent prices at once, also where they are signed in now. They get no email.' },
+  APPROVE: { label: 'Approve', question: 'Approve this agent?', meaning: 'They get an email and can see agent prices at once.' },
+  REJECT:  { label: 'Reject',  question: 'Reject this application?', meaning: 'The applicant gets a short email.' },
+  BLOCK:   { label: 'Block',   question: 'Block this agent?', meaning: 'They lose agent prices at once, also where they are signed in now. They get no email.' },
   UNBLOCK: { label: 'Unblock', question: 'Unblock this agent?' },
 }
 
@@ -174,32 +175,31 @@ export function AdminAgent() {
       </dl>
       <p className="help mt-3">We check only that the GST number and PAN look right, not that they are real.</p>
 
-      {question ? (
-        <Notice tone={question === 'REJECT' || question === 'BLOCK' ? 'error' : 'info'} role="group" aria-label="Confirm" className="mt-6">
-          <p className="font-semibold text-base">{QUESTIONS[question].question}</p>
-          <div className="flex flex-wrap gap-2 mt-4">
+      <div className="flex flex-wrap gap-2 mt-6">
+        {actions.map((action) => (
+          <button key={action} type="button" aria-haspopup="dialog" onClick={() => setAsking(action)} className={`btn ${action === 'APPROVE' || action === 'UNBLOCK' ? 'btn-primary' : 'btn-secondary'}`}>
+            {QUESTIONS[action].label}
+          </button>
+        ))}
+        {agent.status === 'APPROVED' && <Link to={`/admin/agent-coupons?agent=${agent.id}`} className="btn btn-primary">Add a coupon</Link>}
+      </div>
+      {question && (
+        <Dialog title={QUESTIONS[question].question} onClose={() => setAsking('')} busy={busy}>
+          {QUESTIONS[question].meaning && <p>{QUESTIONS[question].meaning}</p>}
+          <div className="flex flex-wrap gap-3 mt-5">
             {question === 'APPROVE' ? (
               <>
-                <button type="button" onClick={() => decide(true)} disabled={busy} className="btn btn-primary btn-sm">Approve and add a coupon</button>
-                <button type="button" onClick={() => decide(false)} disabled={busy} className="btn btn-secondary btn-sm">Approve without a coupon</button>
+                <button type="button" onClick={() => decide(true)} disabled={busy} className="btn btn-primary">Approve and add a coupon</button>
+                <button type="button" onClick={() => decide(false)} disabled={busy} className="btn btn-secondary">Approve without a coupon</button>
               </>
             ) : (
-              <button type="button" onClick={() => decide(false)} disabled={busy} className={`btn btn-sm ${question === 'UNBLOCK' ? 'btn-primary' : 'btn-danger'}`}>
+              <button type="button" onClick={() => decide(false)} disabled={busy} className={`btn ${question === 'UNBLOCK' ? 'btn-primary' : 'btn-danger'}`}>
                 Yes, {QUESTIONS[question].label.toLowerCase()}
               </button>
             )}
-            <button type="button" onClick={() => setAsking('')} disabled={busy} className="btn btn-ghost btn-sm">Not now</button>
+            <button type="button" onClick={() => setAsking('')} disabled={busy} className="btn btn-ghost">Not now</button>
           </div>
-        </Notice>
-      ) : (
-        <div className="flex flex-wrap gap-2 mt-6">
-          {actions.map((action) => (
-            <button key={action} type="button" onClick={() => setAsking(action)} className={`btn ${action === 'APPROVE' || action === 'UNBLOCK' ? 'btn-primary' : 'btn-secondary'}`}>
-              {QUESTIONS[action].label}
-            </button>
-          ))}
-          {agent.status === 'APPROVED' && <Link to={`/admin/agent-coupons?agent=${agent.id}`} className="btn btn-primary">Add a coupon</Link>}
-        </div>
+        </Dialog>
       )}
     </div>
   )

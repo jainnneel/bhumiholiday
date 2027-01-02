@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
+import ConfirmDialog from '../../components/ConfirmDialog'
+import Dialog from '../../components/Dialog'
 import FormField from '../../components/FormField'
 import Notice from '../../components/Notice'
 import Pager from '../../components/Pager'
@@ -30,7 +32,7 @@ function Booking({ item, onChanged }) {
   const typed = rupees(amount)
 
   const start = (next) => {
-    setStep(step === next ? '' : next)
+    setStep(next)
     setAmount(next === 'confirm' && b.originalPrice !== null ? String(Number(b.originalPrice)) : next === 'issue' && cost !== null ? String(Number(cost)) : '')
     setPnr(b.pnr || '')
     setFile(null)
@@ -152,59 +154,60 @@ function Booking({ item, onChanged }) {
       {(open || b.status === 'ISSUED') && (
         <div className="flex flex-wrap gap-2 mt-5 pt-5 border-t border-line">
           {open && (
-            <button type="button" onClick={() => start('confirm')} aria-expanded={step === 'confirm'} className={`btn btn-sm ${nextIsIssue ? 'btn-secondary' : 'btn-primary'}`}>
+            <button type="button" onClick={() => start('confirm')} aria-haspopup="dialog" className={`btn btn-sm ${nextIsIssue ? 'btn-secondary' : 'btn-primary'}`}>
               {b.originalPrice === null ? 'Enter price' : 'Confirm fare'}
             </button>
           )}
           {open && b.finalPrice !== null && (
-            <button type="button" onClick={() => start('issue')} aria-expanded={step === 'issue'} className={`btn btn-sm ${nextIsIssue ? 'btn-primary' : 'btn-secondary'}`}>Mark issued</button>
+            <button type="button" onClick={() => start('issue')} aria-haspopup="dialog" className={`btn btn-sm ${nextIsIssue ? 'btn-primary' : 'btn-secondary'}`}>Mark issued</button>
           )}
-          {b.status === 'ISSUED' && <button type="button" onClick={() => start('issue')} aria-expanded={step === 'issue'} className="btn btn-secondary btn-sm">{`${codeName}, ticket and cost`}</button>}
-          {open && <button type="button" onClick={() => start('cancel')} aria-expanded={step === 'cancel'} className="btn btn-ghost btn-sm">Cancel request</button>}
+          {b.status === 'ISSUED' && <button type="button" onClick={() => start('issue')} aria-haspopup="dialog" className="btn btn-secondary btn-sm">{`${codeName}, ticket and cost`}</button>}
+          {open && <button type="button" onClick={() => start('cancel')} aria-haspopup="dialog" className="btn btn-ghost btn-sm">Cancel request</button>}
         </div>
       )}
 
-      {(step === 'confirm' || step === 'issue') && !warning && (
-        <form onSubmit={submit} className="space-y-4 mt-5">
-          {step === 'issue' && (
-            <>
-              <FormField id={`pnr-${b.id}`} label={b.service === 'FLIGHT' ? 'PNR (several: put commas between)' : 'Booking code (optional)'}>
-                <input id={`pnr-${b.id}`} maxLength={120} autoFocus autoComplete="off" value={pnr} onChange={(e) => setPnr(e.target.value.toUpperCase())} className="field field-sm font-semibold" />
+      {(step === 'confirm' || step === 'issue') && (
+        <Dialog title={step === 'issue' ? (b.status === 'ISSUED' ? `${codeName}, ticket and cost` : 'Mark issued') : b.originalPrice === null ? 'Enter price' : 'Confirm fare'}
+          onClose={() => { setStep(''); setWarning(null) }} busy={busy}>
+          <p className="text-ink-2 mb-4">{b.number}, {b.trip}</p>
+          {warning ? (
+            <Notice tone="wait" role="alert">
+              <p className="font-semibold">{warning.text}</p>
+              <div className="flex flex-wrap gap-2 mt-3">
+                <button type="button" onClick={sendAnyway} disabled={busy} className="btn btn-secondary btn-sm">{warning.label}</button>
+                <button type="button" onClick={() => { setWarning(null); setStep('') }} disabled={busy} className="btn btn-ghost btn-sm">Go back</button>
+              </div>
+            </Notice>
+          ) : (
+            <form onSubmit={submit} className="space-y-4">
+              {step === 'issue' && (
+                <>
+                  <FormField id={`pnr-${b.id}`} label={b.service === 'FLIGHT' ? 'PNR (several: put commas between)' : 'Booking code (optional)'}>
+                    <input id={`pnr-${b.id}`} maxLength={120} autoFocus autoComplete="off" value={pnr} onChange={(e) => setPnr(e.target.value.toUpperCase())} className="field field-sm font-semibold" />
+                  </FormField>
+                  <FormField id={`file-${b.id}`} label={`${b.ticket ? 'New ticket' : 'Ticket'}, PDF up to 5 MB (optional)`}>
+                    <input id={`file-${b.id}`} type="file" accept="application/pdf,.pdf" onChange={(e) => setFile(e.target.files[0] || null)}
+                      className="block w-full text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded file:border file:border-solid file:border-field file:bg-paper file:text-ink file:font-semibold file:cursor-pointer" />
+                  </FormField>
+                </>
+              )}
+              <FormField id={`amount-${b.id}`} label={step === 'confirm' ? 'Price now, before the discount, ₹' : 'What we pay the supplier, ₹ (optional)'}>
+                <input id={`amount-${b.id}`} inputMode="decimal" maxLength={12} autoFocus={step === 'confirm'} value={amount} onChange={(e) => setAmount(e.target.value)} className="field field-sm" />
               </FormField>
-              <FormField id={`file-${b.id}`} label={`${b.ticket ? 'New ticket' : 'Ticket'}, PDF up to 5 MB (optional)`}>
-                <input id={`file-${b.id}`} type="file" accept="application/pdf,.pdf" onChange={(e) => setFile(e.target.files[0] || null)}
-                  className="block w-full text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded file:border file:border-solid file:border-field file:bg-paper file:text-ink file:font-semibold file:cursor-pointer" />
-              </FormField>
-            </>
+              {step === 'issue' && b.status !== 'ISSUED' && (
+                <p className="help">
+                  Do this once the ticket or voucher is out. The agent then sees the {codeName === 'PNR' ? 'PNR' : 'booking code'} and can download the ticket. The coupon counts as used, and the request can no longer be cancelled here.
+                </p>
+              )}
+              <button type="submit" disabled={busy} className="btn btn-primary btn-sm w-full">{step === 'confirm' ? 'Confirm' : b.status === 'ISSUED' ? 'Save' : 'Mark issued'}</button>
+            </form>
           )}
-          <FormField id={`amount-${b.id}`} label={step === 'confirm' ? 'Price now, before the discount, ₹' : 'What we pay the supplier, ₹ (optional)'}>
-            <input id={`amount-${b.id}`} inputMode="decimal" maxLength={12} autoFocus={step === 'confirm'} value={amount} onChange={(e) => setAmount(e.target.value)} className="field field-sm" />
-          </FormField>
-          {step === 'issue' && b.status !== 'ISSUED' && (
-            <p className="help">
-              Do this once the ticket or voucher is out. The agent then sees the {codeName === 'PNR' ? 'PNR' : 'booking code'} and can download the ticket. The coupon counts as used, and the request can no longer be cancelled here.
-            </p>
-          )}
-          <button type="submit" disabled={busy} className="btn btn-primary btn-sm w-full">{step === 'confirm' ? 'Confirm' : b.status === 'ISSUED' ? 'Save' : 'Mark issued'}</button>
-        </form>
+        </Dialog>
       )}
       {step === 'cancel' && (
-        <Notice tone="error" role="group" aria-label="Confirm" className="mt-5" title="Cancel this request?">
+        <ConfirmDialog title={`Cancel ${b.number}?`} yes="Yes, cancel it" busy={busy} onYes={() => send({})} onClose={() => setStep('')}>
           <p>Its coupon becomes free again.</p>
-          <div className="flex flex-wrap gap-3 mt-3">
-            <button type="button" onClick={() => send({})} disabled={busy} className="btn btn-danger btn-sm">Yes, cancel it</button>
-            <button type="button" onClick={() => setStep('')} disabled={busy} className="btn btn-secondary btn-sm">Keep it</button>
-          </div>
-        </Notice>
-      )}
-      {warning && (
-        <Notice tone="wait" role="alert" className="mt-5">
-          <p className="font-semibold">{warning.text}</p>
-          <div className="flex flex-wrap gap-2 mt-3">
-            <button type="button" onClick={sendAnyway} disabled={busy} className="btn btn-secondary btn-sm">{warning.label}</button>
-            <button type="button" onClick={() => { setWarning(null); setStep('') }} className="btn btn-ghost btn-sm">Go back</button>
-          </div>
-        </Notice>
+        </ConfirmDialog>
       )}
     </>
   )

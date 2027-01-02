@@ -244,3 +244,117 @@ test('UX-16: a tab of the trip form changes what we promise, and moves nothing',
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('#enquiry-hasQuote')).toBeChecked();
 });
+test('UX-17: on a small phone, times and fare do not touch, also for a flight that lands a day later', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const date = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
+  await page.goto('/search?' + new URLSearchParams({ from: 'Ahmedabad, IN - Sardar Vallabhbhai Patel International Airport (AMD)', to: 'Mumbai, IN - Chhatrapati Shivaji Maharaj International Airport (BOM)', date, adults: 1, children: 0 }));
+  const cards = page.locator('article.flight-card', { hasText: 'per person' });
+  await expect(cards.first()).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText('Arrives 1 day later').first()).toBeVisible();
+  const gaps = await cards.evaluateAll((list) => list.map((card) => {
+    const [times, fare] = [/^\d\d:\d\d to /, /^₹/].map((text) => {
+      const range = document.createRange();
+      range.selectNodeContents([...card.querySelectorAll('p')].find((p) => text.test(p.textContent)));
+      return range.getBoundingClientRect();
+    });
+    return fare.left - times.right;
+  }));
+  expect(Math.min(...gaps)).toBeGreaterThan(8);
+});
+test('UX-18: a search shows the two cities while it runs, close below its button', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  let answer;
+  const asked = new Promise((done) => { answer = done; });
+  await page.route((url) => url.pathname.includes('/find/'), async (route) => { await asked; await route.continue(); });
+  const date = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
+  await page.goto('/search?' + new URLSearchParams({ from: 'Ahmedabad, IN - Sardar Vallabhbhai Patel International Airport (AMD)', to: 'Mumbai, IN - Chhatrapati Shivaji Maharaj International Airport (BOM)', date, adults: 1, children: 0 }));
+  const heading = page.getByRole('heading', { name: 'Looking for flights' });
+  await expect(heading).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('main').getByText('AMD', { exact: true })).toBeVisible();
+  await expect(page.locator('main').getByText('BOM', { exact: true })).toBeVisible();
+  const button = await page.getByRole('button', { name: 'Searching' }).first().boundingBox();
+  expect((await heading.boundingBox()).y - button.y - button.height).toBeLessThan(40);
+  answer();
+  await expect(page.getByRole('heading', { name: /flights found/ })).toBeVisible({ timeout: 15000 });
+  await expect(heading).toHaveCount(0);
+  const [space, appearance] = await page.getByLabel('Sort flights').evaluate((e) => [parseFloat(getComputedStyle(e).paddingRight), getComputedStyle(e).appearance]);
+  expect(['none', 'base-select']).toContain(appearance); // not the browser's own arrow
+  expect(space).toBeGreaterThan(30);
+});
+test('UX-19: an open dropdown has the look of the site, and works with the keyboard', async ({ page }) => {
+  await page.goto('/group-booking');
+  test.skip(!await page.evaluate(() => CSS.supports('appearance', 'base-select')), 'this browser draws the list itself');
+  const occasion = page.locator('#group-occasion');
+  await page.waitForTimeout(700);
+  await occasion.evaluate((select) => window.scrollTo({ top: select.getBoundingClientRect().top + window.scrollY - 200, behavior: 'instant' })); // room for the list below
+  await occasion.click();
+  const row = await occasion.evaluate((select) => {
+    const [first, second] = select.options;
+    const below = first.getBoundingClientRect().top > select.getBoundingClientRect().bottom;
+    return { open: select.matches(':open'), below, height: second.getBoundingClientRect().height, tick: getComputedStyle(first, '::checkmark').maskImage !== 'none' };
+  });
+  expect(row).toEqual({ open: true, below: true, height: 44, tick: true });
+  await page.keyboard.press('Escape');
+  await expect(occasion).toBeFocused();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(occasion).toHaveValue('Wedding');
+  // A click beside the open list only closes it.
+  const oneWay = page.getByText('One way', { exact: true });
+  await oneWay.evaluate((option) => option.scrollIntoView({ block: 'end', behavior: 'instant' }));
+  await occasion.focus();
+  await page.keyboard.press('Space');
+  const spot = await oneWay.boundingBox();
+  await page.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2);
+  await expect.poll(() => occasion.evaluate((select) => select.matches(':open'))).toBe(false);
+  await expect(page.getByRole('radio', { name: 'One way' })).not.toBeChecked();
+});
+test('UX-20: the links of the first screen stop close to the heading of their section', async ({ page }) => {
+  for (const [width, most] of [[360, 32], [1280, 48]]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const [link, part] of [['Find a flight', 'flights'], ['Check my quote', 'enquiry']]) {
+      await page.goto('/');
+      await page.waitForTimeout(700);
+      await page.locator('main').getByRole('link', { name: link }).first().click();
+      const space = () => page.evaluate((id) => document.querySelector(`#${id} h2`).getBoundingClientRect().top - document.querySelector('nav').getBoundingClientRect().bottom, part);
+      await expect.poll(space, { timeout: 15000 }).toBeLessThan(most);
+      await page.waitForTimeout(600); // the page glides there
+      expect(await space()).toBeGreaterThan(10); // and the header does not cover it
+    }
+  }
+});
+test('UX-21: a coupon that has ended since the sign-in does not stop a search', async ({ page }) => {
+  // Someone signed in weeks ago, and the team has deleted their coupon since then.
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('started')) return;
+    sessionStorage.setItem('started', '1');
+    localStorage.setItem('bh_token', 'made-up');
+    localStorage.setItem('bh_session', JSON.stringify({ id: 1, firstName: 'Meera', lastName: '', email: 'meera@example.test', phone: '' }));
+    localStorage.setItem('bh_coupon', JSON.stringify({ code: 'ENDED10', coupenCode: 'ENDED10', fixPercentage: 10 }));
+  });
+  const json = (status, body) => ({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+  const reply = (status, body) => (route) => route.request().method() === 'OPTIONS'
+    ? route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } })
+    : route.fulfill(json(status, body));
+  await page.route((url) => url.pathname === '/user/profile', reply(200, { userId: 1, firstName: 'Meera', email: 'meera@example.test', coupon: null }));
+  await page.route((url) => url.pathname.includes('/find/') && /ENDED10$/i.test(url.pathname), reply(400, { message: 'Coupon code is not valid.' }));
+  const date = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
+  await page.goto('/search?' + new URLSearchParams({ from: 'Ahmedabad, IN - Sardar Vallabhbhai Patel International Airport (AMD)', to: 'Mumbai, IN - Chhatrapati Shivaji Maharaj International Airport (BOM)', date, adults: 1, children: 0 }));
+  await expect(page.getByRole('heading', { name: /flights found/ })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText(/valid for your account/)).toHaveCount(1);
+  await page.goto('/dashboard');
+  await expect(page.getByRole('heading', { name: 'My trips' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your coupon' })).toHaveCount(0);
+});
+test('UX-22: before a search, the search page has more to show than its footer', async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [360, 800]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/search');
+    await expect(page.getByRole('heading', { name: 'Fly non-stop from Ahmedabad' })).toBeVisible();
+    expect((await page.locator('footer').boundingBox()).y).toBeGreaterThan(height);
+    await expect(page.locator('main').getByRole('link', { name: /Kolkata/ })).toHaveAttribute('href', '/flights/ahmedabad-to-kolkata');
+  }
+  await page.getByRole('button', { name: 'Search flights' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Fly non-stop from Ahmedabad' })).toHaveCount(0);
+});

@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import Notice from '../../components/Notice'
 import FlightCard from '../../components/FlightCard'
+import FlightLoading from '../../components/FlightLoading'
 import FlightSearchWidget from '../../components/FlightSearchWidget'
-import SkeletonCard from '../../components/SkeletonCard'
 import { agentAPI } from '../../services/api'
 import { AGENT_SEARCH_KEY } from '../../store/AuthContext'
 import { clockText, dayText, discountText, SERVICE_NAMES, usesText } from '../../utils/agentUtils'
@@ -34,7 +34,7 @@ const Loading = () => <p className="text-ink-2">Loading</p>
 function AgentPrice({ fare, travellers }) {
   return (
     <>
-      <p className="text-2xl font-semibold leading-tight">{rupeesText(fare.agentPrice)}</p>
+      <p className="flight-figure leading-tight">{rupeesText(fare.agentPrice)}</p>
       <p className="text-sm text-ink-2">{fare.discount > 0 ? 'Agent price' : 'Normal price'}<span className="max-lg:hidden">, {travellers}</span></p>
     </>
   )
@@ -65,6 +65,7 @@ export default function AgentHome({ agent, onRefused }) {
   const [review, setReview] = useState(null)     // { flight, fare } on its way to a request
   const [sent, setSent] = useState(null)         // the saved request
   const [initial] = useState(lastSearch)
+  const rateDraft = useRef({})                   // what was typed into the rate form before it was closed
   const requestIds = useRef({})                  // the same for a retry, so one request is saved once
   const resultsRef = useRef(null)
 
@@ -91,12 +92,7 @@ export default function AgentHome({ agent, onRefused }) {
     setSearch(wanted); setResult(null); setMessage(''); setAirline(''); setStops('All'); setSort('price')
     if (isInternationalSearch(wanted)) {
       setMessage('Live fares are for flights within India. Send us this trip and we look up the fare.')
-      setRateForm({
-        service: 'FLIGHT',
-        trip: `${airportCity(from)} to ${airportCity(to)}`,
-        details: formatIsoDate(date),
-        travellers: String(adults + children),
-      })
+      setRateForm({ service: 'FLIGHT', from, to, details: formatIsoDate(date), travellers: String(adults + children), isFromSearch: true })
       return
     }
     setRateForm(null)
@@ -128,6 +124,7 @@ export default function AgentHome({ agent, onRefused }) {
       setReview(null)
       setSent(data)
       setRateForm(null)
+      if (key === 'rate') rateDraft.current = {}
       loadLists()
     } catch (err) {
       if (err?.response?.data?.code === 'SEARCH_AGAIN') {
@@ -161,22 +158,21 @@ export default function AgentHome({ agent, onRefused }) {
       <section aria-label="Flight search">
         <h1 className="sr-only">Search flights</h1>
         <FlightSearchWidget forAgent onSearch={runSearch} loading={loading} initial={initial} />
-        {!rateForm && (
-          <p className="mt-4">
-            Hotel, package or a flight abroad?{' '}
-            <button type="button" onClick={() => setRateForm({})} className="link tap">Ask for a rate</button>
-          </p>
-        )}
+        <p className="mt-4">
+          Hotel, package or a flight abroad?{' '}
+          <button type="button" aria-haspopup="dialog" onClick={() => setRateForm(rateDraft.current)} className="link tap">Ask for a rate</button>
+        </p>
       </section>
 
       {message && <Notice role="status">{message}</Notice>}
       {rateForm && (
-        <RateRequestForm key={rateForm.trip || 'empty'} initial={rateForm} saving={sending === 'rate'} onSend={(form) => book('rate', form)} onClose={() => setRateForm(null)} />
+        <RateRequestForm initial={rateForm} saving={sending === 'rate'} note={rateForm.isFromSearch && message}
+          onSend={(form) => book('rate', form)} onClose={(typed) => { rateDraft.current = { ...typed, isFromSearch: false }; setRateForm(null) }} />
       )}
       {loading && (
         <div>
-          <p role="status" className="pb-4"><strong className="font-semibold">Asking the airlines.</strong> This can take up to 20 seconds.</p>
-          <div className="flight-list">{[1, 2, 3].map((i) => <SkeletonCard key={i} />)}</div>
+          <p role="status" className="sr-only">Searching flights</p>
+          <FlightLoading from={search?.from} to={search?.to} cards={3} />
         </div>
       )}
 

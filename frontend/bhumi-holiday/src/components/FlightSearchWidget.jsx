@@ -58,9 +58,10 @@ export default function FlightSearchWidget({
   initial   = {},
   loading   = false,
   forAgent  = false, // no coupon field and no group hint: the server picks an agent's coupon
+  onCouponEntry,     // the visitor starts to enter a coupon code
 }) {
   const navigate = useNavigate()
-  const couponEntry = useCouponEntry()
+  const couponEntry = useCouponEntry(onCouponEntry)
   const formRef = useRef(null)
   const [problem, setProblem] = useState(null) // { field, text }: the first thing to correct
 
@@ -180,7 +181,7 @@ export default function FlightSearchWidget({
       </div>
 
       {!forAgent && (
-        <div className="mt-4 space-y-2">
+        <div className="mt-4 space-y-2 empty:hidden">
           {adults + children >= GROUP_HINT_FROM && (
             <p>
               Travelling as a group or for a wedding?{' '}

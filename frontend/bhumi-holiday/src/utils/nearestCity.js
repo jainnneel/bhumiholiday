@@ -4,7 +4,7 @@ import { correctAirport } from './flightUtils'
  * Cities in India with flights: city, airport code, latitude, longitude. Good to about 10 km, which is
  * enough to tell which city is nearest. The position never leaves the browser.
  */
-const CITIES = [
+export const CITIES = [
   ['Agartala', 'IXA', 23.89, 91.24], ['Agra', 'AGR', 27.16, 77.96], ['Ahmedabad', 'AMD', 23.07, 72.63], ['Aizawl', 'AJL', 23.84, 92.62],
   ['Amritsar', 'ATQ', 31.71, 74.80], ['Aurangabad', 'IXU', 19.86, 75.40], ['Ayodhya', 'AYJ', 26.75, 82.15], ['Bagdogra', 'IXB', 26.68, 88.33],
   ['Bareilly', 'BEK', 28.42, 79.45], ['Belagavi', 'IXG', 15.86, 74.62], ['Bengaluru', 'BLR', 13.20, 77.71], ['Bhavnagar', 'BHU', 21.75, 72.19],
